@@ -874,5 +874,4 @@ i.fr-b, .fr-bar--b { background: #338ced; }
 .rd-grid .field-input { display: block; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; color-scheme: dark; font-size: 16px; -webkit-appearance: none; appearance: none; min-height: 2.75rem; }
 .rd-grid input[type=date]::-webkit-date-and-time-value { text-align: left; min-width: 0; }
 @media (min-width: 520px) { .rd-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-.rd-quick { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
 .rd-error { font-size: 0.82rem; color: #f3727f; min-height: 1.2em; }
