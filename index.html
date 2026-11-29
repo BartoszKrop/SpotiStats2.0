@@ -178,6 +178,7 @@
               <button class="chip" data-range="6m" type="button"><span class="lbl-long">Pół roku</span><span class="lbl-short">6 mies.</span></button>
               <span class="chip chip--select" data-range="year"><select id="year-select" aria-label="Rok"></select></span>
               <button class="chip" data-range="all" type="button"><span class="lbl-long">Cały czas</span><span class="lbl-short">Całość</span></button>
+              <button class="chip" data-range="custom" type="button" aria-haspopup="dialog"><span class="lbl-long">Własny zakres</span><span class="lbl-short">Daty</span></button>
             </div>
             <div class="seg sort-group only-desktop" aria-label="Sortuj według" role="group">
               <button data-sort="ms" type="button">Minuty</button>
@@ -309,6 +310,40 @@
           <p id="data-info" class="data-info"></p>
         </div>
       </main>
+    </div>
+
+    <!-- ─── WŁASNY ZAKRES CZASU ──────────────────────────── -->
+    <div id="range-dialog" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="rd-title">
+      <div class="sheet__backdrop" data-rd-close></div>
+      <div class="sheet__panel pd">
+        <div class="sheet__bar">
+          <button type="button" class="icon-btn" data-rd-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Zamknij</span></button>
+          <span class="sheet__title" id="rd-title">Własny zakres czasu</span>
+        </div>
+        <form class="sheet__body pd-body" id="rd-form" novalidate>
+          <div class="rd-grid">
+            <div>
+              <label class="pd-label" for="rd-from">Od</label>
+              <input id="rd-from" class="field-input" type="date" required />
+            </div>
+            <div>
+              <label class="pd-label" for="rd-to">Do (włącznie)</label>
+              <input id="rd-to" class="field-input" type="date" required />
+            </div>
+          </div>
+          <div class="rd-quick" id="rd-quick">
+            <button type="button" class="chip chip--sm" data-quick="30">Ostatnie 30 dni</button>
+            <button type="button" class="chip chip--sm" data-quick="90">90 dni</button>
+            <button type="button" class="chip chip--sm" data-quick="365">Rok</button>
+            <button type="button" class="chip chip--sm" data-quick="month">Ten miesiąc</button>
+          </div>
+          <p id="rd-status" class="rd-error" role="alert" aria-live="polite"></p>
+          <div class="pd-actions">
+            <button type="button" class="btn btn--ghost btn--sm" data-rd-close>Anuluj</button>
+            <button type="submit" class="btn btn--primary btn--sm" id="rd-apply">Pokaż</button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <!-- ─── EDYCJA PROFILU ───────────────────────────────── -->

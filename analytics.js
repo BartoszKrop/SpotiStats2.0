@@ -128,6 +128,11 @@
         const y = opts.year ?? new Date(anchor).getFullYear();
         return { from: new Date(y, 0, 1).getTime(), to: new Date(y + 1, 0, 1).getTime() };
       }
+      case 'custom': {
+        // opts.from / opts.to to ms początku dnia „od” i początku dnia po „do” (zakres [from, to)).
+        if (Number.isFinite(opts.from) && Number.isFinite(opts.to) && opts.to > opts.from) return { from: opts.from, to: opts.to };
+        return { from: end - 28 * DAY_MS, to: end };
+      }
       default:
         return { from: opts.first ?? 0, to: end };
     }
