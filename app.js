@@ -484,7 +484,6 @@
     state.rows = rows;
     const years = A.yearsIn(rows);
     if (!years.includes(state.year)) state.year = years[0];
-    document.getElementById('year-select').innerHTML = years.map((y) => `<option value="${y}">${y}</option>`).join('');
     document.getElementById('artist-list').innerHTML = A.allArtists(rows).map((a) => `<option value="${esc(a)}"></option>`).join('');
     state.visibleFor = '';
     render();
@@ -520,8 +519,7 @@
     document.getElementById('data-info').textContent = parts.join(' · ');
     document.getElementById('data-info').title = m.usedFiles ? `Wczytane pliki:\n${m.usedFiles.join('\n')}` : '';
 
-    document.querySelectorAll('#range-pills .chip').forEach((p) => p.classList.toggle('is-active', p.dataset.range === state.range));
-    document.getElementById('year-select').value = String(state.year);
+    syncRangeChips();
     document.querySelectorAll('.sort-group button').forEach((p) => {
       p.classList.toggle('is-active', p.dataset.sort === state.sortBy);
       p.setAttribute('aria-pressed', String(p.dataset.sort === state.sortBy));
@@ -1484,6 +1482,15 @@
   }
   // ─────────────────────────────────────────────────────── WŁASNY ZAKRES
   const rd = { returnFocus: null };
+  /** „Zakres” świeci też, gdy wybrany jest rok z okna zakresu. */
+  function syncRangeChips() {
+    const on = state.range === 'year' ? 'custom' : state.range;
+    document.querySelectorAll('#range-pills .chip').forEach((p) => p.classList.toggle('is-active', p.dataset.range === on));
+  }
+  function renderYearChips() {
+    const years = A.yearsIn(state.rows).slice().sort((a, b) => b - a);
+    document.getElementById('rd-years').innerHTML = years.map((y) => `<button type="button" class="chip${state.range === 'year' && state.year === y ? ' is-active' : ''}" data-year="${y}">${y}</button>`).join('');
+  }
   function openRange() {
     const dlg = document.getElementById('range-dialog');
     const today = isoDay(Date.now());
@@ -1493,6 +1500,7 @@
     document.getElementById('rd-from').value = state.customFrom || (cur ? isoDay(cur.from) : '');
     document.getElementById('rd-to').value = state.customTo || (cur ? isoDay(cur.to - 1) : today);
     document.getElementById('rd-status').textContent = '';
+    renderYearChips();
     rd.returnFocus = document.activeElement;
     dlg.classList.remove('hidden');
     requestAnimationFrame(() => { dlg.classList.add('is-open'); document.getElementById('rd-from').focus({ preventScroll: true }); });
@@ -1512,7 +1520,7 @@
     state.customFrom = from; state.customTo = to; state.range = 'custom';
     savePrefs();
     closeRange();
-    document.querySelectorAll('#range-pills .chip').forEach((p) => p.classList.toggle('is-active', p.dataset.range === state.range));
+    syncRangeChips();
     switchRender();
   }
   function wireRange() {
@@ -1523,6 +1531,15 @@
       const f = document.getElementById('rd-from').value, t = document.getElementById('rd-to').value;
       document.getElementById('rd-status').textContent = f && t ? validateCustom(f, t) || '' : '';
     }));
+    document.getElementById('rd-years').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-year]');
+      if (!b) return;
+      state.range = 'year'; state.year = Number(b.dataset.year);
+      savePrefs();
+      closeRange();
+      syncRangeChips();
+      switchRender();
+    });
     document.getElementById('rd-quick').addEventListener('click', (e) => {
       const b = e.target.closest('[data-quick]');
       if (!b) return;
@@ -1631,12 +1648,9 @@
       state.range = pill.dataset.range;
       savePrefs();
       // Najpierw podświetl wybrany okres (natychmiastowa reakcja), potem przelicz resztę.
-      document.querySelectorAll('#range-pills .chip').forEach((p) => p.classList.toggle('is-active', p.dataset.range === state.range));
+      syncRangeChips();
       switchRender();
     });
-    const yearSelect = document.getElementById('year-select');
-    yearSelect.addEventListener('change', () => { state.range = 'year'; state.year = Number(yearSelect.value); savePrefs(); switchRender(); });
-    yearSelect.addEventListener('click', () => { if (state.range !== 'year') { state.range = 'year'; state.year = Number(yearSelect.value); savePrefs(); switchRender(); } });
 
     document.querySelectorAll('.sort-group').forEach((g) => g.addEventListener('click', (e) => {
       const pill = e.target.closest('button[data-sort]');
