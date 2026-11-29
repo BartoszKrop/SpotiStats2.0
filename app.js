@@ -1487,9 +1487,19 @@
     const on = state.range === 'year' ? 'custom' : state.range;
     document.querySelectorAll('#range-pills .chip').forEach((p) => p.classList.toggle('is-active', p.dataset.range === on));
   }
+  /** Dymek roku świeci, gdy pola Od/Do obejmują dokładnie ten rok (dla bieżącego: do dziś). */
+  function markYearChips() {
+    const f = document.getElementById('rd-from').value, t = document.getElementById('rd-to').value;
+    const today = isoDay(Date.now());
+    document.querySelectorAll('#rd-years [data-year]').forEach((b) => {
+      const y = b.dataset.year;
+      b.classList.toggle('is-active', f === `${y}-01-01` && (t === `${y}-12-31` || (t === today && today.startsWith(y))));
+    });
+  }
   function renderYearChips() {
     const years = A.yearsIn(state.rows).slice().sort((a, b) => b - a);
-    document.getElementById('rd-years').innerHTML = years.map((y) => `<button type="button" class="chip${state.range === 'year' && state.year === y ? ' is-active' : ''}" data-year="${y}">${y}</button>`).join('');
+    document.getElementById('rd-years').innerHTML = years.map((y) => `<button type="button" class="chip" data-year="${y}">${y}</button>`).join('');
+    markYearChips();
   }
   function openRange() {
     const dlg = document.getElementById('range-dialog');
@@ -1530,25 +1540,17 @@
     ['rd-from', 'rd-to'].forEach((id) => document.getElementById(id).addEventListener('input', () => {
       const f = document.getElementById('rd-from').value, t = document.getElementById('rd-to').value;
       document.getElementById('rd-status').textContent = f && t ? validateCustom(f, t) || '' : '';
+      markYearChips();
     }));
     document.getElementById('rd-years').addEventListener('click', (e) => {
       const b = e.target.closest('[data-year]');
       if (!b) return;
-      state.range = 'year'; state.year = Number(b.dataset.year);
-      savePrefs();
-      closeRange();
-      syncRangeChips();
-      switchRender();
-    });
-    document.getElementById('rd-quick').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-quick]');
-      if (!b) return;
+      const y = Number(b.dataset.year);
       const now = new Date();
-      const q = b.dataset.quick;
-      const from = q === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1) : new Date(now.getFullYear(), now.getMonth(), now.getDate() - (Number(q) - 1));
-      document.getElementById('rd-from').value = isoDay(from.getTime());
-      document.getElementById('rd-to').value = isoDay(now.getTime());
+      document.getElementById('rd-from').value = `${y}-01-01`;
+      document.getElementById('rd-to').value = y === now.getFullYear() ? isoDay(now.getTime()) : `${y}-12-31`;
       document.getElementById('rd-status').textContent = '';
+      markYearChips();
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.classList.contains('hidden')) closeRange(); });
   }
