@@ -1204,5 +1204,14 @@
   "master_metadata_album_album_name": "Szanty: Sailing Songs",
   "spotify_track_uri": "spotify:track:19bH0rBeiCOJEW6p9nW7Oa",
   "source": "api"
+ },
+ {
+  "ts": "2026-11-29T15:26:39Z",
+  "ms_played": 289333,
+  "master_metadata_track_name": "Biała Sukienka",
+  "master_metadata_album_artist_name": "Piosenki Szantowe",
+  "master_metadata_album_album_name": "Szanty: Sailing Songs",
+  "spotify_track_uri": "spotify:track:0gkmct8LVN4pILgCH21Mbl",
+  "source": "api"
  }
 ]
