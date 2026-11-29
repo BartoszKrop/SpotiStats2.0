@@ -863,3 +863,10 @@ i.fr-b, .fr-bar--b { background: #338ced; }
   .fr-score { width: 96px; height: 96px; }
   .fr-score b { font-size: 1.45rem; }
 }
+
+/* Własny zakres czasu */
+.rd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.rd-grid .field-input { width: 100%; min-width: 0; color-scheme: dark; font-size: 16px; }
+.rd-quick { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.2rem; }
+.rd-error { font-size: 0.82rem; color: #f3727f; min-height: 1.2em; }
+@media (max-width: 380px) { .rd-grid { grid-template-columns: 1fr; } }

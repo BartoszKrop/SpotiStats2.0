@@ -261,3 +261,12 @@ test('compareUsers: zgodność 100 dla identycznych, 0 dla rozłącznych', () =>
   assert.equal(c.sharedArtists, 1);
   assert.equal(c.artists[0].name, 'P');
 });
+
+test('rangeBounds: własny zakres [od, do) i zabezpieczenie przed złymi danymi', () => {
+  const anchor = new Date(2026, 10, 21, 15).getTime();
+  const from = new Date(2026, 2, 1).getTime(), to = new Date(2026, 2, 11).getTime();
+  assert.deepEqual(A.rangeBounds('custom', anchor, { from, to }), { from, to });
+  // brak lub odwrócone daty → 28 dni
+  assert.deepEqual(A.rangeBounds('custom', anchor, {}), A.rangeBounds('28d', anchor));
+  assert.deepEqual(A.rangeBounds('custom', anchor, { from: to, to: from }), A.rangeBounds('28d', anchor));
+});

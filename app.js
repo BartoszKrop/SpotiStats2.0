@@ -36,6 +36,8 @@
     liveAdded: 0,
     meta: null,
     range: '28d',
+    customFrom: '', // własny zakres: daty RRRR-MM-DD (lokalnie)
+    customTo: '',
     year: null,
     sortBy: 'ms',
     topKind: 'artist',
@@ -71,7 +73,7 @@
   function loadPrefs() {
     try {
       const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
-      for (const k of ['range', 'year', 'sortBy', 'topKind', 'artist', 'slot', 'topMode']) if (p[k] != null) state[k] = p[k];
+      for (const k of ['range', 'year', 'sortBy', 'topKind', 'artist', 'slot', 'topMode', 'customFrom', 'customTo']) if (p[k] != null) state[k] = p[k];
       const prof = Number(localStorage.getItem(PROFILE_KEY));
       state.profile = prof >= 1 && prof <= 5 ? prof : null;
       const q = Number(new URLSearchParams(location.search).get('konto'));
@@ -81,8 +83,8 @@
   }
   function savePrefs() {
     try {
-      const { range, year, sortBy, topKind, artist, artistSpan, slot, topMode } = state;
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ range, year, sortBy, topKind, artist, artistSpan, slot, topMode }));
+      const { range, year, sortBy, topKind, artist, artistSpan, slot, topMode, customFrom, customTo } = state;
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ range, year, sortBy, topKind, artist, artistSpan, slot, topMode, customFrom, customTo }));
     } catch { /* ignoruj */ }
   }
 
@@ -188,7 +190,7 @@
   // ─────────────────────────────────────────────────────── ANIMACJE
   const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** Podpis danych — animujemy wejście tylko gdy się zmienił (nie przy przerysowaniu po zdjęciach czy obrocie). */
-  const dataSig = () => `${state.slot}|${state.range}|${state.year}|${state.sortBy}|${state.meta && state.meta.demo ? 'demo' : ''}`;
+  const dataSig = () => `${state.slot}|${state.range}|${state.customFrom}|${state.customTo}|${state.year}|${state.sortBy}|${state.meta && state.meta.demo ? 'demo' : ''}`;
   function enter(el, sig) {
     if (!el || el.dataset.sig === sig) return;
     const first = el.dataset.sig == null;
@@ -260,10 +262,31 @@
     return sl;
   }
 
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const isoDay = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+  const parseDay = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : NaN; };
+  /** Walidacja własnego zakresu; zwraca komunikat błędu albo null. */
+  function validateCustom(fromS, toS) {
+    const f = parseDay(fromS), t = parseDay(toS);
+    if (!Number.isFinite(f) || !Number.isFinite(t)) return 'Wybierz obie daty: „Od” i „Do”.';
+    if (f > t) return 'Data „Od” nie może być późniejsza niż „Do”.';
+    const today = parseDay(isoDay(Date.now()));
+    if (f > today || t > today) return 'Daty nie mogą być z przyszłości.';
+    if (f < new Date(2008, 0, 1).getTime()) return 'Wybierz datę po 2008 roku.';
+    return null;
+  }
+  function customBounds() {
+    if (validateCustom(state.customFrom, state.customTo)) return null;
+    const t = parseDay(state.customTo);
+    return { from: parseDay(state.customFrom), to: new Date(new Date(t).getFullYear(), new Date(t).getMonth(), new Date(t).getDate() + 1).getTime() };
+  }
+
   function currentBounds() {
     const rows = state.rows;
     const anchor = rows[rows.length - 1].t;
-    return A.rangeBounds(state.range, anchor, { year: state.year, first: A.bucketStart(rows[0].t, 'day') });
+    const c = customBounds();
+    if (state.range === 'custom' && !c) state.range = '28d'; // zapisane daty są nieprawidłowe
+    return A.rangeBounds(state.range, anchor, { year: state.year, first: A.bucketStart(rows[0].t, 'day'), from: c && c.from, to: c && c.to });
   }
 
   function allowedUnits(from, to) {
@@ -511,7 +534,7 @@
     const lastTs = state.rows[state.rows.length - 1].t;
     let label = fmtSpan(from, to);
     // Dopisek tylko, gdy dane są nieświeże (np. sam eksport sprzed tygodni) — inaczej to szum.
-    if (state.range !== 'year' && state.range !== 'all' && Date.now() - lastTs > 2 * 86_400_000) label += ` · do ostatniego odsłuchu (${fmtDate(lastTs)})`;
+    if (state.range !== 'year' && state.range !== 'all' && state.range !== 'custom' && Date.now() - lastTs > 2 * 86_400_000) label += ` · do ostatniego odsłuchu (${fmtDate(lastTs)})`;
     document.getElementById('range-label').textContent = label;
 
     const sum = A.summary(slice, from, to);
@@ -527,7 +550,7 @@
     if (state.item && sheetOpen() && state.sheetMode === 'item') renderItem();
   }
 
-  const RANGE_NAMES = { '7d': 'w ostatnich 7 dniach', '28d': 'w ostatnich 28 dniach', '6m': 'w ostatnim półroczu', all: 'od początku' };
+  const RANGE_NAMES = { custom: 'w wybranym zakresie', '7d': 'w ostatnich 7 dniach', '28d': 'w ostatnich 28 dniach', '6m': 'w ostatnim półroczu', all: 'od początku' };
 
   function renderHero(sum) {
     const name = state.meta && state.meta.demo ? 'Dane przykładowe' : accountName(state.slot) || `Wolne miejsce ${state.slot}`;
@@ -801,7 +824,7 @@
     syncSeg('top-unit', 'unit', unit, allowedUnits(from, to));
 
     const items = A.top(slice, kind, { sortBy: state.sortBy, limit: 10 });
-    ensureVisible(items, `${kind}|${state.range}|${state.year}|${state.sortBy}`);
+    ensureVisible(items, `${kind}|${state.range}|${state.customFrom}|${state.customTo}|${state.year}|${state.sortBy}`);
 
     const legend = document.getElementById('top-legend');
     legend.innerHTML = items.map((it, i) => {
@@ -1459,6 +1482,60 @@
       status.textContent = `Zapisano tylko na tym urządzeniu — GitHub: ${e.message || e}`;
     } finally { btn.disabled = false; }
   }
+  // ─────────────────────────────────────────────────────── WŁASNY ZAKRES
+  const rd = { returnFocus: null };
+  function openRange() {
+    const dlg = document.getElementById('range-dialog');
+    const today = isoDay(Date.now());
+    const cur = state.range === 'custom' && customBounds() ? null : currentBounds();
+    document.getElementById('rd-from').max = today;
+    document.getElementById('rd-to').max = today;
+    document.getElementById('rd-from').value = state.customFrom || (cur ? isoDay(cur.from) : '');
+    document.getElementById('rd-to').value = state.customTo || (cur ? isoDay(cur.to - 1) : today);
+    document.getElementById('rd-status').textContent = '';
+    rd.returnFocus = document.activeElement;
+    dlg.classList.remove('hidden');
+    requestAnimationFrame(() => { dlg.classList.add('is-open'); document.getElementById('rd-from').focus({ preventScroll: true }); });
+  }
+  function closeRange() {
+    const dlg = document.getElementById('range-dialog');
+    if (dlg.classList.contains('hidden')) return;
+    dlg.classList.remove('is-open');
+    setTimeout(() => dlg.classList.add('hidden'), reduceMotion() ? 0 : 200);
+    if (rd.returnFocus && document.contains(rd.returnFocus)) rd.returnFocus.focus({ preventScroll: true });
+  }
+  function applyRange() {
+    const from = document.getElementById('rd-from').value, to = document.getElementById('rd-to').value;
+    const err = validateCustom(from, to);
+    document.getElementById('rd-status').textContent = err || '';
+    if (err) return;
+    state.customFrom = from; state.customTo = to; state.range = 'custom';
+    savePrefs();
+    closeRange();
+    document.querySelectorAll('#range-pills .chip').forEach((p) => p.classList.toggle('is-active', p.dataset.range === state.range));
+    switchRender();
+  }
+  function wireRange() {
+    const dlg = document.getElementById('range-dialog');
+    dlg.addEventListener('click', (e) => { if (e.target.closest('[data-rd-close]')) closeRange(); });
+    document.getElementById('rd-form').addEventListener('submit', (e) => { e.preventDefault(); applyRange(); });
+    ['rd-from', 'rd-to'].forEach((id) => document.getElementById(id).addEventListener('input', () => {
+      const f = document.getElementById('rd-from').value, t = document.getElementById('rd-to').value;
+      document.getElementById('rd-status').textContent = f && t ? validateCustom(f, t) || '' : '';
+    }));
+    document.getElementById('rd-quick').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-quick]');
+      if (!b) return;
+      const now = new Date();
+      const q = b.dataset.quick;
+      const from = q === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1) : new Date(now.getFullYear(), now.getMonth(), now.getDate() - (Number(q) - 1));
+      document.getElementById('rd-from').value = isoDay(from.getTime());
+      document.getElementById('rd-to').value = isoDay(now.getTime());
+      document.getElementById('rd-status').textContent = '';
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.classList.contains('hidden')) closeRange(); });
+  }
+
   function wireProfile() {
     const dlg = document.getElementById('profile-dialog');
     document.addEventListener('click', (e) => { if (e.target.closest('[data-edit-profile]')) { e.preventDefault(); openProfile(); } });
@@ -1549,6 +1626,7 @@
 
     document.getElementById('range-pills').addEventListener('click', (e) => {
       const pill = e.target.closest('button.chip');
+      if (pill && pill.dataset.range === 'custom') { openRange(); return; }
       if (!pill || pill.dataset.range === state.range) return;
       state.range = pill.dataset.range;
       savePrefs();
@@ -1687,6 +1765,7 @@
     wireMenu();
     wireSheet();
     wireProfile();
+    wireRange();
     wireItem();
     wireFriend();
     wireInteractive();
