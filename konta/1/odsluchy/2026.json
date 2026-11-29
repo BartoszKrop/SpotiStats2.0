@@ -1195,5 +1195,14 @@
   "master_metadata_album_album_name": "Baba Hassan",
   "spotify_track_uri": "spotify:track:7qvnNqJOpKLm8cIhiTrqPY",
   "source": "api"
+ },
+ {
+  "ts": "2026-11-29T14:23:19Z",
+  "ms_played": 200464,
+  "master_metadata_track_name": "Baba Ze Stali",
+  "master_metadata_album_artist_name": "Piosenki Szantowe",
+  "master_metadata_album_album_name": "Szanty: Sailing Songs",
+  "spotify_track_uri": "spotify:track:19bH0rBeiCOJEW6p9nW7Oa",
+  "source": "api"
  }
 ]
