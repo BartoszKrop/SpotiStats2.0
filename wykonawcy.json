@@ -292,5 +292,11 @@
   "img": "https://i.scdn.co/image/ab67616100005174a6f78b0bf7fbe74d47e21c04",
   "hq": true,
   "at": "2026-11-30T13:00:41.404Z"
+ },
+ "video": {
+  "name": "Video",
+  "img": "https://i.scdn.co/image/ab67616d00001e023602375b7e56407894103746",
+  "hq": true,
+  "at": "2026-11-30T13:26:00.599Z"
  }
 }
