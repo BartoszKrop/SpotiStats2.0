@@ -1267,5 +1267,14 @@
   "master_metadata_album_album_name": "WSZYSCY JESTEŚMY KACPERCZYK",
   "spotify_track_uri": "spotify:track:5YfLne4OCkpYA2VWQ4w65P",
   "source": "api"
+ },
+ {
+  "ts": "2026-11-30T08:07:40Z",
+  "ms_played": 175667,
+  "master_metadata_track_name": "Motyle",
+  "master_metadata_album_artist_name": "Sylwia Grzeszczak",
+  "master_metadata_album_album_name": "Motyle",
+  "spotify_track_uri": "spotify:track:1Eaiv6OMMwO3v4iWl4eHHY",
+  "source": "api"
  }
 ]
