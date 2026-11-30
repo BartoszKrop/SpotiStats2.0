@@ -1429,5 +1429,14 @@
   "master_metadata_album_album_name": "Zbuntowany Anioł (Radio Edit)",
   "spotify_track_uri": "spotify:track:7LJWAehs8QG5x6NuDQ4PFQ",
   "source": "api"
+ },
+ {
+  "ts": "2026-11-30T18:31:22Z",
+  "ms_played": 200086,
+  "master_metadata_track_name": "Szampan",
+  "master_metadata_album_artist_name": "sanah",
+  "master_metadata_album_album_name": "Królowa dram",
+  "spotify_track_uri": "spotify:track:0xwpK0H2aL5YxREvcNw4Pe",
+  "source": "api"
  }
 ]
