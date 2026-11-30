@@ -274,5 +274,23 @@
   "img": "https://i.scdn.co/image/ab6761610000517414f752bfad47c337ea9fb316",
   "hq": true,
   "at": "2026-11-30T10:03:54.854Z"
+ },
+ "kasia popowska": {
+  "name": "Kasia Popowska",
+  "img": "https://i.scdn.co/image/ab67616100005174dffcdc0088904b69693c517f",
+  "hq": true,
+  "at": "2026-11-30T13:00:41.404Z"
+ },
+ "yugopolis": {
+  "name": "Yugopolis",
+  "img": "https://i.scdn.co/image/ab67616d00001e02c4ba98402b719125dbd8aecd",
+  "hq": true,
+  "at": "2026-11-30T13:00:41.404Z"
+ },
+ "sobel": {
+  "name": "Sobel",
+  "img": "https://i.scdn.co/image/ab67616100005174a6f78b0bf7fbe74d47e21c04",
+  "hq": true,
+  "at": "2026-11-30T13:00:41.404Z"
  }
 }
