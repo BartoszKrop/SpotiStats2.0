@@ -1663,5 +1663,50 @@
   "master_metadata_album_album_name": "Tlen - Kolor I Maj",
   "spotify_track_uri": "spotify:track:5Q3oNyzZfIon66HqXERAuP",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-01T18:56:51Z",
+  "ms_played": 219814,
+  "master_metadata_track_name": "Agnieszka Już Dawno...",
+  "master_metadata_album_artist_name": "Anna Wyszkoni",
+  "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
+  "spotify_track_uri": "spotify:track:1JhAgdAHyHvcpnWo8IIdT7",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-01T19:01:07Z",
+  "ms_played": 219814,
+  "master_metadata_track_name": "Agnieszka Już Dawno...",
+  "master_metadata_album_artist_name": "Anna Wyszkoni",
+  "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
+  "spotify_track_uri": "spotify:track:1JhAgdAHyHvcpnWo8IIdT7",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-01T19:11:16Z",
+  "ms_played": 208413,
+  "master_metadata_track_name": "MAM TALENT",
+  "master_metadata_album_artist_name": "Kacperczyk",
+  "master_metadata_album_album_name": "WSZYSCY JESTEŚMY KACPERCZYK",
+  "spotify_track_uri": "spotify:track:5YfLne4OCkpYA2VWQ4w65P",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-01T19:15:28Z",
+  "ms_played": 219814,
+  "master_metadata_track_name": "Agnieszka Już Dawno...",
+  "master_metadata_album_artist_name": "Anna Wyszkoni",
+  "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
+  "spotify_track_uri": "spotify:track:1JhAgdAHyHvcpnWo8IIdT7",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-01T19:18:27Z",
+  "ms_played": 184120,
+  "master_metadata_track_name": "Skrzydlate Ręce",
+  "master_metadata_album_artist_name": "Enej",
+  "master_metadata_album_album_name": "Folkhorod",
+  "spotify_track_uri": "spotify:track:7ljM68o858hnx5UVXMxA4D",
+  "source": "api"
  }
 ]
