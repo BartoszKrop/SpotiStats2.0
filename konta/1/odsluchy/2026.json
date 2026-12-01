@@ -1438,5 +1438,41 @@
   "master_metadata_album_album_name": "Królowa dram",
   "spotify_track_uri": "spotify:track:0xwpK0H2aL5YxREvcNw4Pe",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-01T06:59:00Z",
+  "ms_played": 203360,
+  "master_metadata_track_name": "(Zabiłeś tę miłość) Nie ma nas",
+  "master_metadata_album_artist_name": "Patty",
+  "master_metadata_album_album_name": "Juz Zmrok",
+  "spotify_track_uri": "spotify:track:2DdO5yhUCzK7KnbG3Tpy3D",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-01T07:02:55Z",
+  "ms_played": 219814,
+  "master_metadata_track_name": "Agnieszka Już Dawno...",
+  "master_metadata_album_artist_name": "Anna Wyszkoni",
+  "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
+  "spotify_track_uri": "spotify:track:1JhAgdAHyHvcpnWo8IIdT7",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-01T07:09:31Z",
+  "ms_played": 219814,
+  "master_metadata_track_name": "Agnieszka Już Dawno...",
+  "master_metadata_album_artist_name": "Anna Wyszkoni",
+  "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
+  "spotify_track_uri": "spotify:track:1JhAgdAHyHvcpnWo8IIdT7",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-01T07:12:30Z",
+  "ms_played": 184120,
+  "master_metadata_track_name": "Skrzydlate Ręce",
+  "master_metadata_album_artist_name": "Enej",
+  "master_metadata_album_album_name": "Folkhorod",
+  "spotify_track_uri": "spotify:track:7ljM68o858hnx5UVXMxA4D",
+  "source": "api"
  }
 ]
