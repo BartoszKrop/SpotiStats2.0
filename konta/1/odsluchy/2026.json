@@ -1537,5 +1537,23 @@
   "master_metadata_album_album_name": "Stare Jak Nowe. 25 Przebojow Na 25-lecie",
   "spotify_track_uri": "spotify:track:4d09AtgCqncEYWu5KAG4yO",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-01T07:50:39Z",
+  "ms_played": 199653,
+  "master_metadata_track_name": "Sen o przyszłości",
+  "master_metadata_album_artist_name": "Sylwia Grzeszczak",
+  "master_metadata_album_album_name": "Sen o przyszłości",
+  "spotify_track_uri": "spotify:track:5Tyz6KegQ3PAg5ShPTHoDH",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-01T08:02:51Z",
+  "ms_played": 219814,
+  "master_metadata_track_name": "Agnieszka Już Dawno...",
+  "master_metadata_album_artist_name": "Anna Wyszkoni",
+  "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
+  "spotify_track_uri": "spotify:track:1JhAgdAHyHvcpnWo8IIdT7",
+  "source": "api"
  }
 ]
