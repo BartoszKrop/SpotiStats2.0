@@ -2068,5 +2068,14 @@
   "master_metadata_album_album_name": "Idealny Sen",
   "spotify_track_uri": "spotify:track:5RXrwy9QiRRNbvcBxZOaE5",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-02T18:31:17Z",
+  "ms_played": 203693,
+  "master_metadata_track_name": "Przyjdzie Taki Dzien",
+  "master_metadata_album_artist_name": "Kasia Popowska",
+  "master_metadata_album_album_name": "Tlen - Kolor I Maj",
+  "spotify_track_uri": "spotify:track:5Q3oNyzZfIon66HqXERAuP",
+  "source": "api"
  }
 ]
