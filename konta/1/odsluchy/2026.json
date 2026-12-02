@@ -2059,5 +2059,14 @@
   "master_metadata_album_album_name": "Byłaś dla Mnie Wszystkim",
   "spotify_track_uri": "spotify:track:1gdq80dLo5STca9yMgFO6a",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-02T16:24:26Z",
+  "ms_played": 265000,
+  "master_metadata_track_name": "Ostatni Raz",
+  "master_metadata_album_artist_name": "Enej",
+  "master_metadata_album_album_name": "Idealny Sen",
+  "spotify_track_uri": "spotify:track:5RXrwy9QiRRNbvcBxZOaE5",
+  "source": "api"
  }
 ]
