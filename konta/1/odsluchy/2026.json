@@ -1924,5 +1924,59 @@
   "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
   "spotify_track_uri": "spotify:track:1JhAgdAHyHvcpnWo8IIdT7",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-02T10:37:21Z",
+  "ms_played": 219814,
+  "master_metadata_track_name": "Agnieszka Już Dawno...",
+  "master_metadata_album_artist_name": "Anna Wyszkoni",
+  "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
+  "spotify_track_uri": "spotify:track:1JhAgdAHyHvcpnWo8IIdT7",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T10:40:20Z",
+  "ms_played": 184120,
+  "master_metadata_track_name": "Skrzydlate Ręce",
+  "master_metadata_album_artist_name": "Enej",
+  "master_metadata_album_album_name": "Folkhorod",
+  "spotify_track_uri": "spotify:track:7ljM68o858hnx5UVXMxA4D",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T10:42:58Z",
+  "ms_played": 162832,
+  "master_metadata_track_name": "Biegnij Przed Siebie",
+  "master_metadata_album_artist_name": "Anna Wyszkoni",
+  "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
+  "spotify_track_uri": "spotify:track:71OZu9G7Vd8HJVgVih1nZb",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T10:46:15Z",
+  "ms_played": 202213,
+  "master_metadata_track_name": "Wszystko Jedno",
+  "master_metadata_album_artist_name": "Video",
+  "master_metadata_album_album_name": "Doskonale Wszystko Jedno (Edycja Specjalna)",
+  "spotify_track_uri": "spotify:track:6j5uYREOooEuzSuxiVR1ns",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T10:49:28Z",
+  "ms_played": 197120,
+  "master_metadata_track_name": "Male rzeczy",
+  "master_metadata_album_artist_name": "Sylwia Grzeszczak",
+  "master_metadata_album_album_name": "Sen o przyszłości",
+  "spotify_track_uri": "spotify:track:49ZeX1Mfls6dP6dm4OyWQP",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T10:53:25Z",
+  "ms_played": 199586,
+  "master_metadata_track_name": "Pożyczony",
+  "master_metadata_album_artist_name": "Sylwia Grzeszczak",
+  "master_metadata_album_album_name": "Komponując siebie",
+  "spotify_track_uri": "spotify:track:7onUvYBp5tbg0GMPYI2yvH",
+  "source": "api"
  }
 ]
