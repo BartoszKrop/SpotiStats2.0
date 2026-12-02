@@ -1744,5 +1744,59 @@
   "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
   "spotify_track_uri": "spotify:track:71OZu9G7Vd8HJVgVih1nZb",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-02T08:54:06Z",
+  "ms_played": 202213,
+  "master_metadata_track_name": "Wszystko Jedno",
+  "master_metadata_album_artist_name": "Video",
+  "master_metadata_album_album_name": "Doskonale Wszystko Jedno (Edycja Specjalna)",
+  "spotify_track_uri": "spotify:track:6j5uYREOooEuzSuxiVR1ns",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T09:00:28Z",
+  "ms_played": 219814,
+  "master_metadata_track_name": "Agnieszka Już Dawno...",
+  "master_metadata_album_artist_name": "Anna Wyszkoni",
+  "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
+  "spotify_track_uri": "spotify:track:1JhAgdAHyHvcpnWo8IIdT7",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T09:04:53Z",
+  "ms_played": 199586,
+  "master_metadata_track_name": "Pożyczony",
+  "master_metadata_album_artist_name": "Sylwia Grzeszczak",
+  "master_metadata_album_album_name": "Komponując siebie",
+  "spotify_track_uri": "spotify:track:7onUvYBp5tbg0GMPYI2yvH",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T09:08:06Z",
+  "ms_played": 198453,
+  "master_metadata_track_name": "Symetryczno-Liryczna",
+  "master_metadata_album_artist_name": "Enej",
+  "master_metadata_album_album_name": "Folkhorod",
+  "spotify_track_uri": "spotify:track:26bju2IkYGvdIYVfaeEfYz",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T09:11:09Z",
+  "ms_played": 187640,
+  "master_metadata_track_name": "Kamien Z Napisem Love",
+  "master_metadata_album_artist_name": "Enej",
+  "master_metadata_album_album_name": "Paparanoja",
+  "spotify_track_uri": "spotify:track:1FGl5y1GtE2T2tUyrsEP7U",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T09:14:00Z",
+  "ms_played": 175563,
+  "master_metadata_track_name": "Dzieci wybiegły - 2014",
+  "master_metadata_album_artist_name": "Elektryczne Gitary",
+  "master_metadata_album_album_name": "Stare Jak Nowe. 25 Przebojow Na 25-lecie",
+  "spotify_track_uri": "spotify:track:4d09AtgCqncEYWu5KAG4yO",
+  "source": "api"
  }
 ]
