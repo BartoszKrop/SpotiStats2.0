@@ -151,7 +151,7 @@
  },
  "patty|juz zmrok": {
   "img": "https://i.scdn.co/image/ab67616d00001e02b223cf23c471bfc88671a81a",
-  "at": "2026-12-01T07:38:03.757Z",
+  "at": "2026-12-02T09:40:32.185Z",
   "exact": true
  },
  "fäaschtbänkler|all in (lieblingslieder)": {
@@ -291,7 +291,7 @@
  },
  "kacperczyk|wszyscy jesteśmy kacperczyk": {
   "img": "https://i.scdn.co/image/ab67616d00001e02f234daea8c95c6d151ec6589",
-  "at": "2026-12-01T07:38:03.757Z",
+  "at": "2026-12-02T09:40:32.185Z",
   "exact": true
  },
  "kacperczyk|pokolenie końca świata": {
@@ -306,12 +306,12 @@
  },
  "anna wyszkoni|nieznośna lekkość hitu": {
   "img": "https://i.scdn.co/image/ab67616d00001e022ca0d966c236fdf01aeee8c3",
-  "at": "2026-12-01T07:38:03.757Z",
+  "at": "2026-12-02T09:40:32.185Z",
   "exact": true
  },
  "enej|folkhorod": {
   "img": "https://i.scdn.co/image/ab67616d00001e0261d8a481edcca22a7c7024f8",
-  "at": "2026-12-01T07:38:03.757Z",
+  "at": "2026-12-02T09:40:32.185Z",
   "exact": true
  },
  "sylwia grzeszczak|tamta dziewczyna": {
@@ -346,7 +346,7 @@
  },
  "kasia popowska|tlen - kolor i maj": {
   "img": "https://i.scdn.co/image/ab67616d00001e02373becd62d088cd2cd584d9b",
-  "at": "2026-12-01T07:38:03.757Z",
+  "at": "2026-12-02T09:40:32.185Z",
   "exact": true
  },
  "sobel|pułapka na motyle": {
@@ -361,37 +361,47 @@
  },
  "video|doskonale wszystko jedno (edycja specjalna)": {
   "img": "https://i.scdn.co/image/ab67616d00001e023602375b7e56407894103746",
-  "at": "2026-12-01T07:38:03.757Z",
+  "at": "2026-12-02T09:40:32.185Z",
   "exact": true
  },
  "łobuzy|zbuntowany anioł (radio edit)": {
   "img": "https://i.scdn.co/image/ab67616d00001e026cab96501d5d313949396e50",
-  "at": "2026-12-01T07:38:03.757Z",
+  "at": "2026-12-02T09:40:32.185Z",
   "exact": true
  },
  "enej|paparanoja": {
   "img": "https://i.scdn.co/image/ab67616d00001e02c32aed5bf0a96cc4049ee440",
-  "at": "2026-12-01T07:38:03.757Z",
+  "at": "2026-12-02T09:40:32.185Z",
   "exact": true
  },
  "sylwia grzeszczak|sen o przyszłości": {
   "img": "https://i.scdn.co/image/ab67616d00001e0282cca3562b9a1ba9f194008e",
-  "at": "2026-12-01T07:38:03.757Z",
+  "at": "2026-12-02T09:40:32.185Z",
   "exact": true
  },
  "sanah|królowa dram": {
   "img": "https://i.scdn.co/image/ab67616d00001e02e8426ba765e1024a155949bf",
-  "at": "2026-12-01T07:38:03.757Z",
+  "at": "2026-12-02T09:40:32.185Z",
   "exact": true
  },
  "elektryczne gitary|stare jak nowe. 25 przebojow na 25-lecie": {
   "img": "https://i.scdn.co/image/ab67616d00001e02e7c9dea08dd39a26d11f54b2",
-  "at": "2026-12-01T07:38:03.757Z",
+  "at": "2026-12-02T09:40:32.185Z",
   "exact": true
  },
  "sylwia grzeszczak|komponując siebie": {
   "img": "https://i.scdn.co/image/ab67616d00001e02d187830f564c986b6132dcef",
-  "at": "2026-12-01T07:38:03.757Z",
+  "at": "2026-12-02T09:40:32.185Z",
+  "exact": true
+ },
+ "loka|na jednej z dzikich plaż": {
+  "img": "https://i.scdn.co/image/ab67616d00001e02cb0b85c38bc85878a73e94cd",
+  "at": "2026-12-02T09:40:32.185Z",
+  "exact": true
+ },
+ "lady pank|zawsze tam gdzie ty": {
+  "img": "https://i.scdn.co/image/ab67616d00001e02cfa7063c105a1880f0998660",
+  "at": "2026-12-02T09:40:32.185Z",
   "exact": true
  }
 }

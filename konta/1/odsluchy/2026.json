@@ -1798,5 +1798,59 @@
   "master_metadata_album_album_name": "Stare Jak Nowe. 25 Przebojow Na 25-lecie",
   "spotify_track_uri": "spotify:track:4d09AtgCqncEYWu5KAG4yO",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-02T09:17:14Z",
+  "ms_played": 199653,
+  "master_metadata_track_name": "Sen o przyszłości",
+  "master_metadata_album_artist_name": "Sylwia Grzeszczak",
+  "master_metadata_album_album_name": "Sen o przyszłości",
+  "spotify_track_uri": "spotify:track:5Tyz6KegQ3PAg5ShPTHoDH",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T09:21:28Z",
+  "ms_played": 258586,
+  "master_metadata_track_name": "Zawsze tam gdzie Ty",
+  "master_metadata_album_artist_name": "Lady Pank",
+  "master_metadata_album_album_name": "Zawsze tam gdzie Ty",
+  "spotify_track_uri": "spotify:track:1f3C0tSFKsjcflvMCa3X27",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T09:24:59Z",
+  "ms_played": 215733,
+  "master_metadata_track_name": "Na jednej z dzikich plaż",
+  "master_metadata_album_artist_name": "Loka",
+  "master_metadata_album_album_name": "Na jednej z dzikich plaż",
+  "spotify_track_uri": "spotify:track:5DPtX89n73XGCbdvTCHdr0",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T09:30:42Z",
+  "ms_played": 219814,
+  "master_metadata_track_name": "Agnieszka Już Dawno...",
+  "master_metadata_album_artist_name": "Anna Wyszkoni",
+  "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
+  "spotify_track_uri": "spotify:track:1JhAgdAHyHvcpnWo8IIdT7",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T09:36:35Z",
+  "ms_played": 197120,
+  "master_metadata_track_name": "Male rzeczy",
+  "master_metadata_album_artist_name": "Sylwia Grzeszczak",
+  "master_metadata_album_album_name": "Sen o przyszłości",
+  "spotify_track_uri": "spotify:track:49ZeX1Mfls6dP6dm4OyWQP",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-02T09:39:50Z",
+  "ms_played": 199586,
+  "master_metadata_track_name": "Pożyczony",
+  "master_metadata_album_artist_name": "Sylwia Grzeszczak",
+  "master_metadata_album_album_name": "Komponując siebie",
+  "spotify_track_uri": "spotify:track:7onUvYBp5tbg0GMPYI2yvH",
+  "source": "api"
  }
 ]
