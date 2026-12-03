@@ -2104,5 +2104,23 @@
   "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
   "spotify_track_uri": "spotify:track:71OZu9G7Vd8HJVgVih1nZb",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-03T08:21:02Z",
+  "ms_played": 202213,
+  "master_metadata_track_name": "Wszystko Jedno",
+  "master_metadata_album_artist_name": "Video",
+  "master_metadata_album_album_name": "Doskonale Wszystko Jedno (Edycja Specjalna)",
+  "spotify_track_uri": "spotify:track:6j5uYREOooEuzSuxiVR1ns",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-03T08:21:48Z",
+  "ms_played": 197120,
+  "master_metadata_track_name": "Male rzeczy",
+  "master_metadata_album_artist_name": "Sylwia Grzeszczak",
+  "master_metadata_album_album_name": "Sen o przyszłości",
+  "spotify_track_uri": "spotify:track:49ZeX1Mfls6dP6dm4OyWQP",
+  "source": "api"
  }
 ]
