@@ -2122,5 +2122,14 @@
   "master_metadata_album_album_name": "Sen o przyszłości",
   "spotify_track_uri": "spotify:track:49ZeX1Mfls6dP6dm4OyWQP",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-03T08:59:50Z",
+  "ms_played": 175933,
+  "master_metadata_track_name": "happier",
+  "master_metadata_album_artist_name": "Olivia Rodrigo",
+  "master_metadata_album_album_name": "SOUR",
+  "spotify_track_uri": "spotify:track:2tGvwE8GcFKwNdAXMnlbfl",
+  "source": "api"
  }
 ]
