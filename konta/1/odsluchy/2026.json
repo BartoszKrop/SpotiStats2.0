@@ -2194,5 +2194,14 @@
   "master_metadata_album_album_name": "The Secret of Us",
   "spotify_track_uri": "spotify:track:6WEXy56jM0Nl3bZHY9l7aH",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-03T14:09:27Z",
+  "ms_played": 169146,
+  "master_metadata_track_name": "Tough Love",
+  "master_metadata_album_artist_name": "Gracie Abrams",
+  "master_metadata_album_album_name": "The Secret of Us",
+  "spotify_track_uri": "spotify:track:6WEXy56jM0Nl3bZHY9l7aH",
+  "source": "api"
  }
 ]
