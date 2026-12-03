@@ -2131,5 +2131,41 @@
   "master_metadata_album_album_name": "SOUR",
   "spotify_track_uri": "spotify:track:2tGvwE8GcFKwNdAXMnlbfl",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-03T10:08:57Z",
+  "ms_played": 205600,
+  "master_metadata_track_name": "Iris - Acoustic",
+  "master_metadata_album_artist_name": "The Goo Goo Dolls",
+  "master_metadata_album_album_name": "Rarities",
+  "spotify_track_uri": "spotify:track:756z13Yy7jiN1wua27ZcH1",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-03T10:14:24Z",
+  "ms_played": 205600,
+  "master_metadata_track_name": "Iris - Acoustic",
+  "master_metadata_album_artist_name": "The Goo Goo Dolls",
+  "master_metadata_album_album_name": "Rarities",
+  "spotify_track_uri": "spotify:track:756z13Yy7jiN1wua27ZcH1",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-03T10:16:56Z",
+  "ms_played": 157146,
+  "master_metadata_track_name": "I Love You, I'm Sorry",
+  "master_metadata_album_artist_name": "Gracie Abrams",
+  "master_metadata_album_album_name": "The Secret of Us",
+  "spotify_track_uri": "spotify:track:51rfRCiUSvxXlCSCfIztBy",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-03T10:21:22Z",
+  "ms_played": 271176,
+  "master_metadata_track_name": "Chemtrails Over The Country Club",
+  "master_metadata_album_artist_name": "Lana Del Rey",
+  "master_metadata_album_album_name": "Chemtrails Over The Country Club",
+  "spotify_track_uri": "spotify:track:7bPWdJgx8vek7S5i5yAtvG",
+  "source": "api"
  }
 ]
