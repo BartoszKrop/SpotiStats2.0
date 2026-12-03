@@ -2239,5 +2239,23 @@
   "master_metadata_album_album_name": "SOUR",
   "spotify_track_uri": "spotify:track:5CZ40GBx1sQ9agT82CLQCT",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-03T14:25:37Z",
+  "ms_played": 242666,
+  "master_metadata_track_name": "us. (feat. Taylor Swift)",
+  "master_metadata_album_artist_name": "Gracie Abrams",
+  "master_metadata_album_album_name": "The Secret of Us",
+  "spotify_track_uri": "spotify:track:0hhzNPE68LWLfgZwdpxVdR",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-03T14:29:18Z",
+  "ms_played": 226073,
+  "master_metadata_track_name": "The Fate of Ophelia",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "The Life of a Showgirl",
+  "spotify_track_uri": "spotify:track:53iuhJlwXhSER5J2IYYv1W",
+  "source": "api"
  }
 ]
