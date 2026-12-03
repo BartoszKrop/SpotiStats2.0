@@ -2167,5 +2167,23 @@
   "master_metadata_album_album_name": "Chemtrails Over The Country Club",
   "spotify_track_uri": "spotify:track:7bPWdJgx8vek7S5i5yAtvG",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-03T10:31:30Z",
+  "ms_played": 613026,
+  "master_metadata_track_name": "All Too Well (10 Minute Version) (Taylor's Version) (From The Vault)",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "Red (Taylor's Version)",
+  "spotify_track_uri": "spotify:track:5enxwA8aAbwZbf5qCHORXi",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-03T10:35:06Z",
+  "ms_played": 220433,
+  "master_metadata_track_name": "Wildest Dreams (Taylor's Version)",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "1989 (Taylor's Version)",
+  "spotify_track_uri": "spotify:track:1K39ty6o1sHwwlZwO6a7wK",
+  "source": "api"
  }
 ]
