@@ -2203,5 +2203,41 @@
   "master_metadata_album_album_name": "The Secret of Us",
   "spotify_track_uri": "spotify:track:6WEXy56jM0Nl3bZHY9l7aH",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-03T14:12:08Z",
+  "ms_played": 166300,
+  "master_metadata_track_name": "That’s So True",
+  "master_metadata_album_artist_name": "Gracie Abrams",
+  "master_metadata_album_album_name": "The Secret of Us (Deluxe)",
+  "spotify_track_uri": "spotify:track:7ne4VBA60CxGM75vw0EYad",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-03T14:15:12Z",
+  "ms_played": 185172,
+  "master_metadata_track_name": "21",
+  "master_metadata_album_artist_name": "Gracie Abrams",
+  "master_metadata_album_album_name": "minor",
+  "spotify_track_uri": "spotify:track:5meVa5klVlJalupZTvv5XX",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-03T14:17:55Z",
+  "ms_played": 167884,
+  "master_metadata_track_name": "Friends (The Way I Wrote It)",
+  "master_metadata_album_artist_name": "Ian McConnell",
+  "master_metadata_album_album_name": "Friends (The Way I Wrote It)",
+  "spotify_track_uri": "spotify:track:0Is4TLs4EhzHu5rAcnl3oZ",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-03T14:21:40Z",
+  "ms_played": 229226,
+  "master_metadata_track_name": "traitor",
+  "master_metadata_album_artist_name": "Olivia Rodrigo",
+  "master_metadata_album_album_name": "SOUR",
+  "spotify_track_uri": "spotify:track:5CZ40GBx1sQ9agT82CLQCT",
+  "source": "api"
  }
 ]
