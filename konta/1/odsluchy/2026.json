@@ -2842,5 +2842,95 @@
   "master_metadata_album_album_name": "FIT",
   "spotify_track_uri": "spotify:track:6S0zvVo40ZnPGYshd228Ij",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-04T23:14:44Z",
+  "ms_played": 144048,
+  "master_metadata_track_name": "PIERWSZA DZIEWCZYNA",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "PIERWSZA DZIEWCZYNA",
+  "spotify_track_uri": "spotify:track:5cg1MBjAfP0UIta3uHxKRt",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-04T23:17:34Z",
+  "ms_played": 174680,
+  "master_metadata_track_name": "NIE JESTEŚCIE SAMI",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "NIE JESTEŚCIE SAMI",
+  "spotify_track_uri": "spotify:track:0guL8Umou5HCNFfHAYlqH0",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-04T23:19:53Z",
+  "ms_played": 144000,
+  "master_metadata_track_name": "Nie oddam wygranej",
+  "master_metadata_album_artist_name": "Jan-Rapowanie",
+  "master_metadata_album_album_name": "Nie oddam wygranej",
+  "spotify_track_uri": "spotify:track:0TNBWxqpRCDXayWrbRphg8",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-04T23:22:30Z",
+  "ms_played": 162424,
+  "master_metadata_track_name": "W DRODZE",
+  "master_metadata_album_artist_name": "WERSOW",
+  "master_metadata_album_album_name": "W DRODZE",
+  "spotify_track_uri": "spotify:track:394RgQxvrvhh5T0eRRcQq5",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-04T23:25:37Z",
+  "ms_played": 191656,
+  "master_metadata_track_name": "DZIECIŃSTWO",
+  "master_metadata_album_artist_name": "Grubson",
+  "master_metadata_album_album_name": "DZIECIŃSTWO",
+  "spotify_track_uri": "spotify:track:4AizlaNd3QI1NFvJagsFlt",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-04T23:27:51Z",
+  "ms_played": 139013,
+  "master_metadata_track_name": "CZEKASZ NA MNIE",
+  "master_metadata_album_artist_name": "Szaran",
+  "master_metadata_album_album_name": "KŁY",
+  "spotify_track_uri": "spotify:track:25GQVToYZ8g4zXxyMnfsn8",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-04T23:30:17Z",
+  "ms_played": 150702,
+  "master_metadata_track_name": "Wykrzyczę",
+  "master_metadata_album_artist_name": "Miłosz Skierski",
+  "master_metadata_album_album_name": "Wykrzyczę",
+  "spotify_track_uri": "spotify:track:4JEp8d6WuX6J79ONaOinI3",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-04T23:32:57Z",
+  "ms_played": 165600,
+  "master_metadata_track_name": "szczęście",
+  "master_metadata_album_artist_name": "jano",
+  "master_metadata_album_album_name": "szczęście",
+  "spotify_track_uri": "spotify:track:6PS4lie3LKue3O6qKolntj",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-04T23:36:03Z",
+  "ms_played": 190127,
+  "master_metadata_track_name": "Kiedy wreszcie zrozumiemy",
+  "master_metadata_album_artist_name": "Larah",
+  "master_metadata_album_album_name": "Kiedy wreszcie zrozumiemy",
+  "spotify_track_uri": "spotify:track:1gdDY0XLDPhGW1WLrLNpDz",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-04T23:38:58Z",
+  "ms_played": 180000,
+  "master_metadata_track_name": "Nie ukryję się",
+  "master_metadata_album_artist_name": "KOLBER",
+  "master_metadata_album_album_name": "Nie ukryję się",
+  "spotify_track_uri": "spotify:track:7p1p7VmGDy8ffJ5kdAUMwW",
+  "source": "api"
  }
 ]
