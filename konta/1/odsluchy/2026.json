@@ -2329,5 +2329,23 @@
   "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
   "spotify_track_uri": "spotify:track:1JhAgdAHyHvcpnWo8IIdT7",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-04T08:25:23Z",
+  "ms_played": 219814,
+  "master_metadata_track_name": "Agnieszka Już Dawno...",
+  "master_metadata_album_artist_name": "Anna Wyszkoni",
+  "master_metadata_album_album_name": "Nieznośna Lekkość Hitu",
+  "spotify_track_uri": "spotify:track:1JhAgdAHyHvcpnWo8IIdT7",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-04T08:28:22Z",
+  "ms_played": 184120,
+  "master_metadata_track_name": "Skrzydlate Ręce",
+  "master_metadata_album_artist_name": "Enej",
+  "master_metadata_album_album_name": "Folkhorod",
+  "spotify_track_uri": "spotify:track:7ljM68o858hnx5UVXMxA4D",
+  "source": "api"
  }
 ]
