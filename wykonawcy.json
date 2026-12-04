@@ -358,5 +358,35 @@
   "img": "https://i.scdn.co/image/ab67616100005174999a9dff0b9a94f477a8e1ae",
   "hq": true,
   "at": "2026-12-04T20:42:16.102Z"
+ },
+ "gibbs": {
+  "name": "Gibbs",
+  "img": "https://i.scdn.co/image/ab67616100005174d3ba606c08e54a01115ffb44",
+  "hq": true,
+  "at": "2026-12-04T21:07:34.385Z"
+ },
+ "oki": {
+  "name": "OKI",
+  "img": "https://i.scdn.co/image/ab67616100005174c6b686c3641d5b14b59da73d",
+  "hq": true,
+  "at": "2026-12-04T21:07:34.385Z"
+ },
+ "otsochodzi": {
+  "name": "Otsochodzi",
+  "img": "https://i.scdn.co/image/ab67616100005174cf58c0351bad9700e9aca2bd",
+  "hq": true,
+  "at": "2026-12-04T21:07:34.385Z"
+ },
+ "fagata": {
+  "name": "Fagata",
+  "img": "https://i.scdn.co/image/ab676161000051740a5af3ae2de90f60cfbb035d",
+  "hq": true,
+  "at": "2026-12-04T21:07:34.385Z"
+ },
+ "per dżinn": {
+  "name": "Per Dżinn",
+  "img": "https://i.scdn.co/image/ab67616100005174304f173dcc6efb5a005c9dc0",
+  "hq": true,
+  "at": "2026-12-04T21:07:34.385Z"
  }
 }
