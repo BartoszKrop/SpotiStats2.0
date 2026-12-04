@@ -2383,5 +2383,14 @@
   "master_metadata_album_album_name": "Dwutakt",
   "spotify_track_uri": "spotify:track:2wMo0pUpFklPf5x47ZUR8I",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-04T20:09:43Z",
+  "ms_played": 180531,
+  "master_metadata_track_name": "Billy Kid",
+  "master_metadata_album_artist_name": "ReTo",
+  "master_metadata_album_album_name": "W samo południe",
+  "spotify_track_uri": "spotify:track:0wlMc8Cb8qNb3MdgdLBuLw",
+  "source": "api"
  }
 ]
