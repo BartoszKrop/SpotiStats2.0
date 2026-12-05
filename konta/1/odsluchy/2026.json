@@ -3202,5 +3202,23 @@
   "master_metadata_album_album_name": "Act II",
   "spotify_track_uri": "spotify:track:6j13TVDdDcgXV9bae3oMYH",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-05T23:34:25Z",
+  "ms_played": 613026,
+  "master_metadata_track_name": "All Too Well (10 Minute Version) (Taylor's Version) (From The Vault)",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "Red (Taylor's Version)",
+  "spotify_track_uri": "spotify:track:5enxwA8aAbwZbf5qCHORXi",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-05T23:36:31Z",
+  "ms_played": 144048,
+  "master_metadata_track_name": "PIERWSZA DZIEWCZYNA",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "PIERWSZA DZIEWCZYNA",
+  "spotify_track_uri": "spotify:track:5cg1MBjAfP0UIta3uHxKRt",
+  "source": "api"
  }
 ]
