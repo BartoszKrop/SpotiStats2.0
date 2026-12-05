@@ -3004,5 +3004,32 @@
   "master_metadata_album_album_name": "LEPA",
   "spotify_track_uri": "spotify:track:5V209N14zVkCdrL7AOUxx0",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-05T16:21:19Z",
+  "ms_played": 132884,
+  "master_metadata_track_name": "SAMA",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "SAMA",
+  "spotify_track_uri": "spotify:track:2ZUd5kSy9JJao5MHgirwz0",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-05T16:23:58Z",
+  "ms_played": 141337,
+  "master_metadata_track_name": "SENIORITA (PIĘKNA JAK JELENIEWSKA)",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "SENIORITA (PIĘKNA JAK JELENIEWSKA)",
+  "spotify_track_uri": "spotify:track:35bpCeu7HpO7GShrdy5W7M",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-05T16:26:08Z",
+  "ms_played": 135153,
+  "master_metadata_track_name": "BIBA",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "BIBA",
+  "spotify_track_uri": "spotify:track:1aqMHcfCMqcZC0FdAWfdjV",
+  "source": "api"
  }
 ]
