@@ -3148,5 +3148,59 @@
   "master_metadata_album_album_name": "Motyle",
   "spotify_track_uri": "spotify:track:1Eaiv6OMMwO3v4iWl4eHHY",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-05T17:47:09Z",
+  "ms_played": 232120,
+  "master_metadata_track_name": "You Belong With Me",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "Fearless (Big Machine Radio Release Special)",
+  "spotify_track_uri": "spotify:track:1GEBsLDvJGw7kviySRI6GX",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-05T17:52:03Z",
+  "ms_played": 299080,
+  "master_metadata_track_name": "The Last Time (feat. Gary Lightbody of Snow Patrol) (Taylor’s Version)",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "Red (Taylor's Version)",
+  "spotify_track_uri": "spotify:track:0y6kdSRCVQhSsHSpWvTUm7",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-05T17:55:06Z",
+  "ms_played": 187823,
+  "master_metadata_track_name": "September - Recorded at The Tracking Room Nashville",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "Spotify Singles",
+  "spotify_track_uri": "spotify:track:5eGX87IiKsGuzS3iw4CfCX",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-05T17:58:44Z",
+  "ms_played": 222720,
+  "master_metadata_track_name": "Na Paryskie Getto Pada Deszcz",
+  "master_metadata_album_artist_name": "Taco Hemingway",
+  "master_metadata_album_album_name": "Europa",
+  "spotify_track_uri": "spotify:track:5np3fdKXcpudx30QVyTjKK",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-05T18:01:26Z",
+  "ms_played": 167538,
+  "master_metadata_track_name": "I miss you, I’m sorry",
+  "master_metadata_album_artist_name": "Gracie Abrams",
+  "master_metadata_album_album_name": "minor",
+  "spotify_track_uri": "spotify:track:4nyF5lmSziBAt7ESAUjpbx",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-05T18:06:10Z",
+  "ms_played": 150598,
+  "master_metadata_track_name": "Little Fortune",
+  "master_metadata_album_artist_name": "Katie Lynne Sharbaugh",
+  "master_metadata_album_album_name": "Act II",
+  "spotify_track_uri": "spotify:track:6j13TVDdDcgXV9bae3oMYH",
+  "source": "api"
  }
 ]
