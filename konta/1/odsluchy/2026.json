@@ -3715,5 +3715,32 @@
   "master_metadata_album_album_name": "Act II",
   "spotify_track_uri": "spotify:track:6j13TVDdDcgXV9bae3oMYH",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-06T14:00:17Z",
+  "ms_played": 613026,
+  "master_metadata_track_name": "All Too Well (10 Minute Version) (Taylor's Version) (From The Vault)",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "Red (Taylor's Version)",
+  "spotify_track_uri": "spotify:track:5enxwA8aAbwZbf5qCHORXi",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T14:03:04Z",
+  "ms_played": 172133,
+  "master_metadata_track_name": "Nothin' Suits Me Like a Suit - From \"How I Met Your Mother: Season 5\"",
+  "master_metadata_album_artist_name": "Neil Patrick Harris",
+  "master_metadata_album_album_name": "How I Met Your Music (Original Songs from the Hit Series \"How I Met Your Mother\")",
+  "spotify_track_uri": "spotify:track:5lSQQcmyOScsT6KRCD7xCE",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T14:17:18Z",
+  "ms_played": 150598,
+  "master_metadata_track_name": "Little Fortune",
+  "master_metadata_album_artist_name": "Katie Lynne Sharbaugh",
+  "master_metadata_album_album_name": "Act II",
+  "spotify_track_uri": "spotify:track:6j13TVDdDcgXV9bae3oMYH",
+  "source": "api"
  }
 ]
