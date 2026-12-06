@@ -3553,5 +3553,14 @@
   "master_metadata_album_album_name": "The Girl Of Your Dreams",
   "spotify_track_uri": "spotify:track:7MOO89Qv9AV7VZkt5mcqA8",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-06T10:54:48Z",
+  "ms_played": 297090,
+  "master_metadata_track_name": "the cure",
+  "master_metadata_album_artist_name": "Olivia Rodrigo",
+  "master_metadata_album_album_name": "you seem pretty sad for a girl so in love",
+  "spotify_track_uri": "spotify:track:55pBIZO1cqoldeqpp5WR7H",
+  "source": "api"
  }
 ]
