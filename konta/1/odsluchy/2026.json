@@ -3445,5 +3445,59 @@
   "master_metadata_album_album_name": "So Good",
   "spotify_track_uri": "spotify:track:1rIKgCH4H52lrvDcz50hS8",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-06T01:19:43Z",
+  "ms_played": 245026,
+  "master_metadata_track_name": "right where you left me - bonus track",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "evermore (deluxe version)",
+  "spotify_track_uri": "spotify:track:3zwMVvkBe2qIKDObWgXw4N",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T01:22:18Z",
+  "ms_played": 160097,
+  "master_metadata_track_name": "Ophelia",
+  "master_metadata_album_artist_name": "The Lumineers",
+  "master_metadata_album_album_name": "Cleopatra",
+  "spotify_track_uri": "spotify:track:14AyWf6y7KlWWLfAjdKMKI",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T01:25:04Z",
+  "ms_played": 170827,
+  "master_metadata_track_name": "Already Over",
+  "master_metadata_album_artist_name": "Sabrina Carpenter",
+  "master_metadata_album_album_name": "emails i can’t send fwd:",
+  "spotify_track_uri": "spotify:track:443Rp7TCj7n3SNDkmRIQb6",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T01:29:04Z",
+  "ms_played": 245964,
+  "master_metadata_track_name": "Matilda",
+  "master_metadata_album_artist_name": "Harry Styles",
+  "master_metadata_album_album_name": "Harry's House",
+  "spotify_track_uri": "spotify:track:6uvh0In7u1Xn4HgxOfAn8O",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T01:39:21Z",
+  "ms_played": 297090,
+  "master_metadata_track_name": "the cure",
+  "master_metadata_album_artist_name": "Olivia Rodrigo",
+  "master_metadata_album_album_name": "you seem pretty sad for a girl so in love",
+  "spotify_track_uri": "spotify:track:55pBIZO1cqoldeqpp5WR7H",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T01:42:51Z",
+  "ms_played": 215506,
+  "master_metadata_track_name": "deja vu",
+  "master_metadata_album_artist_name": "Olivia Rodrigo",
+  "master_metadata_album_album_name": "SOUR",
+  "spotify_track_uri": "spotify:track:6HU7h9RYOaPRFeh0R3UeAr",
+  "source": "api"
  }
 ]
