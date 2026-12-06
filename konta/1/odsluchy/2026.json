@@ -3382,5 +3382,68 @@
   "master_metadata_album_album_name": "Spotify Singles",
   "spotify_track_uri": "spotify:track:5eGX87IiKsGuzS3iw4CfCX",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-06T00:56:07Z",
+  "ms_played": 222720,
+  "master_metadata_track_name": "Na Paryskie Getto Pada Deszcz",
+  "master_metadata_album_artist_name": "Taco Hemingway",
+  "master_metadata_album_album_name": "Europa",
+  "spotify_track_uri": "spotify:track:5np3fdKXcpudx30QVyTjKK",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T00:58:49Z",
+  "ms_played": 167538,
+  "master_metadata_track_name": "I miss you, I’m sorry",
+  "master_metadata_album_artist_name": "Gracie Abrams",
+  "master_metadata_album_album_name": "minor",
+  "spotify_track_uri": "spotify:track:4nyF5lmSziBAt7ESAUjpbx",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T01:02:28Z",
+  "ms_played": 223333,
+  "master_metadata_track_name": "Come Back...Be Here (Taylor's Version)",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "Red (Taylor's Version)",
+  "spotify_track_uri": "spotify:track:4pNApnaUWAL2J4KO2eqokq",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T01:05:11Z",
+  "ms_played": 168351,
+  "master_metadata_track_name": "Jakbym zjadł mentosy i popił je colą",
+  "master_metadata_album_artist_name": "Kacperczyk",
+  "master_metadata_album_album_name": "Pokolenie Końca Świata",
+  "spotify_track_uri": "spotify:track:6H2LrVIZQnhNvPakAMrgDp",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T01:08:11Z",
+  "ms_played": 184783,
+  "master_metadata_track_name": "bad idea right?",
+  "master_metadata_album_artist_name": "Olivia Rodrigo",
+  "master_metadata_album_album_name": "GUTS (spilled)",
+  "spotify_track_uri": "spotify:track:7MEj3sZBfizVsLRV9xJAD9",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T01:12:28Z",
+  "ms_played": 261922,
+  "master_metadata_track_name": "august",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "folklore",
+  "spotify_track_uri": "spotify:track:3hUxzQpSfdDqwM3ZTFQY0K",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T01:15:43Z",
+  "ms_played": 200646,
+  "master_metadata_track_name": "Lush Life",
+  "master_metadata_album_artist_name": "Zara Larsson",
+  "master_metadata_album_album_name": "So Good",
+  "spotify_track_uri": "spotify:track:1rIKgCH4H52lrvDcz50hS8",
+  "source": "api"
  }
 ]
