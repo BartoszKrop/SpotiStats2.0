@@ -3751,5 +3751,59 @@
   "master_metadata_album_album_name": "Act II",
   "spotify_track_uri": "spotify:track:6j13TVDdDcgXV9bae3oMYH",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-06T17:22:57Z",
+  "ms_played": 121909,
+  "master_metadata_track_name": "fickle goodbyes",
+  "master_metadata_album_artist_name": "Dallin Hatch",
+  "master_metadata_album_album_name": "fickle goodbyes",
+  "spotify_track_uri": "spotify:track:2i1s9ZHVtvWG98vHyA93pm",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T17:26:11Z",
+  "ms_played": 136209,
+  "master_metadata_track_name": "Irish Eyes",
+  "master_metadata_album_artist_name": "Rose Betts",
+  "master_metadata_album_album_name": "Irish Eyes",
+  "spotify_track_uri": "spotify:track:6BuNcxbUQyssRpHEBqmpLw",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T17:29:49Z",
+  "ms_played": 206521,
+  "master_metadata_track_name": "The Actor",
+  "master_metadata_album_artist_name": "Jason Kimmel",
+  "master_metadata_album_album_name": "The Actor",
+  "spotify_track_uri": "spotify:track:6hzTD5ZrzKUBrav7gEUxpy",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T17:32:30Z",
+  "ms_played": 166300,
+  "master_metadata_track_name": "That’s So True",
+  "master_metadata_album_artist_name": "Gracie Abrams",
+  "master_metadata_album_album_name": "The Secret of Us (Deluxe)",
+  "spotify_track_uri": "spotify:track:7ne4VBA60CxGM75vw0EYad",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T17:37:24Z",
+  "ms_played": 299080,
+  "master_metadata_track_name": "The Last Time (feat. Gary Lightbody of Snow Patrol) (Taylor’s Version)",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "Red (Taylor's Version)",
+  "spotify_track_uri": "spotify:track:0y6kdSRCVQhSsHSpWvTUm7",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T17:40:10Z",
+  "ms_played": 118925,
+  "master_metadata_track_name": "Driving Myself Home",
+  "master_metadata_album_artist_name": "Rose Betts",
+  "master_metadata_album_album_name": "White Orchids",
+  "spotify_track_uri": "spotify:track:2dX8DvGkFb33vE7GJryiyP",
+  "source": "api"
  }
 ]
