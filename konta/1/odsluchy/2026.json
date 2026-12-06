@@ -3220,5 +3220,41 @@
   "master_metadata_album_album_name": "PIERWSZA DZIEWCZYNA",
   "spotify_track_uri": "spotify:track:5cg1MBjAfP0UIta3uHxKRt",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-05T23:39:49Z",
+  "ms_played": 202755,
+  "master_metadata_track_name": "BALET",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "BALET",
+  "spotify_track_uri": "spotify:track:7cMKo5AZ2d662r43kcPWcs",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-05T23:45:29Z",
+  "ms_played": 205600,
+  "master_metadata_track_name": "Iris - Acoustic",
+  "master_metadata_album_artist_name": "The Goo Goo Dolls",
+  "master_metadata_album_album_name": "Rarities",
+  "spotify_track_uri": "spotify:track:756z13Yy7jiN1wua27ZcH1",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-05T23:57:39Z",
+  "ms_played": 613026,
+  "master_metadata_track_name": "All Too Well (10 Minute Version) (Taylor's Version) (From The Vault)",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "Red (Taylor's Version)",
+  "spotify_track_uri": "spotify:track:5enxwA8aAbwZbf5qCHORXi",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T00:01:43Z",
+  "ms_played": 229226,
+  "master_metadata_track_name": "traitor",
+  "master_metadata_album_artist_name": "Olivia Rodrigo",
+  "master_metadata_album_album_name": "SOUR",
+  "spotify_track_uri": "spotify:track:5CZ40GBx1sQ9agT82CLQCT",
+  "source": "api"
  }
 ]
