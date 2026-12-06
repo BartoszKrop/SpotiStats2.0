@@ -3832,5 +3832,50 @@
   "master_metadata_album_album_name": "How I Met Your Music (Original Songs from the Hit Series \"How I Met Your Mother\")",
   "spotify_track_uri": "spotify:track:5lSQQcmyOScsT6KRCD7xCE",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-06T22:07:40Z",
+  "ms_played": 226073,
+  "master_metadata_track_name": "The Fate of Ophelia",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "The Life of a Showgirl",
+  "spotify_track_uri": "spotify:track:53iuhJlwXhSER5J2IYYv1W",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T22:10:41Z",
+  "ms_played": 141337,
+  "master_metadata_track_name": "SENIORITA (PIĘKNA JAK JELENIEWSKA)",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "SENIORITA (PIĘKNA JAK JELENIEWSKA)",
+  "spotify_track_uri": "spotify:track:35bpCeu7HpO7GShrdy5W7M",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T22:12:51Z",
+  "ms_played": 135153,
+  "master_metadata_track_name": "BIBA",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "BIBA",
+  "spotify_track_uri": "spotify:track:1aqMHcfCMqcZC0FdAWfdjV",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T22:15:10Z",
+  "ms_played": 135153,
+  "master_metadata_track_name": "BIBA",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "BIBA",
+  "spotify_track_uri": "spotify:track:1aqMHcfCMqcZC0FdAWfdjV",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T22:17:22Z",
+  "ms_played": 137753,
+  "master_metadata_track_name": "STARA BMA",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "STARA BMA",
+  "spotify_track_uri": "spotify:track:51xJB6xpTrhItuSGP5DFbt",
+  "source": "api"
  }
 ]
