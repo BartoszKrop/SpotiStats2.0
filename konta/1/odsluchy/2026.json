@@ -3697,5 +3697,23 @@
   "master_metadata_album_album_name": "Red (Taylor's Version)",
   "spotify_track_uri": "spotify:track:0y6kdSRCVQhSsHSpWvTUm7",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-06T12:15:09Z",
+  "ms_played": 226073,
+  "master_metadata_track_name": "The Fate of Ophelia",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "The Life of a Showgirl",
+  "spotify_track_uri": "spotify:track:53iuhJlwXhSER5J2IYYv1W",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T13:50:09Z",
+  "ms_played": 150598,
+  "master_metadata_track_name": "Little Fortune",
+  "master_metadata_album_artist_name": "Katie Lynne Sharbaugh",
+  "master_metadata_album_album_name": "Act II",
+  "spotify_track_uri": "spotify:track:6j13TVDdDcgXV9bae3oMYH",
+  "source": "api"
  }
 ]
