@@ -3256,5 +3256,59 @@
   "master_metadata_album_album_name": "SOUR",
   "spotify_track_uri": "spotify:track:5CZ40GBx1sQ9agT82CLQCT",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-06T00:05:40Z",
+  "ms_played": 242666,
+  "master_metadata_track_name": "us. (feat. Taylor Swift)",
+  "master_metadata_album_artist_name": "Gracie Abrams",
+  "master_metadata_album_album_name": "The Secret of Us",
+  "spotify_track_uri": "spotify:track:0hhzNPE68LWLfgZwdpxVdR",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T00:09:21Z",
+  "ms_played": 226073,
+  "master_metadata_track_name": "The Fate of Ophelia",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "The Life of a Showgirl",
+  "spotify_track_uri": "spotify:track:53iuhJlwXhSER5J2IYYv1W",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T00:13:13Z",
+  "ms_played": 236266,
+  "master_metadata_track_name": "Love Story",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "Fearless (Big Machine Radio Release Special)",
+  "spotify_track_uri": "spotify:track:1D4PL9B8gOg78jiHg3FvBb",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T00:15:59Z",
+  "ms_played": 171426,
+  "master_metadata_track_name": "WEEKEND 2115",
+  "master_metadata_album_artist_name": "2115",
+  "master_metadata_album_album_name": "RODZINNY BIZNES",
+  "spotify_track_uri": "spotify:track:6Jwix2f7lMMhN1TKsDiL5c",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T00:20:16Z",
+  "ms_played": 261439,
+  "master_metadata_track_name": "Dwoje ludzieńków (B. Leśmian)",
+  "master_metadata_album_artist_name": "sanah",
+  "master_metadata_album_album_name": "Dwoje ludzieńków",
+  "spotify_track_uri": "spotify:track:0HFVoZKF5Xdu7O43aRb4cw",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T00:23:38Z",
+  "ms_played": 207173,
+  "master_metadata_track_name": "Lili",
+  "master_metadata_album_artist_name": "Enej",
+  "master_metadata_album_album_name": "Folkhorod",
+  "spotify_track_uri": "spotify:track:7iCOWOCJMN0bPY6hI2arfU",
+  "source": "api"
  }
 ]
