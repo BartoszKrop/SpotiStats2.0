@@ -3670,5 +3670,32 @@
   "master_metadata_album_album_name": "Dwoje ludzieńków",
   "spotify_track_uri": "spotify:track:3EhdsARxXFmZuL77kekueg",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-06T12:04:37Z",
+  "ms_played": 206521,
+  "master_metadata_track_name": "The Actor",
+  "master_metadata_album_artist_name": "Jason Kimmel",
+  "master_metadata_album_album_name": "The Actor",
+  "spotify_track_uri": "spotify:track:6hzTD5ZrzKUBrav7gEUxpy",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T12:07:19Z",
+  "ms_played": 166300,
+  "master_metadata_track_name": "That’s So True",
+  "master_metadata_album_artist_name": "Gracie Abrams",
+  "master_metadata_album_album_name": "The Secret of Us (Deluxe)",
+  "spotify_track_uri": "spotify:track:7ne4VBA60CxGM75vw0EYad",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-06T12:12:13Z",
+  "ms_played": 299080,
+  "master_metadata_track_name": "The Last Time (feat. Gary Lightbody of Snow Patrol) (Taylor’s Version)",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "Red (Taylor's Version)",
+  "spotify_track_uri": "spotify:track:0y6kdSRCVQhSsHSpWvTUm7",
+  "source": "api"
  }
 ]
