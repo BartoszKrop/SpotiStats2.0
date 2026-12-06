@@ -3483,6 +3483,15 @@
   "source": "api"
  },
  {
+  "ts": "2026-12-06T01:31:16Z",
+  "ms_played": 297090,
+  "master_metadata_track_name": "the cure",
+  "master_metadata_album_artist_name": "Olivia Rodrigo",
+  "master_metadata_album_album_name": "the cure",
+  "spotify_track_uri": "spotify:track:4EoJ151oQ5jY48z4RhSE96",
+  "source": "api"
+ },
+ {
   "ts": "2026-12-06T01:39:21Z",
   "ms_played": 297090,
   "master_metadata_track_name": "the cure",
