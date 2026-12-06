@@ -3742,5 +3742,14 @@
   "master_metadata_album_album_name": "Act II",
   "spotify_track_uri": "spotify:track:6j13TVDdDcgXV9bae3oMYH",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-06T17:20:12Z",
+  "ms_played": 150598,
+  "master_metadata_track_name": "Little Fortune",
+  "master_metadata_album_artist_name": "Katie Lynne Sharbaugh",
+  "master_metadata_album_album_name": "Act II",
+  "spotify_track_uri": "spotify:track:6j13TVDdDcgXV9bae3oMYH",
+  "source": "api"
  }
 ]
