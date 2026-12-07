@@ -4264,5 +4264,14 @@
   "master_metadata_album_album_name": "Jarmark",
   "spotify_track_uri": "spotify:track:2CXvbwZNckyqjtvhi01aQV",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-07T12:08:21Z",
+  "ms_played": 163699,
+  "master_metadata_track_name": "Actually Romantic",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "The Life of a Showgirl",
+  "spotify_track_uri": "spotify:track:2x3mwb96B6TquRqMtbxUE1",
+  "source": "api"
  }
 ]
