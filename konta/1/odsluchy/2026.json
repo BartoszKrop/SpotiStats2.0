@@ -4147,5 +4147,23 @@
   "master_metadata_album_album_name": "The Secret of Us",
   "spotify_track_uri": "spotify:track:0MIJFuEJpmgSjNjkbq29TQ",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-07T09:37:23Z",
+  "ms_played": 258986,
+  "master_metadata_track_name": "Photograph",
+  "master_metadata_album_artist_name": "Ed Sheeran",
+  "master_metadata_album_album_name": "x (Deluxe Edition)",
+  "spotify_track_uri": "spotify:track:1HNkqx9Ahdgi1Ixy2xkKkL",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-07T09:40:59Z",
+  "ms_played": 220945,
+  "master_metadata_track_name": "Elegia o… [chłopcu polskim] (K. K. Baczyński)",
+  "master_metadata_album_artist_name": "sanah",
+  "master_metadata_album_album_name": "Dwoje ludzieńków",
+  "spotify_track_uri": "spotify:track:1tdhTd2AVrq82mhqu4FlSB",
+  "source": "api"
  }
 ]
