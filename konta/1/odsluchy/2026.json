@@ -4111,5 +4111,41 @@
   "master_metadata_album_album_name": "SENIORITA (PIĘKNA JAK JELENIEWSKA)",
   "spotify_track_uri": "spotify:track:35bpCeu7HpO7GShrdy5W7M",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-07T09:21:54Z",
+  "ms_played": 214351,
+  "master_metadata_track_name": "Eviva l’arte! (K. Przerwa-Tetmajer)",
+  "master_metadata_album_artist_name": "sanah",
+  "master_metadata_album_album_name": "Dwoje ludzieńków",
+  "spotify_track_uri": "spotify:track:70rKQhu79vTItbfljPJLVC",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-07T09:25:42Z",
+  "ms_played": 232533,
+  "master_metadata_track_name": "Hey There Delilah",
+  "master_metadata_album_artist_name": "Plain White T's",
+  "master_metadata_album_album_name": "All That We Needed",
+  "spotify_track_uri": "spotify:track:4RCWB3V8V0dignt99LZ8vH",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-07T09:29:22Z",
+  "ms_played": 224973,
+  "master_metadata_track_name": "Nowi kumple",
+  "master_metadata_album_artist_name": "White 2115",
+  "master_metadata_album_album_name": "Rockstar",
+  "spotify_track_uri": "spotify:track:7cA0eCYWIqh8Bh61NdSGEp",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-07T09:33:09Z",
+  "ms_played": 232280,
+  "master_metadata_track_name": "Blowing Smoke",
+  "master_metadata_album_artist_name": "Gracie Abrams",
+  "master_metadata_album_album_name": "The Secret of Us",
+  "spotify_track_uri": "spotify:track:0MIJFuEJpmgSjNjkbq29TQ",
+  "source": "api"
  }
 ]
