@@ -1,7 +1,7 @@
 {
  "connectedAt": "2026-11-26T18:30:14.414Z",
- "error": null,
- "errorAt": null,
+ "error": "fetch failed",
+ "errorAt": "2026-12-07T02:05:52.830Z",
  "lastSync": "2026-12-07T01:40:29.057Z",
  "lastPlayedAt": "2026-12-06T22:34:09.160Z",
  "files": [
