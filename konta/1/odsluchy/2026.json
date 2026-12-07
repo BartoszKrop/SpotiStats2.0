@@ -3940,5 +3940,77 @@
   "master_metadata_album_album_name": "KONGO",
   "spotify_track_uri": "spotify:track:0rCxz9aHATTZHKOTvzHc8L",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-07T07:56:20Z",
+  "ms_played": 211978,
+  "master_metadata_track_name": "Sailor Song",
+  "master_metadata_album_artist_name": "Gigi Perez",
+  "master_metadata_album_album_name": "At The Beach, In Every Life",
+  "spotify_track_uri": "spotify:track:21IYMdzTrzSe191Cy5eMap",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-07T07:59:49Z",
+  "ms_played": 214373,
+  "master_metadata_track_name": "The Other Side",
+  "master_metadata_album_artist_name": "Hugh Jackman",
+  "master_metadata_album_album_name": "The Greatest Showman (Original Motion Picture Soundtrack)",
+  "spotify_track_uri": "spotify:track:2cKovq3l6OJjhVVDbVKOsr",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-07T08:02:32Z",
+  "ms_played": 167884,
+  "master_metadata_track_name": "Friends (The Way I Wrote It)",
+  "master_metadata_album_artist_name": "Ian McConnell",
+  "master_metadata_album_album_name": "Friends (The Way I Wrote It)",
+  "spotify_track_uri": "spotify:track:0Is4TLs4EhzHu5rAcnl3oZ",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-07T08:04:06Z",
+  "ms_played": 98893,
+  "master_metadata_track_name": "Busted",
+  "master_metadata_album_artist_name": "Candace",
+  "master_metadata_album_album_name": "Phineas And Ferb",
+  "spotify_track_uri": "spotify:track:4vj0aNMnhOi42O5waUCZgj",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-07T08:07:45Z",
+  "ms_played": 224209,
+  "master_metadata_track_name": "Dziś późno pójdę spać",
+  "master_metadata_album_artist_name": "Kwiat Jabłoni",
+  "master_metadata_album_album_name": "Niemożliwe",
+  "spotify_track_uri": "spotify:track:4eTLBXcO0q4KRqubdLNYQc",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-07T08:11:21Z",
+  "ms_played": 220433,
+  "master_metadata_track_name": "Wildest Dreams (Taylor's Version)",
+  "master_metadata_album_artist_name": "Taylor Swift",
+  "master_metadata_album_album_name": "1989 (Taylor's Version)",
+  "spotify_track_uri": "spotify:track:1K39ty6o1sHwwlZwO6a7wK",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-07T08:13:18Z",
+  "ms_played": 121909,
+  "master_metadata_track_name": "fickle goodbyes",
+  "master_metadata_album_artist_name": "Dallin Hatch",
+  "master_metadata_album_album_name": "fickle goodbyes",
+  "spotify_track_uri": "spotify:track:2i1s9ZHVtvWG98vHyA93pm",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-07T08:15:29Z",
+  "ms_played": 136209,
+  "master_metadata_track_name": "Irish Eyes",
+  "master_metadata_album_artist_name": "Rose Betts",
+  "master_metadata_album_album_name": "Irish Eyes",
+  "spotify_track_uri": "spotify:track:6BuNcxbUQyssRpHEBqmpLw",
+  "source": "api"
  }
 ]

@@ -628,5 +628,23 @@
   "img": "https://i.scdn.co/image/ab67616100005174ec916fcf928126c320c3720d",
   "hq": true,
   "at": "2026-12-06T19:28:19.292Z"
+ },
+ "kwiat jabłoni": {
+  "name": "Kwiat Jabłoni",
+  "img": "https://i.scdn.co/image/ab676161000051741bb640e70e30cfccd721fdfb",
+  "hq": true,
+  "at": "2026-12-07T08:17:44.698Z"
+ },
+ "hugh jackman": {
+  "name": "Hugh Jackman",
+  "img": "https://i.scdn.co/image/ecc60c29567d41d3b13059175bc8154ed279463e",
+  "hq": true,
+  "at": "2026-12-07T08:17:44.698Z"
+ },
+ "candace": {
+  "name": "Candace",
+  "img": "https://i.scdn.co/image/ab67616100005174ad4acce35fd06bba53deea60",
+  "hq": true,
+  "at": "2026-12-07T08:17:44.698Z"
  }
 }
