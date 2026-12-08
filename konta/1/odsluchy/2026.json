@@ -4273,5 +4273,41 @@
   "master_metadata_album_album_name": "The Life of a Showgirl",
   "spotify_track_uri": "spotify:track:2x3mwb96B6TquRqMtbxUE1",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-07T21:05:47Z",
+  "ms_played": 204827,
+  "master_metadata_track_name": "dopóki się nie znüdzisz",
+  "master_metadata_album_artist_name": "MIÜ",
+  "master_metadata_album_album_name": "dopóki się nie znüdzisz",
+  "spotify_track_uri": "spotify:track:4WU8ZRMoonGLw00lXLOvpY",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-07T21:11:37Z",
+  "ms_played": 137320,
+  "master_metadata_track_name": "Gubię kroki",
+  "master_metadata_album_artist_name": "SB Maffija",
+  "master_metadata_album_album_name": "Maffija jest na zawsze",
+  "spotify_track_uri": "spotify:track:5dsHP8vu1RyDI8gvvDxv5l",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-07T21:15:41Z",
+  "ms_played": 248400,
+  "master_metadata_track_name": "CZŁOWIEK Z DZIURĄ ZAMIAST KRTANI",
+  "master_metadata_album_artist_name": "Taco Hemingway",
+  "master_metadata_album_album_name": "POCZTÓWKA Z WWA, LATO '19",
+  "spotify_track_uri": "spotify:track:48hCWygoUBtX88z1l78I3x",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-07T21:18:21Z",
+  "ms_played": 165213,
+  "master_metadata_track_name": "Łyk i buch",
+  "master_metadata_album_artist_name": "SB Maffija",
+  "master_metadata_album_album_name": "Hotel Maffija 2",
+  "spotify_track_uri": "spotify:track:6kJGTVsvngk2DymAjOnF42",
+  "source": "api"
  }
 ]
