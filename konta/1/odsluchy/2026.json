@@ -4354,5 +4354,23 @@
   "master_metadata_album_album_name": "Für immer Frühling",
   "spotify_track_uri": "spotify:track:3pn5z4CvMz95uEysWBUYCc",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-08T08:24:25Z",
+  "ms_played": 190191,
+  "master_metadata_track_name": "Lieblingsmensch",
+  "master_metadata_album_artist_name": "Namika",
+  "master_metadata_album_album_name": "Nador",
+  "spotify_track_uri": "spotify:track:6oHDvarQSp0mf5AD1SyNH0",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-08T08:27:54Z",
+  "ms_played": 180980,
+  "master_metadata_track_name": "Je ne parle pas français",
+  "master_metadata_album_artist_name": "Namika",
+  "master_metadata_album_album_name": "Que Walou",
+  "spotify_track_uri": "spotify:track:4eJqzRN15DabYK4byfWghD",
+  "source": "api"
  }
 ]
