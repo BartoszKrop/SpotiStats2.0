@@ -9,19 +9,22 @@
   "name": "Lana Del Rey",
   "img": "https://i.scdn.co/image/ab67616100005174b99cacf8acd5378206767261",
   "hq": true,
-  "at": "2026-11-26T20:38:36.237Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "taylor swift": {
   "name": "Taylor Swift",
   "img": "https://i.scdn.co/image/ab6761610000517412184bdd29403de54cb9d9c7",
   "hq": true,
-  "at": "2026-11-26T20:38:36.237Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "gracie abrams": {
   "name": "Gracie Abrams",
   "img": "https://i.scdn.co/image/ab67616100005174e1800836d95b63c49e60ea3b",
   "hq": true,
-  "at": "2026-11-26T20:38:36.237Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "arctic monkeys": {
   "name": "Arctic Monkeys",
@@ -45,7 +48,8 @@
   "name": "Olivia Rodrigo",
   "img": "https://i.scdn.co/image/ab67616100005174b14eb4dcfd2f3858bed06e44",
   "hq": true,
-  "at": "2026-11-26T20:38:36.237Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "lorde": {
   "name": "Lorde",
@@ -57,7 +61,8 @@
   "name": "Taco Hemingway",
   "img": "https://i.scdn.co/image/ab67616100005174341476a1eab14b6a0523a14a",
   "hq": true,
-  "at": "2026-11-27T06:57:26.614Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "taconafide": {
   "name": "TACONAFIDE",
@@ -75,7 +80,8 @@
   "name": "Ashe",
   "img": "https://i.scdn.co/image/ab676161000051741ecbc7955919e10c45604e85",
   "hq": true,
-  "at": "2026-11-27T21:27:48.491Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "sufjan stevens": {
   "name": "Sufjan Stevens",
@@ -99,7 +105,8 @@
   "name": "MIÜ",
   "img": "https://i.scdn.co/image/ab67616100005174ba774ca89f08e804b5121623",
   "hq": true,
-  "at": "2026-11-28T17:03:21.098Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "patty": {
   "name": "Patty",
@@ -111,7 +118,8 @@
   "name": "Namika",
   "img": "https://i.scdn.co/image/ab67616100005174c7d270ab14340a10ab8fd4cc",
   "hq": true,
-  "at": "2026-11-28T17:54:06.650Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "fäaschtbänkler": {
   "name": "FäaschtBänkler",
@@ -123,19 +131,22 @@
   "name": "Max Giesinger",
   "img": "https://i.scdn.co/image/ab6761610000517414778411288dec6a5b844ec3",
   "hq": true,
-  "at": "2026-11-28T17:54:06.650Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "juju": {
   "name": "Juju",
   "img": "https://i.scdn.co/image/ab676161000051740bc6278873f91d2ab0d5dce7",
   "hq": true,
-  "at": "2026-11-28T17:54:06.650Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "soffie": {
   "name": "SOFFIE",
   "img": "https://i.scdn.co/image/ab67616100005174e88c91f00b8b977fb988b043",
   "hq": true,
-  "at": "2026-11-28T17:54:06.650Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "motrip": {
   "name": "MoTrip",
@@ -207,7 +218,8 @@
   "name": "WŁODAR",
   "img": "https://i.scdn.co/image/ab67616100005174a833655a5b3caf33f4c032f0",
   "hq": true,
-  "at": "2026-11-29T11:22:21.509Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "baba hassan": {
   "name": "Baba Hassan",
@@ -261,7 +273,8 @@
   "name": "sanah",
   "img": "https://i.scdn.co/image/ab676161000051749e7ea8ab1c3dff2e2b1197ac",
   "hq": true,
-  "at": "2026-11-30T10:03:54.854Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "alvaro soler": {
   "name": "Alvaro Soler",
@@ -339,13 +352,15 @@
   "name": "Ian McConnell",
   "img": "https://i.scdn.co/image/ab6761610000517478985f23a43686ca8d502686",
   "hq": true,
-  "at": "2026-12-03T14:36:01.802Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "ed sheeran": {
   "name": "Ed Sheeran",
   "img": "https://i.scdn.co/image/ab67616100005174d55c95ad400aed87da52daec",
   "hq": true,
-  "at": "2026-12-04T07:30:56.415Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "reto": {
   "name": "ReTo",
@@ -387,7 +402,8 @@
   "name": "Per Dżinn",
   "img": "https://i.scdn.co/image/ab67616100005174304f173dcc6efb5a005c9dc0",
   "hq": true,
-  "at": "2026-12-04T21:07:34.385Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "pro8l3m": {
   "name": "PRO8L3M",
@@ -417,7 +433,8 @@
   "name": "SB Maffija",
   "img": "https://i.scdn.co/image/ab6761610000517413a33171d2d3da84c9833730",
   "hq": true,
-  "at": "2026-12-04T21:58:21.276Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "gawryle": {
   "name": "Gawryle",
@@ -591,13 +608,15 @@
   "name": "Plain White T's",
   "img": "https://i.scdn.co/image/ab67616100005174e7307e9f17a33d20de1688ae",
   "hq": true,
-  "at": "2026-12-06T11:21:50.855Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "white 2115": {
   "name": "White 2115",
   "img": "https://i.scdn.co/image/ab67616100005174bfca7a97d6a9449ebdd10911",
   "hq": true,
-  "at": "2026-12-06T11:21:50.855Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "jason kimmel": {
   "name": "Jason Kimmel",
@@ -615,48 +634,56 @@
   "name": "Rose Betts",
   "img": "https://i.scdn.co/image/ab67616100005174bf8063631a275c01f3e86d55",
   "hq": true,
-  "at": "2026-12-06T17:47:06.458Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "dallin hatch": {
   "name": "Dallin Hatch",
   "img": "https://i.scdn.co/image/ab6761610000517447d69c8784cd3f2a56966fa1",
   "hq": true,
-  "at": "2026-12-06T17:47:06.458Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "gigi perez": {
   "name": "Gigi Perez",
   "img": "https://i.scdn.co/image/ab67616100005174ec916fcf928126c320c3720d",
   "hq": true,
-  "at": "2026-12-06T19:28:19.292Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "kwiat jabłoni": {
   "name": "Kwiat Jabłoni",
   "img": "https://i.scdn.co/image/ab676161000051741bb640e70e30cfccd721fdfb",
   "hq": true,
-  "at": "2026-12-07T08:17:44.698Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "hugh jackman": {
   "name": "Hugh Jackman",
   "img": "https://i.scdn.co/image/ecc60c29567d41d3b13059175bc8154ed279463e",
   "hq": true,
-  "at": "2026-12-07T08:17:44.698Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "candace": {
   "name": "Candace",
   "img": "https://i.scdn.co/image/ab67616100005174ad4acce35fd06bba53deea60",
   "hq": true,
-  "at": "2026-12-07T08:17:44.698Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "derina harvey band": {
   "name": "Derina Harvey Band",
   "img": "https://i.scdn.co/image/ab67616100005174f0d50b3bee2064465237d3f6",
   "hq": true,
-  "at": "2026-12-07T08:43:08.296Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  },
  "one direction": {
   "name": "One Direction",
   "img": "https://i.scdn.co/image/289c7f686f5b78ceeb224453cf9a15697a678a79",
   "hq": true,
-  "at": "2026-12-07T12:06:19.052Z"
+  "exact": true,
+  "at": "2026-12-08T10:54:15.559Z"
  }
 }
