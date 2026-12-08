@@ -4390,5 +4390,14 @@
   "master_metadata_album_album_name": "Liebe ist...",
   "spotify_track_uri": "spotify:track:4JyAfSflZjJQe9Wtjf9IoE",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-08T15:31:21Z",
+  "ms_played": 141337,
+  "master_metadata_track_name": "SENIORITA (PIĘKNA JAK JELENIEWSKA)",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "SENIORITA (PIĘKNA JAK JELENIEWSKA)",
+  "spotify_track_uri": "spotify:track:35bpCeu7HpO7GShrdy5W7M",
+  "source": "api"
  }
 ]
