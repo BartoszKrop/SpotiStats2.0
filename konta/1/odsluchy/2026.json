@@ -4399,5 +4399,14 @@
   "master_metadata_album_album_name": "SENIORITA (PIĘKNA JAK JELENIEWSKA)",
   "spotify_track_uri": "spotify:track:35bpCeu7HpO7GShrdy5W7M",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-08T18:12:27Z",
+  "ms_played": 161882,
+  "master_metadata_track_name": "Vermissen (feat. Henning May)",
+  "master_metadata_album_artist_name": "Juju",
+  "master_metadata_album_album_name": "Bling Bling",
+  "spotify_track_uri": "spotify:track:07f2b3CTdgKKlhv0mqUksz",
+  "source": "api"
  }
 ]
