@@ -79,7 +79,7 @@ test('top liczy odtworzenia tylko od 30 s, czas zawsze', () => {
 test('rangeBounds: 7 dni, 28 dni, pół roku, rok, all time', () => {
   const anchor = new Date(2026, 10, 20, 15, 0).getTime(); // 20 lis 2026, 15:00
   const end = new Date(2026, 10, 21).getTime();
-  assert.deepEqual(A.rangeBounds('7d', anchor), { from: new Date(2026, 10, 14).getTime(), to: end });
+  assert.deepEqual(A.rangeBounds('7d', anchor), { from: anchor + 1 - 7 * 86_400_000, to: anchor + 1 });
   assert.deepEqual(A.rangeBounds('28d', anchor), { from: new Date(2026, 9, 24).getTime(), to: end });
   assert.deepEqual(A.rangeBounds('6m', anchor), { from: new Date(2026, 4, 21).getTime(), to: end });
   assert.deepEqual(A.rangeBounds('year', anchor, { year: 2024 }), { from: new Date(2024, 0, 1).getTime(), to: new Date(2025, 0, 1).getTime() });
