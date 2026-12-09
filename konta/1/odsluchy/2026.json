@@ -4669,5 +4669,14 @@
   "master_metadata_album_album_name": "Mitten in die Scheibe",
   "spotify_track_uri": "spotify:track:3WzhNUlB14b15XLDm2dQHi",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-09T23:55:26Z",
+  "ms_played": 163601,
+  "master_metadata_track_name": "ALL IN (Lieblingslieder)",
+  "master_metadata_album_artist_name": "FäaschtBänkler",
+  "master_metadata_album_album_name": "ALL IN (Lieblingslieder)",
+  "spotify_track_uri": "spotify:track:3VIEbpdr64a1mNSa8MqBAm",
+  "source": "api"
  }
 ]
