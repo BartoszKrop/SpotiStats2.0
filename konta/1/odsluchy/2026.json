@@ -4552,5 +4552,14 @@
   "master_metadata_album_album_name": "ALL IN (Lieblingslieder)",
   "spotify_track_uri": "spotify:track:3VIEbpdr64a1mNSa8MqBAm",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-09T09:08:01Z",
+  "ms_played": 197986,
+  "master_metadata_track_name": "Denkmal",
+  "master_metadata_album_artist_name": "Wir sind Helden",
+  "master_metadata_album_album_name": "Die Reklamation",
+  "spotify_track_uri": "spotify:track:58zHoX9U5VlSXLUUmWTfe2",
+  "source": "api"
  }
 ]

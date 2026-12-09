@@ -183,7 +183,8 @@
   "name": "Wir sind Helden",
   "img": "https://i.scdn.co/image/ab67616100005174c0abaa5d03b3419c41adf3f4",
   "hq": true,
-  "at": "2026-11-29T09:56:51.759Z"
+  "exact": true,
+  "at": "2026-12-09T09:21:40.808Z"
  },
  "bosse": {
   "name": "Bosse",
