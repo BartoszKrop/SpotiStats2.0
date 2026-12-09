@@ -4408,5 +4408,23 @@
   "master_metadata_album_album_name": "Bling Bling",
   "spotify_track_uri": "spotify:track:07f2b3CTdgKKlhv0mqUksz",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-09T08:01:05Z",
+  "ms_played": 141337,
+  "master_metadata_track_name": "SENIORITA (PIĘKNA JAK JELENIEWSKA)",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "SENIORITA (PIĘKNA JAK JELENIEWSKA)",
+  "spotify_track_uri": "spotify:track:35bpCeu7HpO7GShrdy5W7M",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-09T08:04:35Z",
+  "ms_played": 141337,
+  "master_metadata_track_name": "SENIORITA (PIĘKNA JAK JELENIEWSKA)",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "SENIORITA (PIĘKNA JAK JELENIEWSKA)",
+  "spotify_track_uri": "spotify:track:35bpCeu7HpO7GShrdy5W7M",
+  "source": "api"
  }
 ]
