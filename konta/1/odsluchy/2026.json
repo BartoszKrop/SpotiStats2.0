@@ -4426,5 +4426,86 @@
   "master_metadata_album_album_name": "SENIORITA (PIĘKNA JAK JELENIEWSKA)",
   "spotify_track_uri": "spotify:track:35bpCeu7HpO7GShrdy5W7M",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-09T08:06:48Z",
+  "ms_played": 137753,
+  "master_metadata_track_name": "STARA BMA",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "STARA BMA",
+  "spotify_track_uri": "spotify:track:51xJB6xpTrhItuSGP5DFbt",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-09T08:09:37Z",
+  "ms_played": 174477,
+  "master_metadata_track_name": "Superstar",
+  "master_metadata_album_artist_name": "Young Żupan",
+  "master_metadata_album_album_name": "Superstar",
+  "spotify_track_uri": "spotify:track:3bWUqGkGpd29sx9WiIThZE",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-09T08:12:10Z",
+  "ms_played": 157241,
+  "master_metadata_track_name": "ZAPACH TABAKI",
+  "master_metadata_album_artist_name": "GDULA",
+  "master_metadata_album_album_name": "ZAPACH TABAKI",
+  "spotify_track_uri": "spotify:track:5t1XJQZm1GqIPKtMCTf1HU",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-09T08:14:29Z",
+  "ms_played": 144048,
+  "master_metadata_track_name": "PIERWSZA DZIEWCZYNA",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "PIERWSZA DZIEWCZYNA",
+  "spotify_track_uri": "spotify:track:5cg1MBjAfP0UIta3uHxKRt",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-09T08:16:46Z",
+  "ms_played": 142293,
+  "master_metadata_track_name": "PETARDA",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "PETARDA",
+  "spotify_track_uri": "spotify:track:3okrDfEmrznsfPi7MQWd9c",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-09T08:19:36Z",
+  "ms_played": 174680,
+  "master_metadata_track_name": "NIE JESTEŚCIE SAMI",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "NIE JESTEŚCIE SAMI",
+  "spotify_track_uri": "spotify:track:0guL8Umou5HCNFfHAYlqH0",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-09T08:22:56Z",
+  "ms_played": 205221,
+  "master_metadata_track_name": "TACY SAMI",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "TACY SAMI",
+  "spotify_track_uri": "spotify:track:1LolQneHyH3TIt0fg3wW1X",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-09T08:26:05Z",
+  "ms_played": 194672,
+  "master_metadata_track_name": "WZÓR",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "HORROR",
+  "spotify_track_uri": "spotify:track:6QnEWgGNl45uXdOh9zHLv5",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-09T08:29:04Z",
+  "ms_played": 183511,
+  "master_metadata_track_name": "KOCHAŁEM ZA BARDZO",
+  "master_metadata_album_artist_name": "Per Dżinn",
+  "master_metadata_album_album_name": "KOCHAŁEM ZA BARDZO",
+  "spotify_track_uri": "spotify:track:6w4QFGIYyHrNBsvwYP29hH",
+  "source": "api"
  }
 ]
