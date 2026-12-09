@@ -4615,5 +4615,59 @@
   "master_metadata_album_album_name": "Für immer Frühling",
   "spotify_track_uri": "spotify:track:3pn5z4CvMz95uEysWBUYCc",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-09T22:42:41Z",
+  "ms_played": 182601,
+  "master_metadata_track_name": "derschönstetaginmeinemleben",
+  "master_metadata_album_artist_name": "FäaschtBänkler",
+  "master_metadata_album_album_name": "Der schönste Tag in meinem Leben",
+  "spotify_track_uri": "spotify:track:5Kprro514Oz085OBVgi0V6",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-09T22:45:24Z",
+  "ms_played": 167280,
+  "master_metadata_track_name": "Can You English Please",
+  "master_metadata_album_artist_name": "FäaschtBänkler",
+  "master_metadata_album_album_name": "Mitten in die Scheibe",
+  "spotify_track_uri": "spotify:track:3WzhNUlB14b15XLDm2dQHi",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-09T22:48:02Z",
+  "ms_played": 163601,
+  "master_metadata_track_name": "ALL IN (Lieblingslieder)",
+  "master_metadata_album_artist_name": "FäaschtBänkler",
+  "master_metadata_album_album_name": "ALL IN (Lieblingslieder)",
+  "spotify_track_uri": "spotify:track:3VIEbpdr64a1mNSa8MqBAm",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-09T22:54:21Z",
+  "ms_played": 236200,
+  "master_metadata_track_name": "Nur ein Wort",
+  "master_metadata_album_artist_name": "Wir sind Helden",
+  "master_metadata_album_album_name": "Von hier an blind",
+  "spotify_track_uri": "spotify:track:4hYinIaRxdaoEFSQni6K6I",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-09T22:57:10Z",
+  "ms_played": 194616,
+  "master_metadata_track_name": "Kompliziert (Beatgees Single Mix)",
+  "master_metadata_album_artist_name": "Namika",
+  "master_metadata_album_album_name": "Nador",
+  "spotify_track_uri": "spotify:track:3Ps99GTz3XutGg1o1XNQcn",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-09T23:03:35Z",
+  "ms_played": 167280,
+  "master_metadata_track_name": "Can You English Please",
+  "master_metadata_album_artist_name": "FäaschtBänkler",
+  "master_metadata_album_album_name": "Mitten in die Scheibe",
+  "spotify_track_uri": "spotify:track:3WzhNUlB14b15XLDm2dQHi",
+  "source": "api"
  }
 ]
