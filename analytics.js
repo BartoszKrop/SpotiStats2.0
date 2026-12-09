@@ -118,7 +118,8 @@
   function rangeBounds(id, anchor, opts = {}) {
     const end = startOfDay(anchor) + DAY_MS; // koniec dnia kotwicy
     switch (id) {
-      case '7d': return { from: end - 7 * DAY_MS, to: end };
+      // 7 dni = kroczące 7×24 h kończące się na ostatnim odsłuchu (jak w stats.fm), nie dni kalendarzowe.
+      case '7d': return { from: anchor + 1 - 7 * DAY_MS, to: anchor + 1 };
       case '28d': return { from: end - 28 * DAY_MS, to: end };
       case '6m': {
         const d = new Date(end);
