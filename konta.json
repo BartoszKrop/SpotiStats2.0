@@ -4,8 +4,8 @@
    "slot": 1,
    "name": null,
    "connectedAt": "2026-11-26T18:30:14.414Z",
-   "lastSync": "2026-12-09T22:15:54.754Z",
-   "lastPlayedAt": "2026-12-09T09:08:01.285Z",
+   "lastSync": "2026-12-09T22:41:18.248Z",
+   "lastPlayedAt": "2026-12-09T22:39:44.302Z",
    "error": null,
    "files": [
     "odsluchy/2026.json"
@@ -28,5 +28,5 @@
    "name": null
   }
  ],
- "updatedAt": "2026-12-09T22:15:54.760Z"
+ "updatedAt": "2026-12-09T22:41:18.256Z"
 }
