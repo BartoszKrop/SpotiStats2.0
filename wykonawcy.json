@@ -165,13 +165,15 @@
   "name": "Sido",
   "img": "https://i.scdn.co/image/ab6761610000517463efaf5ffb7ecc44e25a72cf",
   "hq": true,
-  "at": "2026-11-29T09:31:36.605Z"
+  "exact": true,
+  "at": "2026-12-10T00:47:42.183Z"
  },
  "annenmaykantereit": {
   "name": "AnnenMayKantereit",
   "img": "https://i.scdn.co/image/ab676161000051741a842e806d0f1d96af16ef86",
   "hq": true,
-  "at": "2026-11-29T09:31:36.605Z"
+  "exact": true,
+  "at": "2026-12-10T00:47:42.183Z"
  },
  "philipp dittberner": {
   "name": "Philipp Dittberner",
@@ -191,13 +193,15 @@
   "name": "Bosse",
   "img": "https://i.scdn.co/image/ab67616100005174da4cdaa25317e1f5cbaae383",
   "hq": true,
-  "at": "2026-11-29T09:56:51.759Z"
+  "exact": true,
+  "at": "2026-12-10T00:47:42.183Z"
  },
  "cro": {
   "name": "CRO",
   "img": "https://i.scdn.co/image/ab676161000051748431fb1f7c89e2511c2a790e",
   "hq": true,
-  "at": "2026-11-29T09:56:51.759Z"
+  "exact": true,
+  "at": "2026-12-10T00:47:42.183Z"
  },
  "zaz": {
   "name": "Zaz",
