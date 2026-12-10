@@ -153,7 +153,8 @@
   "name": "MoTrip",
   "img": "https://i.scdn.co/image/ab67616100005174ac7ce24061b2ee767c9d8311",
   "hq": true,
-  "at": "2026-11-29T09:31:36.605Z"
+  "exact": true,
+  "at": "2026-12-10T12:23:56.666Z"
  },
  "andreas bourani": {
   "name": "Andreas Bourani",
@@ -713,5 +714,19 @@
   "hq": true,
   "exact": true,
   "at": "2026-12-10T08:36:03.658Z"
+ },
+ "bausa": {
+  "name": "Bausa",
+  "img": "https://i.scdn.co/image/ab67616100005174ce213bffe38bebf6f43dabc6",
+  "hq": true,
+  "exact": true,
+  "at": "2026-12-10T12:23:56.666Z"
+ },
+ "glasperlenspiel": {
+  "name": "Glasperlenspiel",
+  "img": "https://i.scdn.co/image/ab67616100005174548c165aaef43b1bbd912795",
+  "hq": true,
+  "exact": true,
+  "at": "2026-12-10T12:23:56.666Z"
  }
 }
