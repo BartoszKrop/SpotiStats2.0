@@ -1,5 +1,7 @@
 # SpotiStats
 
+**Moje projekty:** [Mountained](https://mountained.pl) · [ChessStats (Chess.com)](https://bartoszkrop.github.io/ChessCom-Analiza/) · [SpotiStats (Spotify)](https://bartoszkrop.github.io/SpotiStats2.0/)
+
 Statystyki słuchania Spotify w stylu stats.fm, liczone z **pełnego eksportu historii** — w całości w przeglądarce. Nic nie jest wysyłane na serwer; dane zostają w IndexedDB tej przeglądarki.
 
 **Strona:** https://bartoszkrop.github.io/SpotiStats2.0/ (GitHub Pages z gałęzi `main`)
