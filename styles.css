@@ -875,3 +875,11 @@ i.fr-b, .fr-bar--b { background: #338ced; }
 .rd-grid input[type=date]::-webkit-date-and-time-value { text-align: left; min-width: 0; }
 @media (min-width: 520px) { .rd-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .rd-error { font-size: 0.82rem; color: #f3727f; min-height: 1.2em; }
+
+/* Typ słuchacza i odkrycia */
+.when-type { margin: 0 0 0.9rem; font-size: 0.9rem; color: var(--text-2); }
+.when-type b { color: var(--text, #fff); }
+.discover-count { margin: 0 0 0.8rem; font-size: 1rem; }
+.discover-count small { color: var(--text-3); }
+.discover-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+@media (max-width: 900px) { .discover-cols { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }

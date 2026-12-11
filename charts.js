@@ -83,9 +83,10 @@
     let maxV = 0;
     for (const s of series) for (const v of s.values) if (v != null && v > maxV) maxV = v;
     // Oś Y w minutach albo godzinach — zależnie od skali.
-    const useHours = maxV >= 180;
+    const count = Boolean(opts.count); // oś w sztukach (np. liczba odkryć), nie w minutach
+    const useHours = !count && maxV >= 180;
     const scaleMax = useHours ? maxV / 60 : maxV;
-    const step = niceStep(scaleMax || 1, 4);
+    const step = count ? Math.max(1, niceStep(scaleMax || 1, 4)) : niceStep(scaleMax || 1, 4);
     const top = Math.max(step, Math.ceil((scaleMax || 1) / step) * step);
     const yMax = useHours ? top * 60 : top;
 
@@ -116,7 +117,7 @@
       el('line', { x1: pad.left, x2: pad.left + w, y1: yy, y2: yy, class: v === 0 ? 'chart-baseline' : '' }, grid);
       const t = el('text', { x: pad.left - 8, y: yy + 4, 'text-anchor': 'end', class: 'chart-tick' }, grid);
       const num = Number.isInteger(v) ? v : v.toFixed(1).replace('.', ',');
-      t.textContent = `${num}${useHours ? ' h' : ' min'}`;
+      t.textContent = `${num}${count ? '' : useHours ? ' h' : ' min'}`;
     }
 
     // Oś X — ok. jedna etykieta na 90 px
@@ -203,7 +204,7 @@
         .map((s) => ({ s, v: s.values[i] }))
         .filter(({ v }) => !rank || isIn(v))
         .sort((a, b) => (rank ? a.v - b.v : b.v - a.v))
-        .map(({ s, v }) => `<div class="chart-tip__row"><span class="swatch" style="background:${s.color}"></span><span class="chart-tip__name">${esc(s.name)}</span><span class="chart-tip__val">${rank ? `#${v}` : fmtMinutes(v)}</span></div>`)
+        .map(({ s, v }) => `<div class="chart-tip__row"><span class="swatch" style="background:${s.color}"></span><span class="chart-tip__name">${esc(s.name)}</span><span class="chart-tip__val">${rank ? `#${v}` : count ? v : fmtMinutes(v)}</span></div>`)
         .join('');
       const extra = opts.tipExtra ? opts.tipExtra(i) : '';
       tip.innerHTML = `<div class="chart-tip__title">${bucketTitle(buckets[i], unit)}</div>${extra}${rows || '<div class="chart-tip__row">—</div>'}`;

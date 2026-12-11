@@ -17,16 +17,27 @@
     for (const r of rows) {
       const year = new Date(r.t).getUTCFullYear();
       let y = years.get(year);
-      if (!y) years.set(year, (y = { v: 1, a: [], t: [], b: [], r: [], ia: new Map(), it: new Map(), ib: new Map() }));
+      if (!y) years.set(year, (y = { v: 1, a: [], t: [], b: [], p: [], c: [], e: [], r: [], ia: new Map(), it: new Map(), ib: new Map(), ip: new Map(), ic: new Map(), ie: new Map() }));
       const idx = (list, map, value) => {
         let i = map.get(value);
         if (i === undefined) { i = list.length; list.push(value); map.set(value, i); }
         return i;
       };
-      y.r.push([Math.round(r.t / 1000), Math.round(r.ms), idx(y.a, y.ia, r.artist), idx(y.t, y.it, r.track), idx(y.b, y.ib, r.album || '')]);
+      const row = [Math.round(r.t / 1000), Math.round(r.ms), idx(y.a, y.ia, r.artist), idx(y.t, y.it, r.track), idx(y.b, y.ib, r.album || '')];
+      // Pola z eksportu (tylko gdy są): flagi bitowe skip/shuffle + słowniki urządzeń, krajów i powodów końca.
+      if (r.skip !== undefined || r.shuf !== undefined || r.plat || r.cc || r.rend) {
+        row.push((r.skip !== undefined ? 1 | (r.skip ? 2 : 0) : 0) | (r.shuf !== undefined ? 4 | (r.shuf ? 8 : 0) : 0),
+          r.plat ? idx(y.p, y.ip, r.plat) : -1, r.cc ? idx(y.c, y.ic, r.cc) : -1, r.rend ? idx(y.e, y.ie, r.rend) : -1);
+      }
+      y.r.push(row);
     }
     const out = {};
-    for (const [year, y] of years) out[year] = { v: 1, a: y.a, t: y.t, b: y.b, r: y.r };
+    for (const [year, y] of years) {
+      out[year] = { v: 1, a: y.a, t: y.t, b: y.b, r: y.r };
+      if (y.p.length) out[year].p = y.p;
+      if (y.c.length) out[year].c = y.c;
+      if (y.e.length) out[year].e = y.e;
+    }
     return out;
   }
 
@@ -35,7 +46,15 @@
     const rows = [];
     for (const p of parts) {
       if (!p || !Array.isArray(p.r)) continue;
-      for (const [sec, ms, a, t, b] of p.r) rows.push({ t: sec * 1000, artist: p.a[a], track: p.t[t], album: p.b[b], uri: '', ms });
+      for (const [sec, ms, a, t, b, fl, pl, cc, re] of p.r) {
+        const row = { t: sec * 1000, artist: p.a[a], track: p.t[t], album: p.b[b], uri: '', ms };
+        if (fl & 1) row.skip = fl & 2 ? 1 : 0;
+        if (fl & 4) row.shuf = fl & 8 ? 1 : 0;
+        if (pl >= 0 && p.p) row.plat = p.p[pl];
+        if (cc >= 0 && p.c) row.cc = p.c[cc];
+        if (re >= 0 && p.e) row.rend = p.e[re];
+        rows.push(row);
+      }
     }
     rows.sort((x, y) => x.t - y.t);
     return rows;

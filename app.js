@@ -49,6 +49,8 @@
     artistUnit: null,
     recordsKind: 'artist',
     taTab: 'artists', // zakładka Top: wykonawcy / utwory / albumy
+    discoverKind: 'artist',
+    discoverMore: false,
     saveWarning: '',
     importNote: '',
     cloudMsg: null, // { text, warn } — komunikat o zapisie na GitHubie
@@ -159,12 +161,13 @@
       const prev = state.exportRows.length && !(state.meta && state.meta.demo) ? state.exportRows : null;
       const finalRows = prev ? A.mergeRows(prev, rows) : rows;
       const added = prev ? finalRows.length - prev.length : 0;
-      if (prev && !added) {
+      const enriched = prev ? finalRows.enriched || 0 : 0;
+      if (prev && !added && !enriched) {
         status.textContent = '';
         setCloudMsg('Ten eksport nie zawiera nic nowego — dotychczasowe dane zostały bez zmian.');
         return;
       }
-      state.importNote = prev ? `Dołączono ${nf.format(added)} nowych odsłuchów do wcześniejszych (razem ${nf.format(finalRows.length)}).` : '';
+      state.importNote = prev ? `Dołączono ${nf.format(added)} nowych odsłuchów do wcześniejszych (razem ${nf.format(finalRows.length)}).${enriched ? ` Uzupełniono ${nf.format(enriched)} odsłuchów o dane z eksportu (przewinięcia, urządzenie).` : ''}` : '';
       const meta = { ...report, errors, importedAt: Date.now(), ...(prev ? { merged: true, added } : {}) };
       setData(finalRows, meta);
       status.textContent = '';
@@ -541,6 +544,7 @@
     renderTops(slice);
     renderRecent();
     renderWhen(slice);
+    renderDiscover(slice, from, to);
     renderFriend(slice, from, to);
     renderRecords(slice, from, to);
     renderTopChart(slice, from, to);
@@ -749,9 +753,51 @@
     const totalH = r.hours.reduce((a, b) => a + b, 0);
     document.getElementById('when-hours-out').innerHTML = r.total ? `Szczyt: <b>${hh(r.peakHour)}</b> · ${nf.format(minutes(r.hours[r.peakHour]))} min${share(r.hours[r.peakHour], totalH)}` : '';
     document.getElementById('when-days-out').innerHTML = r.total ? `Szczyt: <b>${DAY_NAMES[r.peakDay]}</b> · ${nf.format(minutes(r.days[r.peakDay]))} min${share(r.days[r.peakDay], totalH)}` : '';
+    const typeEl = document.getElementById('when-type');
+    const lt = A.listenerType(r);
+    typeEl.classList.toggle('hidden', !lt);
+    if (lt) {
+      const pct = (x) => `${Math.round(x * 100)}%`;
+      typeEl.innerHTML = `<b>${lt.label}</b> · ${pct(lt.share)} słuchania przypada na ${lt.range}${lt.isWeekender ? ` · <b>Weekendowiec</b>: ${pct(lt.weekend)} czasu w sobotę i niedzielę` : ''}`;
+    }
     whenData = { r, hh, totalH, share };
     enter(document.getElementById('sec-when'), dataSig());
   }
+
+  // ─────────────────────────────────────────────────────── ODKRYCIA
+  function renderDiscover(slice, from, to) {
+    if (slice) lastDiscoverArgs = [slice, from, to]; else if (lastDiscoverArgs) [slice, from, to] = lastDiscoverArgs; else return;
+    document.querySelectorAll('#discover-kind button').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.kind === state.discoverKind);
+      b.setAttribute('aria-pressed', String(b.dataset.kind === state.discoverKind));
+    });
+    const kind = state.discoverKind;
+    const unit = pickUnit(null, from, to);
+    const d = A.discoveries(state.rows, slice, from, to, kind, { unit });
+    const el = document.getElementById('discover-body');
+    const noun = kind === 'artist' ? ['nowy wykonawca', 'nowych wykonawców', 'nowych wykonawców'] : ['nowy utwór', 'nowe utwory', 'nowych utworów'];
+    const plural = (n) => (n === 1 ? noun[0] : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? noun[1] : noun[2]);
+    if (!d.count) {
+      el.innerHTML = `<p class="no-data">${d.warmup && to <= d.warmupUntil ? 'Pierwsze 30 dni historii nie liczą się jako odkrycia.' : 'Brak odkryć w tym okresie.'}</p>`;
+      enter(document.getElementById('sec-discover'), dataSig());
+      return;
+    }
+    const rows = d.list.slice(0, state.discoverMore ? 40 : 10).map((it, i) => {
+      const attrs = kind === 'artist' ? `data-artist="${esc(it.name)}" title="Pokaż wykres: ${esc(it.name)}"` : `data-artist="${esc(it.artist)}" data-item="track" data-key="${encodeURIComponent(it.key)}" title="Szczegóły: ${esc(it.name)}"`;
+      const av = kind === 'artist' ? artistAvatar(it.name, 'avatar--cover') : coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, 'avatar--cover');
+      return `<li class="track-row" ${attrs} tabindex="0" role="button">
+        <span class="track-rank">${i + 1}</span>${av}
+        <span class="track-text"><span class="track-name">${esc(it.name)}</span><span class="track-sub">${kind === 'track' ? `${esc(it.artist)} · ` : ''}od ${fmtDate(it.first)}</span></span>
+        <span class="track-val">${nf.format(minutes(it.ms))} min</span></li>`;
+    }).join('');
+    el.innerHTML = `<p class="discover-count"><b>${nf.format(d.count)}</b> ${plural(d.count)}${d.warmup ? ' <small>(bez pierwszych 30 dni historii)</small>' : ''}</p>
+      <div class="discover-cols"><div id="discover-chart" aria-label="Odkrycia w czasie"></div>
+      <div><h3 class="sub-title">Najchętniej słuchane z nowych</h3><ol class="tracklist">${rows}</ol>
+      ${d.count > 10 ? `<button type="button" class="more-btn" data-discover-more>${state.discoverMore ? 'Pokaż mniej' : 'Pokaż więcej'}</button>` : ''}</div></div>`;
+    C.lineChart(document.getElementById('discover-chart'), { buckets: d.buckets, unit, area: true, count: true, height: 220, series: [{ name: kind === 'artist' ? 'Nowi wykonawcy' : 'Nowe utwory', color: SPOTIFY_GREEN, values: d.values }] });
+    enter(document.getElementById('sec-discover'), dataSig());
+  }
+  let lastDiscoverArgs = null;
 
   // ─────────────────────────────────────────────────────── OSTATNIO SŁUCHANE
   function agoLabel(ms) {
@@ -1018,6 +1064,7 @@
         ${d.bestDay ? fact('Najlepszy dzień', `${nf.format(d.bestDay.plays)}× · ${fmtDate(d.bestDay.day)}`) : ''}
         ${fact('Dni ze słuchaniem', nf.format(d.days))}
         ${fact('Pominięcia (&lt;30 s)', `${nf.format(d.skips)}${d.plays + d.skips ? ` <small>(${Math.round((d.skips / (d.plays + d.skips)) * 100)}%)</small>` : ''}`)}
+        ${d.skipKnown ? fact('Przewinięte przyciskiem', `${nf.format(d.skipFwd)} z ${nf.format(d.skipKnown)} <small>(${Math.round((d.skipFwd / d.skipKnown) * 100)}%, wg eksportu)</small>`) : ''}
         ${kind === 'album' ? fact('Utwory', nf.format(d.tracks.length)) : ''}
       </dl>
       <div class="item-chart-head"><h4 class="sub-title">Słuchanie w czasie</h4>
@@ -1586,7 +1633,13 @@
       ['Kendrick Lamar', ['HUMBLE.', 'Not Like Us']],
       ['Mata', ['Patointeligencja', 'Kiss cam']],
       ['Billie Eilish', ['BIRDS OF A FEATHER', 'bad guy']],
-      ['Fred again..', ['Delilah', 'Marea']]
+      ['Fred again..', ['Delilah', 'Marea']],
+      // Odkrycia w czasie: te osoby pojawiają się dopiero „n dni temu”.
+      ['Bonobo', ['Kerala', 'Cirrus'], 420],
+      ['Quebonafide', ['Candy', 'Bubbletea'], 300],
+      ['Charli xcx', ['360', 'Von dutch'], 190],
+      ['Laufey', ['From The Start', 'Valentine'], 90],
+      ['Chappell Roan', ['Pink Pony Club', 'Good Luck, Babe!'], 30]
     ];
     const now = Date.now();
     const rows = [];
@@ -1597,13 +1650,13 @@
       const n = 3 + Math.floor(rnd() * 14);
       for (let k = 0; k < n; k++) {
         // Gusta zmieniają się w czasie — żeby wykresy miały co pokazać.
-        const weights = artists.map((_, i) => Math.max(0.05, 1 / (i + 1) + (i % 3 === 0 ? (1 - phase) * 0.6 : i % 3 === 1 ? phase * 0.5 : Math.sin(phase * 9 + i) * 0.2)));
+        const weights = artists.map((a, i) => (a[2] && day > a[2] ? 0 : Math.max(0.05, 1 / (i + 1) + (i % 3 === 0 ? (1 - phase) * 0.6 : i % 3 === 1 ? phase * 0.5 : Math.sin(phase * 9 + i) * 0.2))));
         let pick = rnd() * weights.reduce((a, b) => a + b, 0), i = 0;
         while ((pick -= weights[i]) > 0) i++;
         const [artist, tracks] = artists[i];
         const track = tracks[Math.floor(rnd() * tracks.length)];
         const ms = rnd() < 0.15 ? 3000 + Math.floor(rnd() * 20000) : 140000 + Math.floor(rnd() * 100000);
-        rows.push({ t: now - day * 86_400_000 - Math.floor(rnd() * 86_400_000), artist, track, album: `${artist} — album`, uri: `demo:${artist}:${track}`, ms });
+        rows.push({ t: now - day * 86_400_000 - Math.floor(rnd() * 86_400_000), artist, track, album: `${artist} — album`, uri: `demo:${artist}:${track}`, ms, skip: rnd() < 0.12 ? 1 : 0, plat: rnd() < 0.7 ? 'phone' : 'pc' });
       }
     }
     rows.sort((a, b) => a.t - b.t);
@@ -1714,6 +1767,20 @@
       renderTops(sliceOf(state.rows, from, to));
     });
 
+    document.getElementById('discover-kind').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      state.discoverKind = b.dataset.kind;
+      state.discoverMore = false;
+      renderDiscover();
+    });
+    document.getElementById('discover-body').addEventListener('click', (e) => {
+      if (e.target.closest('[data-discover-more]')) { state.discoverMore = !state.discoverMore; renderDiscover(); return; }
+      if (pickItem(e)) return;
+      const el = e.target.closest('[data-artist]');
+      if (el) selectArtist(el.dataset.artist, true);
+    });
+    document.getElementById('discover-body').addEventListener('keydown', pickItem);
     document.getElementById('records-kind').addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
