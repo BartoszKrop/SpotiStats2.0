@@ -53,3 +53,14 @@ test('upload: zły token daje czytelny błąd', async () => {
   globalThis.fetch = async () => ({ ok: false, status: 401 });
   await assert.rejects(() => C.upload({ token: 'x', repo: 'o/r', slot: 1, rows }), /nie przyjął tokenu/);
 });
+
+test('encode/decode: zachowuje pola z eksportu (skip, shuffle, urządzenie, kraj, powód końca)', () => {
+  const rich = [
+    { t: Date.UTC(2024, 0, 2, 9), artist: 'A', track: 'x', album: 'LP', uri: '', ms: 1000, skip: 1, shuf: 0, plat: 'phone', cc: 'PL', rend: 'fwdbtn' },
+    { t: Date.UTC(2024, 0, 3, 9), artist: 'A', track: 'x', album: 'LP', uri: '', ms: 2000 }
+  ];
+  const back = C.decodeRows(Object.values(C.encodeRows(rich)));
+  assert.deepEqual([back[0].skip, back[0].shuf, back[0].plat, back[0].cc, back[0].rend], [1, 0, 'phone', 'PL', 'fwdbtn']);
+  assert.equal(back[1].skip, undefined);
+  assert.equal(back[1].plat, undefined);
+});

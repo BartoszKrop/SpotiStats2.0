@@ -270,3 +270,65 @@ test('rangeBounds: własny zakres [od, do) i zabezpieczenie przed złymi danymi'
   assert.deepEqual(A.rangeBounds('custom', anchor, {}), A.rangeBounds('28d', anchor));
   assert.deepEqual(A.rangeBounds('custom', anchor, { from: to, to: from }), A.rangeBounds('28d', anchor));
 });
+
+// ── pola z eksportu, typ słuchacza, odkrycia
+test('normalizeRows: zachowuje skip, shuffle, urządzenie, kraj i powód końca', () => {
+  const base = { ts: '2024-03-01T10:00:00Z', ms_played: 120000, master_metadata_album_artist_name: 'A', master_metadata_track_name: 'x', master_metadata_album_album_name: 'LP' };
+  const { rows } = A.normalizeRows([
+    { ...base, skipped: null, reason_end: 'fwdbtn', shuffle: true, platform: 'Android OS 14 (Samsung)', conn_country: 'pl' },
+    { ...base, ts: '2024-03-01T11:00:00Z', skipped: false, reason_end: 'trackdone', shuffle: false, platform: 'Windows 10 (10.0; x64)' },
+    { ...base, ts: '2024-03-01T12:00:00Z' }
+  ]);
+  assert.deepEqual([rows[0].skip, rows[0].shuf, rows[0].plat, rows[0].cc, rows[0].rend], [1, 1, 'phone', 'PL', 'fwdbtn']);
+  assert.deepEqual([rows[1].skip, rows[1].shuf, rows[1].plat], [0, 0, 'pc']);
+  assert.equal(rows[2].skip, undefined);
+  assert.equal(rows[2].plat, undefined);
+  assert.deepEqual(A.skipStats(rows), { known: 2, skipped: 1 });
+});
+
+test('platformKind: rodzaje urządzeń', () => {
+  assert.equal(A.platformKind('web_player windows 10;chrome'), 'web');
+  assert.equal(A.platformKind('iOS 17.1 (iPhone14,2)'), 'phone');
+  assert.equal(A.platformKind('OS X 14.0 [arm 0]'), 'pc');
+  assert.equal(A.platformKind('Partner google cast_audio'), 'speaker');
+  assert.equal(A.platformKind('Android TV'), 'tv');
+  assert.equal(A.platformKind(''), null);
+});
+
+test('mergeRows: ponowny eksport uzupełnia brakujące pola i liczy je w enriched', () => {
+  const old = [{ t: 1000, artist: 'A', track: 'x', album: '', uri: '', ms: 100000 }];
+  const fresh = [{ t: 1000, artist: 'A', track: 'x', album: '', uri: '', ms: 100000, skip: 1, plat: 'pc' }];
+  const out = A.mergeRows(old, fresh);
+  assert.equal(out.length, 1);
+  assert.equal(out.enriched, 1);
+  assert.equal(out[0].skip, 1);
+  assert.equal(A.mergeRows(out, fresh).enriched, 0);
+});
+
+test('listenerType: nocny marek, weekendowiec, za mało danych', () => {
+  const hours = new Array(24).fill(0);
+  hours[23] = 50 * 60_000; hours[1] = 30 * 60_000; hours[12] = 10 * 60_000;
+  const days = [0, 0, 0, 0, 0, 60 * 60_000, 30 * 60_000];
+  const t = A.listenerType({ hours, days, total: 90 * 60_000 });
+  assert.equal(t.id, 'night');
+  assert.ok(t.isWeekender);
+  assert.equal(A.listenerType({ hours, days, total: 60_000 }), null);
+});
+
+test('discoveries: liczy pierwsze odtworzenia w zakresie, pomija pierwsze 30 dni historii', () => {
+  const D = 86_400_000;
+  const t0 = Date.UTC(2024, 0, 1, 12);
+  const mk = (day, artist, track, ms = 200000) => ({ t: t0 + day * D, artist, track, album: '', uri: '', ms });
+  const rows = [mk(0, 'Old', 'o'), mk(2, 'Early', 'e'), mk(40, 'Old', 'o'), mk(41, 'New', 'n'), mk(42, 'New', 'n2'), mk(43, 'New', 'n'), mk(44, 'Tiny', 't', 5000)];
+  const from = t0 + 35 * D, to = t0 + 60 * D;
+  const slice = A.sliceRange(rows, from, to);
+  const d = A.discoveries(rows, slice, from, to, 'artist', { unit: 'week' });
+  assert.equal(d.count, 1);
+  assert.equal(d.list[0].name, 'New');
+  assert.equal(d.values.reduce((a, b) => a + b, 0), 1);
+  const dt = A.discoveries(rows, slice, from, to, 'track');
+  assert.equal(dt.count, 2);
+  const early = A.discoveries(rows, A.sliceRange(rows, t0, to), t0, to, 'artist');
+  assert.equal(early.count, 1); // „Early” i „Old” mieszczą się w pierwszych 30 dniach
+  assert.ok(early.warmup);
+});

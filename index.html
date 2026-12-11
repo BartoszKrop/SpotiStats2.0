@@ -235,10 +235,25 @@
 
           <section id="sec-when" class="section card">
             <div class="section-head"><h2 class="section-title">Kiedy słuchasz</h2><span id="when-summary" class="section-hint"></span></div>
+            <p id="when-type" class="when-type hidden"></p>
             <div class="when">
               <div><h3 class="sub-title">Godziny</h3><div id="when-hours" class="bars bars--hours"></div><p id="when-hours-out" class="bars-readout" aria-live="polite"></p></div>
               <div><h3 class="sub-title">Dni tygodnia</h3><div id="when-days" class="bars bars--days"></div><p id="when-days-out" class="bars-readout" aria-live="polite"></p></div>
             </div>
+          </section>
+
+          <section id="sec-discover" class="section card">
+            <div class="section-head">
+              <h2 class="section-title">Nowe w tym okresie</h2>
+              <div class="card-controls">
+                <div class="seg" id="discover-kind" role="group" aria-label="Co pokazać">
+                  <button type="button" data-kind="artist">Wykonawcy</button>
+                  <button type="button" data-kind="track">Utwory</button>
+                </div>
+              </div>
+            </div>
+            <div id="discover-body" class="discover"></div>
+            <p class="hint">Odkrycie to ktoś lub coś, co pierwszy raz odtworzyłeś (min. 30 s) w tym okresie. Pierwszych 30 dni całej historii nie liczymy, bo wtedy „nowe” jest wszystko. Kliknij, żeby otworzyć kartę.</p>
           </section>
 
           <section id="sec-friend" class="section card hidden">

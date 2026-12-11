@@ -38,6 +38,35 @@
    * Normalizuje surowe wiersze z jednego lub wielu plików.
    * Zwraca posortowane wiersze + raport (ile podcastów, duplikatów itd.).
    */
+  /** Rodzaj urządzenia z pola „platform” eksportu: phone | pc | web | tv | speaker | other. */
+  function platformKind(p) {
+    const s = String(p || '').toLowerCase();
+    if (!s) return null;
+    if (/web_player|web player|webplayer/.test(s)) return 'web';
+    if (/\btv\b|tizen|webos|playstation|xbox|chromecast|fire ?tv/.test(s)) return 'tv';
+    if (/partner|sonos|echo|alexa|cast|speaker|google_home|homepod|bose|denon|yamaha/.test(s)) return 'speaker';
+    if (/\b(ios|iphone|ipad|android)\b/.test(s)) return 'phone';
+    if (/windows|os x|osx|macos|mac|linux/.test(s)) return 'pc';
+    return 'other';
+  }
+
+  /**
+   * Dodatkowe pola z eksportu (gdy są): skip (1/0), shuf (1/0), plat (rodzaj urządzenia),
+   * cc (kraj połączenia), rend (powód zakończenia). Brak pola = nie wiadomo (np. odsłuch z automatu).
+   */
+  function extrasOf(row) {
+    const out = {};
+    const re = typeof row.reason_end === 'string' && row.reason_end ? row.reason_end : null;
+    if (typeof row.skipped === 'boolean' || re) out.skip = row.skipped === true || re === 'fwdbtn' ? 1 : 0;
+    if (typeof row.shuffle === 'boolean') out.shuf = row.shuffle ? 1 : 0;
+    const plat = platformKind(row.platform);
+    if (plat) out.plat = plat;
+    if (typeof row.conn_country === 'string' && /^[A-Za-z]{2}$/.test(row.conn_country)) out.cc = row.conn_country.toUpperCase();
+    if (re) out.rend = re;
+    return out;
+  }
+  const EXTRA_KEYS = ['skip', 'shuf', 'plat', 'cc', 'rend'];
+
   function normalizeRows(rawRows) {
     const rows = [];
     const seen = new Set();
@@ -67,7 +96,7 @@
       if (seen.has(key)) { report.duplicates++; continue; }
       seen.add(key);
 
-      rows.push({ t, artist, track, album, uri, ms });
+      rows.push({ t, artist, track, album, uri, ms, ...extrasOf(row) });
     }
 
     rows.sort((a, b) => a.t - b.t);
@@ -472,15 +501,29 @@
    */
   function mergeRows(oldRows, newRows) {
     const key = (r) => `${r.t}|${r.artist}|${r.track}|${r.ms}`;
-    const seen = new Set(oldRows.map(key));
+    const seen = new Map(oldRows.map((r, i) => [key(r), i]));
     const out = oldRows.slice();
+    let enriched = 0;
     for (const r of newRows) {
       const k = key(r);
-      if (seen.has(k)) continue;
-      seen.add(k);
+      const at = seen.get(k);
+      if (at !== undefined) {
+        // Ten sam odsłuch: jeśli nowy eksport ma pola (skip, urządzenie…), których stary nie miał, dopisujemy je.
+        const old = out[at];
+        if (EXTRA_KEYS.some((e) => r[e] !== undefined && old[e] === undefined)) {
+          const add = {};
+          for (const e of EXTRA_KEYS) if (r[e] !== undefined && old[e] === undefined) add[e] = r[e];
+          out[at] = { ...old, ...add };
+          enriched++;
+        }
+        continue;
+      }
+      seen.set(k, out.length);
       out.push(r);
     }
-    return out.sort((a, b) => a.t - b.t);
+    out.sort((a, b) => a.t - b.t);
+    out.enriched = enriched;
+    return out;
   }
 
   // ────────────────────────────────────────────────────────── UTWÓR / ALBUM
@@ -493,7 +536,10 @@
     const s = summary(own, 0, 1);
     const days = new Map();
     let skips = 0;
+    let skipKnown = 0;
+    let skipFwd = 0;
     for (const r of own) {
+      if (r.skip !== undefined) { skipKnown++; if (r.skip) skipFwd++; }
       if (r.ms < MIN_STREAM_MS) { skips++; continue; }
       const d = startOfDay(r.t);
       days.set(d, (days.get(d) || 0) + 1);
@@ -510,6 +556,8 @@
       ms: s.ms,
       plays: s.plays,
       skips,
+      skipKnown,
+      skipFwd,
       days: days.size,
       first: f.t,
       last: own[own.length - 1].t,
@@ -561,6 +609,102 @@
     };
   }
 
+  // ────────────────────────────────────────────────────────── TYP SŁUCHACZA
+
+  /**
+   * Typ słuchacza z godzin (czas lokalny) i dni tygodnia: nocny marek (22–5), poranny ptaszek (5–10),
+   * dzienny słuchacz (10–18), wieczorny (18–22); dodatkowo weekendowiec, gdy sob+niedz to ≥ 40% czasu.
+   * Zwraca null, gdy za mało danych (poniżej 30 minut).
+   */
+  function listenerType({ hours, days, total }) {
+    if (!total || total < 30 * 60_000) return null;
+    const sum = (list) => list.reduce((a, h) => a + hours[h], 0);
+    const parts = [
+      { id: 'night', label: 'Nocny marek', range: '22:00–5:00', v: sum([22, 23, 0, 1, 2, 3, 4]) },
+      { id: 'morning', label: 'Poranny ptaszek', range: '5:00–10:00', v: sum([5, 6, 7, 8, 9]) },
+      { id: 'day', label: 'Dzienny słuchacz', range: '10:00–18:00', v: sum([10, 11, 12, 13, 14, 15, 16, 17]) },
+      { id: 'evening', label: 'Wieczorny słuchacz', range: '18:00–22:00', v: sum([18, 19, 20, 21]) }
+    ];
+    // Pory mają różną długość (7/5/8/4 h), więc o typie decyduje przewaga nad „równym” rozkładem.
+    const len = { night: 7, morning: 5, day: 8, evening: 4 };
+    for (const p of parts) { p.share = p.v / total; p.lift = p.share / (len[p.id] / 24); }
+    const best = parts.slice().sort((a, b) => b.lift - a.lift)[0];
+    const weekend = (days[5] + days[6]) / total;
+    return { ...best, weekend, isWeekender: weekend >= 0.4 };
+  }
+
+  // ────────────────────────────────────────────────────────── ODKRYCIA
+
+  const DISCOVERY_WARMUP_MS = 30 * DAY_MS;
+  const firstSeenCache = new WeakMap();
+
+  /** Kiedy po raz pierwszy odtworzono (≥ 30 s) wykonawcę/utwór: Map(klucz → { t, row }). */
+  function firstSeen(rows, kind) {
+    let per = firstSeenCache.get(rows);
+    if (!per) { per = new Map(); firstSeenCache.set(rows, per); }
+    let map = per.get(kind);
+    if (!map) {
+      map = new Map();
+      const keyOf = KEYERS[kind];
+      for (const r of rows) {
+        if (r.ms < MIN_STREAM_MS) continue;
+        const k = keyOf(r);
+        if (!map.has(k)) map.set(k, { t: r.t, row: r });
+      }
+      per.set(kind, map);
+    }
+    return map;
+  }
+
+  /**
+   * Odkrycia: wykonawcy/utwory, które pierwszy raz odtworzyłeś w [from, to).
+   * Pierwsze 30 dni całej historii się nie liczą (wtedy „nowe” jest wszystko).
+   * rows = cała historia, slice = odsłuchy z zakresu. Lista posortowana po czasie słuchania w zakresie.
+   */
+  function discoveries(rows, slice, from, to, kind, { unit = 'week', limit = 0 } = {}) {
+    if (!rows.length) return { count: 0, list: [], buckets: [], values: [], warmupUntil: null, warmup: false };
+    const first = firstSeen(rows, kind);
+    const warmupUntil = rows[0].t + DISCOVERY_WARMUP_MS;
+    const lo = Math.max(from, warmupUntil);
+    const found = new Map();
+    for (const [key, f] of first) {
+      if (f.t >= lo && f.t < to) found.set(key, f);
+    }
+    const keyOf = KEYERS[kind];
+    const agg = new Map();
+    for (const r of slice) {
+      const k = keyOf(r);
+      if (!found.has(k)) continue;
+      let e = agg.get(k);
+      if (!e) {
+        const f = found.get(k).row;
+        e = { key: k, name: kind === 'artist' ? f.artist : f.track, artist: f.artist, album: f.album, first: found.get(k).t, ms: 0, plays: 0 };
+        agg.set(k, e);
+      }
+      e.ms += r.ms;
+      if (r.ms >= MIN_STREAM_MS) e.plays++;
+    }
+    const all = [...agg.values()].sort((a, b) => b.ms - a.ms || b.plays - a.plays || a.name.localeCompare(b.name));
+    const buckets = bucketList(from, to, unit);
+    const values = new Array(buckets.length).fill(0);
+    const idx = new Map(buckets.map((b, i) => [b, i]));
+    for (const f of found.values()) {
+      const i = idx.get(bucketStart(f.t, unit));
+      if (i !== undefined) values[i]++;
+    }
+    return { count: found.size, list: limit ? all.slice(0, limit) : all, buckets, values, warmupUntil, warmup: from < warmupUntil };
+  }
+
+  // ────────────────────────────────────────────────────────── PRZEWINIĘCIA
+
+  /** Odsłuchy z eksportu, w których wiadomo, czy przewinięto: { known, skipped }. */
+  function skipStats(rows) {
+    let known = 0;
+    let skipped = 0;
+    for (const r of rows) if (r.skip !== undefined) { known++; if (r.skip) skipped++; }
+    return { known, skipped };
+  }
+
   const API = {
     itemDetails,
     compareUsers,
@@ -569,6 +713,10 @@
     mergeRows,
     records,
     listeningHours,
+    listenerType,
+    discoveries,
+    skipStats,
+    platformKind,
     rankTimeline,
     MIN_STREAM_MS,
     trackKey,
