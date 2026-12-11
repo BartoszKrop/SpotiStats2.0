@@ -74,7 +74,6 @@
           <a href="#sec-when" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>Kiedy słuchasz</a>
           <a href="#sec-friend" class="side-link hidden" id="side-friend"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Ty i znajomy</a>
           <a href="#sec-trend" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg>Ranking w czasie</a>
-          <a href="#artist-card" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Wykonawca</a>
           <a href="./spotify.html" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg>Automat</a>
         </nav>
 
@@ -198,28 +197,21 @@
 
           <section id="kpi-row" class="kpi-row" aria-label="Podsumowanie"></section>
 
-          <section id="sec-top" class="section">
-            <div class="section-head"><h2 class="section-title">Top wykonawcy</h2><span class="section-hint only-desktop">Kliknij, żeby zobaczyć szczegóły</span></div>
-            <div id="top-artists" class="artist-grid"></div>
-            <div id="top-artists-more" class="more-wrap"></div>
-          </section>
-
-          <section class="two-col" id="sec-tracks">
-            <div class="section-head only-mobile">
+          <section id="sec-top" class="section" data-tab="artists">
+            <div class="section-head">
               <h2 class="section-title">Top</h2>
-              <div class="seg" id="ta-tabs" role="tablist" aria-label="Utwory czy albumy">
+              <div class="seg" id="ta-tabs" role="tablist" aria-label="Wykonawcy, utwory czy albumy">
+                <button type="button" role="tab" data-tab="artists">Wykonawcy</button>
                 <button type="button" role="tab" data-tab="tracks">Utwory</button>
                 <button type="button" role="tab" data-tab="albums">Albumy</button>
               </div>
             </div>
-            <div class="section col-tracks">
-              <div class="section-head only-desktop"><h2 class="section-title">Top utwory</h2></div>
-              <div id="top-tracks"></div>
+            <div class="top-pane pane-artists">
+              <div id="top-artists" class="artist-grid"></div>
+              <div id="top-artists-more" class="more-wrap"></div>
             </div>
-            <div class="section col-albums">
-              <div class="section-head only-desktop"><h2 class="section-title">Top albumy</h2></div>
-              <div id="top-albums"></div>
-            </div>
+            <div class="top-pane pane-tracks"><div id="top-tracks"></div></div>
+            <div class="top-pane pane-albums"><div id="top-albums"></div></div>
           </section>
 
           <section id="sec-recent" class="section">
@@ -280,30 +272,6 @@
             <div id="top-legend" class="legend" aria-label="Legenda — kliknij, by pokazać lub ukryć"></div>
             <div id="top-chart"></div>
             <p class="hint" id="top-hint"></p>
-          </section>
-
-          <section class="section card" id="artist-card">
-            <div class="section-head">
-              <h2 class="section-title">Wykonawca w czasie</h2>
-              <div class="card-controls">
-                <div class="combo">
-                  <input id="artist-search" class="field-input" data-combo="artist" placeholder="Wybierz albo wpisz wykonawcę…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" />
-                  <svg class="combo-caret" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </div>
-                <datalist id="artist-list"></datalist>
-                <div class="seg" id="artist-span" role="group" aria-label="Okres wykresu">
-                  <button type="button" data-span="all">Cały czas</button>
-                  <button type="button" data-span="range">Wybrany zakres</button>
-                </div>
-                <div class="seg" id="artist-unit" role="group" aria-label="Agregacja">
-                  <button type="button" data-unit="day">Dni</button>
-                  <button type="button" data-unit="week">Tygodnie</button>
-                  <button type="button" data-unit="month">Miesiące</button>
-                </div>
-              </div>
-            </div>
-            <div id="artist-top"></div>
-            <div id="artist-body"></div>
           </section>
 
           <p id="data-info" class="data-info"></p>
@@ -385,7 +353,31 @@
           <button type="button" class="icon-btn" data-sheet-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span class="sr-only">Zamknij</span></button>
           <span class="sheet__title" id="sheet-title"></span>
         </div>
-        <div id="sheet-slot" class="sheet__body"><div id="item-card" class="card item-card hidden"></div></div>
+        <div id="sheet-slot" class="sheet__body">
+          <section class="section card" id="artist-card">
+            <div class="section-head">
+              <h2 class="section-title">Wykonawca w czasie</h2>
+              <div class="card-controls">
+                <div class="combo">
+                  <input id="artist-search" class="field-input" data-combo="artist" placeholder="Wybierz albo wpisz wykonawcę…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" />
+                  <svg class="combo-caret" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <datalist id="artist-list"></datalist>
+                <div class="seg" id="artist-span" role="group" aria-label="Okres wykresu">
+                  <button type="button" data-span="all">Cały czas</button>
+                  <button type="button" data-span="range">Wybrany zakres</button>
+                </div>
+                <div class="seg" id="artist-unit" role="group" aria-label="Agregacja">
+                  <button type="button" data-unit="day">Dni</button>
+                  <button type="button" data-unit="week">Tygodnie</button>
+                  <button type="button" data-unit="month">Miesiące</button>
+                </div>
+              </div>
+            </div>
+            <div id="artist-top"></div>
+            <div id="artist-body"></div>
+          </section>
+          <div id="item-card" class="card item-card hidden"></div></div>
       </div>
     </div>
 
