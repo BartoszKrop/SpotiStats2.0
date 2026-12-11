@@ -48,7 +48,7 @@
     artistSpan: 'range', // wykres wykonawcy domyślnie trzyma się wybranego okresu
     artistUnit: null,
     recordsKind: 'artist',
-    taTab: 'tracks', // telefon: zakładka Top utwory / Top albumy
+    taTab: 'artists', // zakładka Top: wykonawcy / utwory / albumy
     saveWarning: '',
     importNote: '',
     cloudMsg: null, // { text, warn } — komunikat o zapisie na GitHubie
@@ -525,7 +525,7 @@
       p.setAttribute('aria-pressed', String(p.dataset.sort === state.sortBy));
     });
     syncSeg('ta-tabs', 'tab', state.taTab);
-    document.getElementById('sec-tracks').dataset.tab = state.taTab;
+    document.getElementById('sec-top').dataset.tab = state.taTab;
 
     const { from, to } = currentBounds();
     const slice = sliceOf(state.rows, from, to);
@@ -1340,20 +1340,15 @@
 
   // ─────────────────────────────────────────────────────── KARTA WYKONAWCY NA WIERZCHU
   // Klik w wykonawcę otwiera jego kartę nad stroną (zamiast przewijać na sam dół).
-  // Ta sama sekcja #artist-card jest przenoszona do okna i z powrotem — jedna logika, jedne przyciski.
-  let sheetHome = null;
+  // Karta #artist-card (wykres w czasie, porównanie) mieszka tylko w tym oknie — nie ma osobnej sekcji na stronie.
   let sheetPushed = false;
   let sheetReturnFocus = null;
   const sheetOpen = () => !document.getElementById('artist-sheet').classList.contains('hidden');
   /** Okno pokazuje kartę wykonawcy (przeniesioną ze strony) albo kartę utworu/albumu. */
   function sheetMode(mode) {
-    const card = document.getElementById('artist-card');
     const slot = document.getElementById('sheet-slot');
-    if (mode === 'artist') {
-      if (!sheetHome) { sheetHome = document.createElement('div'); sheetHome.id = 'artist-card-home'; card.before(sheetHome); }
-      slot.appendChild(card);
-      document.getElementById('sheet-title').textContent = state.artist;
-    } else if (sheetHome) { sheetHome.replaceWith(card); sheetHome = null; }
+    document.getElementById('artist-card').classList.toggle('hidden', mode !== 'artist');
+    if (mode === 'artist') document.getElementById('sheet-title').textContent = state.artist;
     document.getElementById('item-card').classList.toggle('hidden', mode !== 'item');
     state.sheetMode = mode;
     slot.scrollTop = 0;
@@ -1379,8 +1374,6 @@
     document.body.classList.remove('sheet-open');
     const done = () => {
       sheet.classList.add('hidden');
-      if (sheetHome) sheetHome.replaceWith(document.getElementById('artist-card'));
-      sheetHome = null;
       document.getElementById('item-card').classList.add('hidden');
       state.sheetMode = null;
       if (state.rows.length) { const { from, to } = currentBounds(); renderArtist(from, to); }
@@ -1667,7 +1660,7 @@
       if (!b) return;
       state.taTab = b.dataset.tab;
       syncSeg('ta-tabs', 'tab', state.taTab);
-      document.getElementById('sec-tracks').dataset.tab = state.taTab;
+      document.getElementById('sec-top').dataset.tab = state.taTab;
     });
 
     document.getElementById('top-kind').addEventListener('click', (e) => {
