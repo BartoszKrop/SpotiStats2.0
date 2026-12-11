@@ -34,9 +34,10 @@
  },
  "katy perry": {
   "name": "Katy Perry",
-  "img": "https://i.scdn.co/image/ab67616100005174cd50e745cf782f905769f482",
+  "img": "https://i.scdn.co/image/ab67616100005174b2fc60388e7581b878a2a4a8",
   "hq": true,
-  "at": "2026-11-26T20:38:36.237Z"
+  "exact": true,
+  "at": "2026-12-11T22:45:11.607Z"
  },
  "tame impala": {
   "name": "Tame Impala",
@@ -611,7 +612,8 @@
   "name": "FINNEAS",
   "img": "https://i.scdn.co/image/ab67616100005174598b19a8263ee81c07e5a753",
   "hq": true,
-  "at": "2026-12-06T02:08:56.794Z"
+  "exact": true,
+  "at": "2026-12-11T22:45:11.607Z"
  },
  "plain white t's": {
   "name": "Plain White T's",
@@ -757,5 +759,12 @@
   "hq": true,
   "exact": true,
   "at": "2026-12-11T21:54:32.095Z"
+ },
+ "billie eilish": {
+  "name": "Billie Eilish",
+  "img": "https://i.scdn.co/image/ab676161000051744a21b4760d2ecb7b0dcdc8da",
+  "hq": true,
+  "exact": true,
+  "at": "2026-12-11T22:45:11.607Z"
  }
 }
