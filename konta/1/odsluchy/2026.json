@@ -5434,5 +5434,50 @@
   "master_metadata_album_album_name": "Bling Bling",
   "spotify_track_uri": "spotify:track:07f2b3CTdgKKlhv0mqUksz",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-12T06:57:02Z",
+  "ms_played": 120000,
+  "master_metadata_track_name": "Für immer Frühling",
+  "master_metadata_album_artist_name": "SOFFIE",
+  "master_metadata_album_album_name": "Für immer Frühling",
+  "spotify_track_uri": "spotify:track:3pn5z4CvMz95uEysWBUYCc",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-12T07:04:11Z",
+  "ms_played": 237857,
+  "master_metadata_track_name": "Wolke 4",
+  "master_metadata_album_artist_name": "Philipp Dittberner",
+  "master_metadata_album_album_name": "Wolke 4",
+  "spotify_track_uri": "spotify:track:6RxnOMdjeegcAnHoeecudU",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-12T07:12:18Z",
+  "ms_played": 237857,
+  "master_metadata_track_name": "Wolke 4",
+  "master_metadata_album_artist_name": "Philipp Dittberner",
+  "master_metadata_album_album_name": "Wolke 4",
+  "spotify_track_uri": "spotify:track:6RxnOMdjeegcAnHoeecudU",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-12T07:15:51Z",
+  "ms_played": 217426,
+  "master_metadata_track_name": "Millionen Lichter",
+  "master_metadata_album_artist_name": "Christina Stürmer",
+  "master_metadata_album_album_name": "Ich hör auf mein Herz",
+  "spotify_track_uri": "spotify:track:66og7eLYQaDJwjWbFB0IiJ",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-12T07:18:49Z",
+  "ms_played": 182594,
+  "master_metadata_track_name": "Flash Mich",
+  "master_metadata_album_artist_name": "Mark Forster",
+  "master_metadata_album_album_name": "Bauch und Kopf (Live Edition)",
+  "spotify_track_uri": "spotify:track:78Od1EZxnTo0WAfM4i56mv",
+  "source": "api"
  }
 ]
