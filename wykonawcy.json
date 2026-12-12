@@ -222,7 +222,8 @@
   "name": "Alberto",
   "img": "https://i.scdn.co/image/ab67616100005174531798565e02712fda9f6b03",
   "hq": true,
-  "at": "2026-11-29T11:22:21.509Z"
+  "exact": true,
+  "at": "2026-12-12T06:31:32.956Z"
  },
  "włodar": {
   "name": "WŁODAR",
@@ -235,7 +236,8 @@
   "name": "Baba Hassan",
   "img": "https://i.scdn.co/image/ab67616100005174a502c381926202132a742685",
   "hq": true,
-  "at": "2026-11-29T11:22:21.509Z"
+  "exact": true,
+  "at": "2026-12-12T06:31:32.956Z"
  },
  "mata": {
   "name": "Mata",
@@ -773,5 +775,19 @@
   "hq": true,
   "exact": true,
   "at": "2026-12-11T23:10:25.789Z"
+ },
+ "adéla": {
+  "name": "ADÉLA",
+  "img": "https://i.scdn.co/image/ab676161000051742005cc18964c60e22c4759b5",
+  "hq": true,
+  "exact": true,
+  "at": "2026-12-12T06:31:32.956Z"
+ },
+ "lord huron": {
+  "name": "Lord Huron",
+  "img": "https://i.scdn.co/image/ab676161000051740d4d3bb72e9375017fd94f71",
+  "hq": true,
+  "exact": true,
+  "at": "2026-12-12T06:31:32.956Z"
  }
 }
