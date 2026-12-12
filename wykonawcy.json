@@ -70,7 +70,8 @@
   "name": "TACONAFIDE",
   "img": "https://i.scdn.co/image/ab67616d00001e02782b55df98a6e225d2df274c",
   "hq": true,
-  "at": "2026-11-27T07:22:53.694Z"
+  "exact": true,
+  "at": "2026-12-12T09:03:24.768Z"
  },
  "quebonafide": {
   "name": "Quebonafide",
