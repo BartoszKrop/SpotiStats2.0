@@ -5605,5 +5605,14 @@
   "master_metadata_album_album_name": "RODZINNY BIZNES",
   "spotify_track_uri": "spotify:track:110t5CmHOA2bnGP4XAzhmh",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-12T20:38:03Z",
+  "ms_played": 172400,
+  "master_metadata_track_name": "Grill u Gawrona",
+  "master_metadata_album_artist_name": "Białas",
+  "master_metadata_album_album_name": "In hajs we trust 2",
+  "spotify_track_uri": "spotify:track:7dhukTnKwiR8TfkymCBVRN",
+  "source": "api"
  }
 ]
