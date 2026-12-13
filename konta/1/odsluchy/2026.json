@@ -5614,5 +5614,59 @@
   "master_metadata_album_album_name": "In hajs we trust 2",
   "spotify_track_uri": "spotify:track:7dhukTnKwiR8TfkymCBVRN",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-13T00:45:32Z",
+  "ms_played": 120000,
+  "master_metadata_track_name": "Für immer Frühling",
+  "master_metadata_album_artist_name": "SOFFIE",
+  "master_metadata_album_album_name": "Für immer Frühling",
+  "spotify_track_uri": "spotify:track:3pn5z4CvMz95uEysWBUYCc",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-13T00:48:30Z",
+  "ms_played": 182601,
+  "master_metadata_track_name": "derschönstetaginmeinemleben",
+  "master_metadata_album_artist_name": "FäaschtBänkler",
+  "master_metadata_album_album_name": "Der schönste Tag in meinem Leben",
+  "spotify_track_uri": "spotify:track:5Kprro514Oz085OBVgi0V6",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-13T00:52:39Z",
+  "ms_played": 194616,
+  "master_metadata_track_name": "Kompliziert (Beatgees Single Mix)",
+  "master_metadata_album_artist_name": "Namika",
+  "master_metadata_album_album_name": "Nador",
+  "spotify_track_uri": "spotify:track:3Ps99GTz3XutGg1o1XNQcn",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-13T00:56:32Z",
+  "ms_played": 237857,
+  "master_metadata_track_name": "Wolke 4",
+  "master_metadata_album_artist_name": "Philipp Dittberner",
+  "master_metadata_album_album_name": "Wolke 4",
+  "spotify_track_uri": "spotify:track:6RxnOMdjeegcAnHoeecudU",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-13T00:59:27Z",
+  "ms_played": 167280,
+  "master_metadata_track_name": "Can You English Please",
+  "master_metadata_album_artist_name": "FäaschtBänkler",
+  "master_metadata_album_album_name": "Mitten in die Scheibe",
+  "spotify_track_uri": "spotify:track:3WzhNUlB14b15XLDm2dQHi",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-13T01:02:05Z",
+  "ms_played": 163601,
+  "master_metadata_track_name": "ALL IN (Lieblingslieder)",
+  "master_metadata_album_artist_name": "FäaschtBänkler",
+  "master_metadata_album_album_name": "ALL IN (Lieblingslieder)",
+  "spotify_track_uri": "spotify:track:3VIEbpdr64a1mNSa8MqBAm",
+  "source": "api"
  }
 ]
