@@ -5758,5 +5758,23 @@
   "master_metadata_album_album_name": "Der schönste Tag in meinem Leben",
   "spotify_track_uri": "spotify:track:5Kprro514Oz085OBVgi0V6",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-13T22:18:52Z",
+  "ms_played": 194616,
+  "master_metadata_track_name": "Kompliziert (Beatgees Single Mix)",
+  "master_metadata_album_artist_name": "Namika",
+  "master_metadata_album_album_name": "Nador",
+  "spotify_track_uri": "spotify:track:3Ps99GTz3XutGg1o1XNQcn",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-13T22:22:44Z",
+  "ms_played": 237857,
+  "master_metadata_track_name": "Wolke 4",
+  "master_metadata_album_artist_name": "Philipp Dittberner",
+  "master_metadata_album_album_name": "Wolke 4",
+  "spotify_track_uri": "spotify:track:6RxnOMdjeegcAnHoeecudU",
+  "source": "api"
  }
 ]
