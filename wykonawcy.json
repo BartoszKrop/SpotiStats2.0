@@ -395,7 +395,8 @@
   "name": "Gibbs",
   "img": "https://i.scdn.co/image/ab67616100005174d3ba606c08e54a01115ffb44",
   "hq": true,
-  "at": "2026-12-04T21:07:34.385Z"
+  "exact": true,
+  "at": "2026-12-14T08:06:19.445Z"
  },
  "oki": {
   "name": "OKI",
@@ -442,7 +443,8 @@
   "name": "Kubi Producent",
   "img": "https://i.scdn.co/image/ab67616100005174fb5cd70307040bc760288bfa",
   "hq": true,
-  "at": "2026-12-04T21:33:02.970Z"
+  "exact": true,
+  "at": "2026-12-14T08:06:19.445Z"
  },
  "miyo": {
   "name": "Miyo",
@@ -808,5 +810,12 @@
   "hq": true,
   "exact": true,
   "at": "2026-12-12T07:22:07.567Z"
+ },
+ "young igi": {
+  "name": "Young Igi",
+  "img": "https://i.scdn.co/image/ab6761610000517438c73b2965cf148a36db057e",
+  "hq": true,
+  "exact": true,
+  "at": "2026-12-14T08:06:19.445Z"
  }
 }
