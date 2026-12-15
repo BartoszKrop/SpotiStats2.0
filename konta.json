@@ -4,7 +4,7 @@
    "slot": 1,
    "name": null,
    "connectedAt": "2026-11-26T18:30:14.414Z",
-   "lastSync": "2026-12-15T10:14:49.078Z",
+   "lastSync": "2026-12-15T10:40:06.565Z",
    "lastPlayedAt": "2026-12-15T07:03:11.734Z",
    "error": null,
    "files": [
@@ -28,5 +28,5 @@
    "name": null
   }
  ],
- "updatedAt": "2026-12-15T10:14:49.087Z"
+ "updatedAt": "2026-12-15T10:40:06.572Z"
 }
