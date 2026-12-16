@@ -6145,5 +6145,50 @@
   "master_metadata_album_album_name": "RODZINNY BIZNES",
   "spotify_track_uri": "spotify:track:110t5CmHOA2bnGP4XAzhmh",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-15T23:59:06Z",
+  "ms_played": 120000,
+  "master_metadata_track_name": "Für immer Frühling",
+  "master_metadata_album_artist_name": "SOFFIE",
+  "master_metadata_album_album_name": "Für immer Frühling",
+  "spotify_track_uri": "spotify:track:3pn5z4CvMz95uEysWBUYCc",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-16T09:24:43Z",
+  "ms_played": 120000,
+  "master_metadata_track_name": "Für immer Frühling",
+  "master_metadata_album_artist_name": "SOFFIE",
+  "master_metadata_album_album_name": "Für immer Frühling",
+  "spotify_track_uri": "spotify:track:3pn5z4CvMz95uEysWBUYCc",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-16T09:27:41Z",
+  "ms_played": 182601,
+  "master_metadata_track_name": "derschönstetaginmeinemleben",
+  "master_metadata_album_artist_name": "FäaschtBänkler",
+  "master_metadata_album_album_name": "Der schönste Tag in meinem Leben",
+  "spotify_track_uri": "spotify:track:5Kprro514Oz085OBVgi0V6",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-16T09:30:32Z",
+  "ms_played": 167280,
+  "master_metadata_track_name": "Can You English Please",
+  "master_metadata_album_artist_name": "FäaschtBänkler",
+  "master_metadata_album_album_name": "Mitten in die Scheibe",
+  "spotify_track_uri": "spotify:track:3WzhNUlB14b15XLDm2dQHi",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-16T09:33:11Z",
+  "ms_played": 163601,
+  "master_metadata_track_name": "ALL IN (Lieblingslieder)",
+  "master_metadata_album_artist_name": "FäaschtBänkler",
+  "master_metadata_album_album_name": "ALL IN (Lieblingslieder)",
+  "spotify_track_uri": "spotify:track:3VIEbpdr64a1mNSa8MqBAm",
+  "source": "api"
  }
 ]
