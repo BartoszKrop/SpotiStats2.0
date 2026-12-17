@@ -824,5 +824,12 @@
   "hq": true,
   "exact": true,
   "at": "2026-12-14T08:31:40.996Z"
+ },
+ "provinz": {
+  "name": "Provinz",
+  "img": "https://i.scdn.co/image/ab67616100005174672265e26d1427a97e0f3b78",
+  "hq": true,
+  "exact": true,
+  "at": "2026-12-17T10:19:40.140Z"
  }
 }

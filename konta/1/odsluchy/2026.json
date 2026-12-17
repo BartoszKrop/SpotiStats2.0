@@ -6235,5 +6235,41 @@
   "master_metadata_album_album_name": "Mitten in die Scheibe",
   "spotify_track_uri": "spotify:track:3WzhNUlB14b15XLDm2dQHi",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-17T09:57:39Z",
+  "ms_played": 163601,
+  "master_metadata_track_name": "ALL IN (Lieblingslieder)",
+  "master_metadata_album_artist_name": "FäaschtBänkler",
+  "master_metadata_album_album_name": "ALL IN (Lieblingslieder)",
+  "spotify_track_uri": "spotify:track:3VIEbpdr64a1mNSa8MqBAm",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-17T10:00:48Z",
+  "ms_played": 194616,
+  "master_metadata_track_name": "Kompliziert (Beatgees Single Mix)",
+  "master_metadata_album_artist_name": "Namika",
+  "master_metadata_album_album_name": "Nador",
+  "spotify_track_uri": "spotify:track:3Ps99GTz3XutGg1o1XNQcn",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-17T10:04:41Z",
+  "ms_played": 237857,
+  "master_metadata_track_name": "Wolke 4",
+  "master_metadata_album_artist_name": "Philipp Dittberner",
+  "master_metadata_album_album_name": "Wolke 4",
+  "spotify_track_uri": "spotify:track:6RxnOMdjeegcAnHoeecudU",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-17T10:18:47Z",
+  "ms_played": 201325,
+  "master_metadata_track_name": "Walzer",
+  "master_metadata_album_artist_name": "Provinz",
+  "master_metadata_album_album_name": "Pazifik",
+  "spotify_track_uri": "spotify:track:605G7F1FEjm60IdXmLhlNN",
+  "source": "api"
  }
 ]
