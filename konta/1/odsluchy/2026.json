@@ -6271,5 +6271,14 @@
   "master_metadata_album_album_name": "Pazifik",
   "spotify_track_uri": "spotify:track:605G7F1FEjm60IdXmLhlNN",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-17T10:22:06Z",
+  "ms_played": 204120,
+  "master_metadata_track_name": "Bye Bye - MTV Unplugged",
+  "master_metadata_album_artist_name": "CRO",
+  "master_metadata_album_album_name": "MTV Unplugged",
+  "spotify_track_uri": "spotify:track:29uiAcSHtjAUfnSs7UzmkG",
+  "source": "api"
  }
 ]
