@@ -6280,5 +6280,32 @@
   "master_metadata_album_album_name": "MTV Unplugged",
   "spotify_track_uri": "spotify:track:29uiAcSHtjAUfnSs7UzmkG",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-17T10:25:31Z",
+  "ms_played": 210191,
+  "master_metadata_track_name": "Vertigo",
+  "master_metadata_album_artist_name": "Edwin Rosen",
+  "master_metadata_album_album_name": "Vertigo",
+  "spotify_track_uri": "spotify:track:3Iq8XToI0I9KSnqovkv1AV",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-17T10:28:38Z",
+  "ms_played": 181926,
+  "master_metadata_track_name": "Pazifik",
+  "master_metadata_album_artist_name": "Provinz",
+  "master_metadata_album_album_name": "Pazifik",
+  "spotify_track_uri": "spotify:track:14F1zH9ZynOh2SuHCOskCO",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-17T10:32:17Z",
+  "ms_played": 224591,
+  "master_metadata_track_name": "Rote Flaggen",
+  "master_metadata_album_artist_name": "Berq",
+  "master_metadata_album_album_name": "ROTE FLAGGEN",
+  "spotify_track_uri": "spotify:track:7bkUa9kDFGxgCC7d36dzFI",
+  "source": "api"
  }
 ]

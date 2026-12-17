@@ -831,5 +831,19 @@
   "hq": true,
   "exact": true,
   "at": "2026-12-17T10:19:40.140Z"
+ },
+ "berq": {
+  "name": "Berq",
+  "img": "https://i.scdn.co/image/ab676161000051746ddfa90723f4805429c8599e",
+  "hq": true,
+  "exact": true,
+  "at": "2026-12-17T10:49:45.397Z"
+ },
+ "edwin rosen": {
+  "name": "Edwin Rosen",
+  "img": "https://i.scdn.co/image/ab6761610000517499aed29a9f17017dd0e319b2",
+  "hq": true,
+  "exact": true,
+  "at": "2026-12-17T10:49:45.397Z"
  }
 }
