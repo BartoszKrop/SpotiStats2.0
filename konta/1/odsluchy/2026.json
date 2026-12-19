@@ -6397,5 +6397,32 @@
   "master_metadata_album_album_name": "Mitten in die Scheibe",
   "spotify_track_uri": "spotify:track:3WzhNUlB14b15XLDm2dQHi",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-18T08:03:37Z",
+  "ms_played": 163601,
+  "master_metadata_track_name": "ALL IN (Lieblingslieder)",
+  "master_metadata_album_artist_name": "FäaschtBänkler",
+  "master_metadata_album_album_name": "ALL IN (Lieblingslieder)",
+  "spotify_track_uri": "spotify:track:3VIEbpdr64a1mNSa8MqBAm",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-19T12:41:17Z",
+  "ms_played": 85560,
+  "master_metadata_track_name": "Barbaras Rhabarberbar",
+  "master_metadata_album_artist_name": "Bodo Wartke",
+  "master_metadata_album_album_name": "Zungenbrecher 4.0 - Staffel 4",
+  "spotify_track_uri": "spotify:track:7ki0Q2nYTBhVxZvqLLDp5W",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-19T12:42:38Z",
+  "ms_played": 85560,
+  "master_metadata_track_name": "Barbaras Rhabarberbar",
+  "master_metadata_album_artist_name": "Bodo Wartke",
+  "master_metadata_album_album_name": "Zungenbrecher 4.0 - Staffel 4",
+  "spotify_track_uri": "spotify:track:7ki0Q2nYTBhVxZvqLLDp5W",
+  "source": "api"
  }
 ]
