@@ -1,7 +1,7 @@
 {
  "connectedAt": "2026-11-26T18:30:14.414Z",
- "error": null,
- "errorAt": null,
+ "error": "Spotify API: 502 {\"error\": {\"status\": 502, \"message\": \"An unexpected error occurred. Please try again later.\" } }",
+ "errorAt": "2026-12-19T14:52:09.812Z",
  "lastSync": "2026-12-19T14:26:42.672Z",
  "lastPlayedAt": "2026-12-19T13:06:22.055Z",
  "files": [

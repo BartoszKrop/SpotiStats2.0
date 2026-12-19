@@ -6,7 +6,7 @@
    "connectedAt": "2026-11-26T18:30:14.414Z",
    "lastSync": "2026-12-19T14:26:42.672Z",
    "lastPlayedAt": "2026-12-19T13:06:22.055Z",
-   "error": null,
+   "error": "Spotify API: 502 {\"error\": {\"status\": 502, \"message\": \"An unexpected error occurred. Please try again later.\" } }",
    "files": [
     "odsluchy/2026.json"
    ]
@@ -28,5 +28,5 @@
    "name": null
   }
  ],
- "updatedAt": "2026-12-19T14:26:42.679Z"
+ "updatedAt": "2026-12-19T14:52:09.815Z"
 }
