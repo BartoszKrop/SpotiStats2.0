@@ -6424,5 +6424,77 @@
   "master_metadata_album_album_name": "Zungenbrecher 4.0 - Staffel 4",
   "spotify_track_uri": "spotify:track:7ki0Q2nYTBhVxZvqLLDp5W",
   "source": "api"
+ },
+ {
+  "ts": "2026-12-19T12:46:31Z",
+  "ms_played": 237857,
+  "master_metadata_track_name": "Wolke 4",
+  "master_metadata_album_artist_name": "Philipp Dittberner",
+  "master_metadata_album_album_name": "Wolke 4",
+  "spotify_track_uri": "spotify:track:6RxnOMdjeegcAnHoeecudU",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-19T12:49:40Z",
+  "ms_played": 194616,
+  "master_metadata_track_name": "Kompliziert (Beatgees Single Mix)",
+  "master_metadata_album_artist_name": "Namika",
+  "master_metadata_album_album_name": "Nador",
+  "spotify_track_uri": "spotify:track:3Ps99GTz3XutGg1o1XNQcn",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-19T12:52:38Z",
+  "ms_played": 182601,
+  "master_metadata_track_name": "derschönstetaginmeinemleben",
+  "master_metadata_album_artist_name": "FäaschtBänkler",
+  "master_metadata_album_album_name": "Der schönste Tag in meinem Leben",
+  "spotify_track_uri": "spotify:track:5Kprro514Oz085OBVgi0V6",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-19T12:54:33Z",
+  "ms_played": 120000,
+  "master_metadata_track_name": "Für immer Frühling",
+  "master_metadata_album_artist_name": "SOFFIE",
+  "master_metadata_album_album_name": "Für immer Frühling",
+  "spotify_track_uri": "spotify:track:3pn5z4CvMz95uEysWBUYCc",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-19T12:56:19Z",
+  "ms_played": 110912,
+  "master_metadata_track_name": "tau mich auf",
+  "master_metadata_album_artist_name": "Zartmann",
+  "master_metadata_album_album_name": "schönhauser EP",
+  "spotify_track_uri": "spotify:track:1prNhzt3DdgRoxKoALTEYo",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-19T12:59:32Z",
+  "ms_played": 197986,
+  "master_metadata_track_name": "Denkmal",
+  "master_metadata_album_artist_name": "Wir sind Helden",
+  "master_metadata_album_album_name": "Die Reklamation",
+  "spotify_track_uri": "spotify:track:58zHoX9U5VlSXLUUmWTfe2",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-19T13:03:21Z",
+  "ms_played": 217426,
+  "master_metadata_track_name": "Millionen Lichter",
+  "master_metadata_album_artist_name": "Christina Stürmer",
+  "master_metadata_album_album_name": "Ich hör auf mein Herz",
+  "spotify_track_uri": "spotify:track:66og7eLYQaDJwjWbFB0IiJ",
+  "source": "api"
+ },
+ {
+  "ts": "2026-12-19T13:06:22Z",
+  "ms_played": 185280,
+  "master_metadata_track_name": "Avenir - Radio Edit",
+  "master_metadata_album_artist_name": "Louane",
+  "master_metadata_album_album_name": "Chambre 12",
+  "spotify_track_uri": "spotify:track:5iWMMihPvhjDTXME2aO8Sy",
+  "source": "api"
  }
 ]

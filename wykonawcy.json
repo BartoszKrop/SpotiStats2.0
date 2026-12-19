@@ -852,5 +852,19 @@
   "hq": true,
   "exact": true,
   "at": "2026-12-19T12:44:43.146Z"
+ },
+ "louane": {
+  "name": "Louane",
+  "img": "https://i.scdn.co/image/ab6761610000517495a7145612ea8716fe766229",
+  "hq": true,
+  "exact": true,
+  "at": "2026-12-19T13:10:12.720Z"
+ },
+ "zartmann": {
+  "name": "Zartmann",
+  "img": "https://i.scdn.co/image/ab67616100005174e36387eea6735b920459e21c",
+  "hq": true,
+  "exact": true,
+  "at": "2026-12-19T13:10:12.720Z"
  }
 }
