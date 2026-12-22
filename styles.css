@@ -881,3 +881,26 @@ i.fr-b, .fr-bar--b { background: #338ced; }
 .discover-count small { color: var(--text-3); }
 .discover-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 @media (max-width: 900px) { .discover-cols { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
+
+/* Ranking w czasie: zębatka z ustawieniami */
+.trend-controls { position: relative; justify-content: flex-end; }
+.gear-btn { border: none; background: var(--elev); color: var(--text-2); width: 2rem; height: 2rem; border-radius: 999px; font-size: 1.05rem; line-height: 1; cursor: pointer; transition: background 0.15s, color 0.15s, transform 0.1s; }
+.gear-btn:hover, .gear-btn[aria-expanded="true"] { background: var(--elev-hover); color: var(--text); }
+.gear-btn:active { transform: scale(0.92); }
+.popover { position: absolute; top: calc(100% + 0.4rem); right: 0; z-index: 30; display: flex; flex-direction: column; gap: 0.7rem; min-width: min(22rem, 92vw); padding: 0.9rem 1rem; background: var(--card); border: 1px solid var(--elev); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); }
+.pop-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.8rem; }
+.pop-row.is-off { opacity: 0.45; }
+.pop-label { font-size: 0.78rem; font-weight: 700; color: var(--text-2); }
+.pop-row input[type="range"] { flex: 1 1 8rem; min-width: 7rem; accent-color: #fff; }
+.pop-row output { font-size: 0.78rem; color: var(--text-2); min-width: 4.5rem; text-align: right; }
+@media (max-width: 700px) { #trend-summary { display: none; } }
+
+/* „Najwięcej tygodni na nr 1” — drobniejszy druk */
+.rec-list--compact .rec-row { padding: 0.3rem 0.5rem; gap: 0.55rem; }
+.rec-list--compact .track-name { font-size: 0.82rem; }
+.rec-list--compact .rec-val b { font-size: 0.78rem; }
+.rec-list--compact .rec-val small { font-size: 0.68rem; }
+
+/* Ostatnio słuchane (na dole) */
+.recent-day { width: auto; font-size: 0.8rem; padding: 0.35rem 0.6rem; color-scheme: dark; }
+#recent-more { gap: 0.6rem; margin-top: 0.8rem; flex-wrap: wrap; }
