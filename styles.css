@@ -552,12 +552,9 @@ body.sheet-open { overflow: hidden; }
   .kpi-value { font-size: 1.3rem; margin-top: 0.15rem; }
   .kpi-sub { display: none; }
 
-  /* Top wykonawcy: przesuwana karuzela */
-  .artist-grid { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: calc((100vw - 2.5rem) / 3); overflow-x: auto; scroll-snap-type: x mandatory; gap: 0.25rem; margin: 0 -1rem; padding: 0 0.6rem 0.25rem; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .artist-grid::-webkit-scrollbar { display: none; }
+  /* Top wykonawcy: siatka 3 w rzędzie, kolejne rzędy w dół (bez przewijania w bok) */
+  .artist-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; overflow: visible; }
   .artist-grid > .artist-card { min-width: 0; }
-  .artist-grid > .artist-card:nth-child(3n+1) { scroll-snap-align: start; scroll-margin-left: 0.6rem; }
-  .artist-grid > .no-data { padding-left: 0.4rem; }
 
   .track-row { gap: 0.7rem; padding: 0.45rem 0.25rem; grid-template-columns: 1.6rem 44px minmax(0, 1fr) auto; }
   .track-row .avatar--cover { width: 44px; height: 44px; }
