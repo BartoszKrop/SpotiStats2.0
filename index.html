@@ -27,6 +27,8 @@
         <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
         <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
         <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1-.5 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="3.4" stroke-dasharray="3.2 3.2" stroke-linecap="round" transform="rotate(-11 12 12)"/><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></symbol>
+        <symbol id="i-reorder" viewBox="0 0 24 24"><path d="M8 4v16M8 4 4.5 7.5M8 4l3.5 3.5M16 20V4m0 16-3.5-3.5M16 20l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
         <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
         <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
         <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -97,6 +99,7 @@
             <button id="btn-menu" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="hero-menu" title="Więcej opcji"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg><span class="sr-only">Więcej opcji</span></button>
             <div id="hero-menu" class="menu hidden" role="menu" aria-label="Opcje konta">
               <button class="menu-item" type="button" role="menuitem" data-edit-profile><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>Edytuj profil<small>nazwa, zdjęcie profilowe, tło</small></span></button>
+              <button class="menu-item" type="button" role="menuitem" data-edit-order><svg class="ico" aria-hidden="true"><use href="#i-reorder"/></svg><span>Edytuj kolejność<small>ustaw, w jakiej kolejności są sekcje</small></span></button>
               <button id="btn-cloud" class="menu-item" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg><span>Zapisz na GitHubie<small>żeby eksport był na każdym urządzeniu</small></span></button>
               <label class="menu-item" role="menuitem" tabindex="0"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg><span>Dodaj nowszy eksport<small>dołoży się bez dublowania</small></span>
                 <input id="reimport-files" type="file" accept=".zip,.json,application/json,application/zip" multiple class="sr-only" tabindex="-1" />
@@ -262,10 +265,11 @@
 
           <section id="sec-trend" class="section card">
             <div class="section-head">
-              <h2 class="section-title">Ranking w czasie</h2>
-              <div class="card-controls trend-controls">
-                <span id="trend-summary" class="section-hint"></span>
-                <button type="button" id="trend-gear" class="gear-btn" aria-haspopup="true" aria-expanded="false" aria-label="Ustawienia wykresu" title="Ustawienia wykresu">⚙</button>
+              <div class="title-row">
+                <h2 class="section-title">Ranking w czasie</h2>
+                <button type="button" id="trend-gear" class="gear-btn" aria-haspopup="true" aria-expanded="false" aria-label="Ustawienia wykresu" title="Ustawienia wykresu"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></button>
+              </div>
+              <span id="trend-summary" class="section-hint"></span>
                 <div id="trend-settings" class="popover hidden" role="group" aria-label="Ustawienia wykresu">
                   <div class="pop-row"><span class="pop-label">Wykres</span>
                     <div class="seg" id="top-mode" role="group" aria-label="Co na wykresie">
@@ -291,12 +295,10 @@
                   <div class="pop-row" id="top-window-row"><span class="pop-label">Okno</span>
                     <input type="range" id="top-window" min="2" max="12" step="1" aria-label="Długość okna średniej">
                     <output id="top-window-out" for="top-window"></output></div>
-                </div>
               </div>
             </div>
             <div id="top-legend" class="legend" aria-label="Legenda — kliknij, by pokazać lub ukryć"></div>
             <div id="top-chart"></div>
-            <p class="hint" id="top-hint"></p>
           </section>
 
           <section id="sec-recent" class="section card">
@@ -347,6 +349,25 @@
             <button type="submit" class="btn btn--primary btn--sm" id="rd-apply">Pokaż</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- ─── KOLEJNOŚĆ SEKCJI ─────────────────────────────── -->
+    <div id="order-dialog" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="od-title">
+      <div class="sheet__backdrop" data-od-close></div>
+      <div class="sheet__panel pd">
+        <div class="sheet__bar">
+          <button type="button" class="icon-btn" data-od-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Zamknij</span></button>
+          <span class="sheet__title" id="od-title">Kolejność sekcji</span>
+        </div>
+        <div class="sheet__body pd-body">
+          <p class="rd-h">Przeciągnij albo użyj strzałek. Zapamiętuje się na tym urządzeniu.</p>
+          <ul id="od-list" class="od-list"></ul>
+          <div class="pd-actions">
+            <button type="button" class="btn btn--ghost btn--sm" id="od-reset">Przywróć domyślną</button>
+            <button type="button" class="btn btn--primary btn--sm" data-od-close>Gotowe</button>
+          </div>
+        </div>
       </div>
     </div>
 
