@@ -214,11 +214,6 @@
             <div class="top-pane pane-albums"><div id="top-albums"></div></div>
           </section>
 
-          <section id="sec-recent" class="section">
-            <div class="section-head"><h2 class="section-title">Ostatnio słuchane</h2><span class="section-hint">Niezależnie od wybranego okresu</span></div>
-            <div id="recent-list"></div>
-          </section>
-
           <section id="sec-records" class="section card">
             <div class="section-head">
               <h2 class="section-title">Na szczycie</h2>
@@ -268,25 +263,53 @@
           <section id="sec-trend" class="section card">
             <div class="section-head">
               <h2 class="section-title">Ranking w czasie</h2>
-              <div class="card-controls">
-                <div class="seg" id="top-mode" role="group" aria-label="Co na wykresie">
-                  <button type="button" data-mode="ms">Minuty</button>
-                  <button type="button" data-mode="rank">Pozycja</button>
-                </div>
-                <div class="seg" id="top-kind" role="group" aria-label="Co pokazać">
-                  <button type="button" data-kind="artist">Wykonawcy</button>
-                  <button type="button" data-kind="track">Utwory</button>
-                </div>
-                <div class="seg" id="top-unit" role="group" aria-label="Agregacja">
-                  <button type="button" data-unit="day">Dni</button>
-                  <button type="button" data-unit="week">Tygodnie</button>
-                  <button type="button" data-unit="month">Miesiące</button>
+              <div class="card-controls trend-controls">
+                <span id="trend-summary" class="section-hint"></span>
+                <button type="button" id="trend-gear" class="gear-btn" aria-haspopup="true" aria-expanded="false" aria-label="Ustawienia wykresu" title="Ustawienia wykresu">⚙</button>
+                <div id="trend-settings" class="popover hidden" role="group" aria-label="Ustawienia wykresu">
+                  <div class="pop-row"><span class="pop-label">Wykres</span>
+                    <div class="seg" id="top-mode" role="group" aria-label="Co na wykresie">
+                      <button type="button" data-mode="ms">Minuty</button>
+                      <button type="button" data-mode="rank">Pozycja</button>
+                    </div></div>
+                  <div class="pop-row"><span class="pop-label">Co</span>
+                    <div class="seg" id="top-kind" role="group" aria-label="Co pokazać">
+                      <button type="button" data-kind="artist">Wykonawcy</button>
+                      <button type="button" data-kind="track">Utwory</button>
+                    </div></div>
+                  <div class="pop-row"><span class="pop-label">Okres</span>
+                    <div class="seg" id="top-unit" role="group" aria-label="Agregacja">
+                      <button type="button" data-unit="day">Dni</button>
+                      <button type="button" data-unit="week">Tygodnie</button>
+                      <button type="button" data-unit="month">Miesiące</button>
+                    </div></div>
+                  <div class="pop-row"><span class="pop-label">Wartości</span>
+                    <div class="seg" id="top-smooth" role="group" aria-label="Wygładzanie">
+                      <button type="button" data-smooth="avg">Średnia ruchoma</button>
+                      <button type="button" data-smooth="exact">Dokładnie</button>
+                    </div></div>
+                  <div class="pop-row" id="top-window-row"><span class="pop-label">Okno</span>
+                    <input type="range" id="top-window" min="2" max="12" step="1" aria-label="Długość okna średniej">
+                    <output id="top-window-out" for="top-window"></output></div>
                 </div>
               </div>
             </div>
             <div id="top-legend" class="legend" aria-label="Legenda — kliknij, by pokazać lub ukryć"></div>
             <div id="top-chart"></div>
             <p class="hint" id="top-hint"></p>
+          </section>
+
+          <section id="sec-recent" class="section card">
+            <div class="section-head">
+              <h2 class="section-title">Ostatnio słuchane</h2>
+              <div class="card-controls">
+                <span class="section-hint">Niezależnie od wybranego okresu</span>
+                <input type="date" id="recent-day" class="field-input recent-day" aria-label="Pokaż konkretny dzień">
+                <button type="button" id="recent-day-clear" class="chip hidden">Wszystkie dni</button>
+              </div>
+            </div>
+            <div id="recent-list"></div>
+            <div id="recent-more" class="more-wrap"></div>
           </section>
 
           <p id="data-info" class="data-info"></p>

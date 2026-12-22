@@ -234,6 +234,19 @@ test('rankSeries: pozycje w każdym okresie, „dalej” i lider', () => {
   assert.strictEqual(r.leaders[2], null);
 });
 
+test('rankSeries i smooth: średnia ruchoma wygładza jednodniowego lidera', () => {
+  const day = 86_400_000;
+  const t0 = new Date(2024, 0, 1).getTime();
+  const row = (d, artist, min) => ({ t: t0 + d * day + 1000, artist, track: artist, album: '', uri: '', ms: min * 60_000 });
+  const rows = [row(0, 'A', 60), row(1, 'A', 60), row(2, 'B', 100), row(3, 'A', 60), row(4, 'A', 60)];
+  const exact = A.rankSeries(rows, t0, t0 + 5 * day, 'day', 'artist', ['A']);
+  assert.deepStrictEqual(exact.series[0].values, [1, 1, 11, 1, 1]);
+  const avg = A.rankSeries(rows, t0, t0 + 5 * day, 'day', 'artist', ['A'], { window: 3 });
+  assert.deepStrictEqual(avg.series[0].values, [1, 1, 1, 1, 1]);
+  assert.deepStrictEqual(A.smooth([0, 30, 0], 3), [15, 10, 15]);
+  assert.deepStrictEqual(A.smooth([1, 2], 1), [1, 2]);
+});
+
 test('itemDetails: utwór i album — suma, pominięcia, najlepszy dzień', () => {
   const day = 86_400_000;
   const base = Date.UTC(2025, 0, 6, 12);

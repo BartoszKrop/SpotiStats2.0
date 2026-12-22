@@ -56,6 +56,10 @@
     cloudMsg: null, // { text, warn } — komunikat o zapisie na GitHubie
     cloudBusy: false,
     showMore: false, // topki: 10 pozycji albo 25
+    topSmooth: 'avg', // 'avg' = średnia ruchoma (domyślnie), 'exact' = dokładnie
+    topWindow: null, // długość okna średniej w okresach; null = domyślna dla jednostki
+    recentCount: 10,
+    recentDay: '', // 'RRRR-MM-DD' albo pusty = wszystkie dni
     topMode: 'ms', // Ranking w czasie: 'ms' = minuty, 'rank' = pozycja w rankingu
     compare: [], // dodatkowi wykonawcy na wykresie w karcie wykonawcy
     compareHidden: new Set(), // null = automatycznie (tygodnie do roku, dłużej miesiące)
@@ -75,7 +79,7 @@
   function loadPrefs() {
     try {
       const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
-      for (const k of ['range', 'year', 'sortBy', 'topKind', 'artist', 'slot', 'topMode', 'customFrom', 'customTo']) if (p[k] != null) state[k] = p[k];
+      for (const k of ['range', 'year', 'sortBy', 'topKind', 'artist', 'slot', 'topMode', 'topSmooth', 'topWindow', 'customFrom', 'customTo']) if (p[k] != null) state[k] = p[k];
       const prof = Number(localStorage.getItem(PROFILE_KEY));
       state.profile = prof >= 1 && prof <= 5 ? prof : null;
       const q = Number(new URLSearchParams(location.search).get('konto'));
@@ -85,8 +89,8 @@
   }
   function savePrefs() {
     try {
-      const { range, year, sortBy, topKind, artist, artistSpan, slot, topMode, customFrom, customTo } = state;
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ range, year, sortBy, topKind, artist, artistSpan, slot, topMode, customFrom, customTo }));
+      const { range, year, sortBy, topKind, artist, artistSpan, slot, topMode, topSmooth, topWindow, customFrom, customTo } = state;
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ range, year, sortBy, topKind, artist, artistSpan, slot, topMode, topSmooth, topWindow, customFrom, customTo }));
     } catch { /* ignoruj */ }
   }
 
@@ -683,7 +687,6 @@
     if (!r.totalWeeks) { el.innerHTML = '<p class="no-data">Brak odsłuchów.</p>'; return; }
     const av = (it, cls) => (kind === 'artist' ? artistAvatar(it.name, cls) : coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, cls));
     const sub = (it) => (kind === 'track' ? `<span class="track-sub">${esc(it.artist)}</span>` : '');
-    const noun = kind === 'artist' ? 'wykonawca' : 'utwór';
     const itm = (it) => (kind === 'track' && it.key ? ` data-item="track" data-key="${encodeURIComponent(it.key)}"` : '');
     const hero = r.longest;
     let now = r.current;
@@ -719,13 +722,13 @@
           <span class="rec-hero__sub">${nowSub}</span></span></span>
       </button>` : ''}
       <button type="button" class="rec-hero" data-artist="${esc(hero.artist)}"${itm(hero)}>
-        <span class="rec-hero__label"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-trophy"/></svg> Najdłuższa seria na nr 1 (${noun})</span>
+        <span class="rec-hero__label"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-trophy"/></svg> Najdłuższa seria na nr 1</span>
         <span class="rec-hero__main">${av(hero, 'avatar--lg')}<span><span class="rec-hero__name">${esc(hero.name)}</span>
           <span class="rec-hero__val">${plWeeks(hero.weeks)} z rzędu</span>
           <span class="rec-hero__sub">od ${fmtDate(hero.from)}</span></span></span>
       </button>
       </div>
-      <div class="rec-col"><h3 class="sub-title">Najwięcej tygodni na nr 1</h3><ol class="rec-list">${leaders}</ol></div>
+      <div class="rec-col"><h3 class="sub-title">Najwięcej tygodni na nr 1</h3><ol class="rec-list rec-list--compact">${leaders}</ol></div>
       <div class="rec-col"><h3 class="sub-title">Największe tygodnie</h3><ol class="rec-list">${peaks}</ol></div>`;
     enter(el, `${dataSig()}|${kind}`);
   }
@@ -814,13 +817,33 @@
   }
   function renderRecent() {
     const el = document.getElementById('recent-list');
-    const out = [];
-    for (let i = state.rows.length - 1; i >= 0 && out.length < 10; i--) if (state.rows[i].ms >= 30_000) out.push(state.rows[i]);
+    const more = document.getElementById('recent-more');
+    const dayIn = document.getElementById('recent-day');
+    if (dayIn.value !== state.recentDay) dayIn.value = state.recentDay;
+    document.getElementById('recent-day-clear').classList.toggle('hidden', !state.recentDay);
+    let dFrom = -Infinity;
+    let dTo = Infinity;
+    if (state.recentDay) {
+      const [y, m, d] = state.recentDay.split('-').map(Number);
+      dFrom = new Date(y, m - 1, d).getTime();
+      dTo = new Date(y, m - 1, d + 1).getTime();
+    }
+    const all = [];
+    for (let i = state.rows.length - 1; i >= 0; i--) {
+      const r = state.rows[i];
+      if (r.t >= dTo) continue;
+      if (r.t < dFrom) break;
+      if (r.ms >= 30_000) all.push(r);
+    }
+    const out = all.slice(0, state.recentCount);
+    const when = (r) => (state.recentDay ? new Date(r.t).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : agoLabel(r.t));
     el.innerHTML = out.length ? `<ol class="tracklist">${out.map((r) => `<li class="track-row track-row--recent" data-artist="${esc(r.artist)}" data-item="track" data-key="${encodeURIComponent(A.keyOf('track', r))}" tabindex="0" role="button" title="Szczegóły: ${esc(r.track)}">
         ${coverAvatar(`${r.track} ${r.artist}`, r.artist, r.album, 'avatar--cover')}
         <span class="track-text"><span class="track-name">${esc(r.track)}</span><span class="track-sub">${esc(r.artist)}</span></span>
-        <span class="track-val track-val--when">${agoLabel(r.t)}</span></li>`).join('')}</ol>` : '<p class="no-data">Brak odsłuchów.</p>';
-    enter(el, `${state.slot}|${out.length ? out[0].t : 0}`);
+        <span class="track-val track-val--when">${when(r)}</span></li>`).join('')}</ol>` : `<p class="no-data">${state.recentDay ? 'Brak odsłuchów tego dnia.' : 'Brak odsłuchów.'}</p>`;
+    more.innerHTML = (all.length > out.length ? `<button type="button" class="more-btn" data-more-recent="more">Pokaż więcej (${out.length} z ${nf.format(all.length)})</button>` : '')
+      + (state.recentCount > 10 && out.length > 10 ? '<button type="button" class="more-btn" data-more-recent="less">Zwiń do 10</button>' : '');
+    enter(el, `${state.slot}|${state.recentDay}|${state.recentCount}|${out.length ? out[0].t : 0}`);
   }
 
   // ─────────────────────────────────────────────────────── LEGENDY (wspólne)
@@ -860,6 +883,17 @@
     return SERIES_COLORS.find((c) => !used.has(c));
   }
 
+  const DEFAULT_WINDOW = { day: 7, week: 4, month: 3 };
+  function windowFor(unit) {
+    const n = Number(state.topWindow);
+    return n >= 2 && n <= 12 ? Math.floor(n) : DEFAULT_WINDOW[unit] || 3;
+  }
+
+  function redrawTrend() {
+    const { from, to } = currentBounds();
+    renderTopChart(sliceOf(state.rows, from, to), from, to);
+  }
+
   function renderTopChart(slice, from, to) {
     const kind = state.topKind;
     // Pozycje tydzień po tygodniu przez pół roku i dłużej to „spaghetti” — domyślnie miesiące.
@@ -883,11 +917,22 @@
     const mode = state.topMode;
     syncSeg('top-mode', 'mode', mode);
     const DEPTH = 10;
+    const smoothOn = state.topSmooth !== 'exact';
+    const win = smoothOn ? windowFor(unit) : 1;
+    const unitPl = { day: 'dni', week: 'tygodni', month: 'miesięcy' }[unit];
+    document.getElementById('trend-summary').textContent = `${mode === 'rank' ? 'Pozycja' : 'Minuty'} · ${kind === 'track' ? 'utwory' : 'wykonawcy'} · ${smoothOn && win > 1 ? `średnia z ${win} ${unitPl}` : 'dokładnie'}`;
+    syncSeg('top-smooth', 'smooth', smoothOn ? 'avg' : 'exact');
+    const wIn = document.getElementById('top-window');
+    wIn.value = String(win);
+    wIn.disabled = !smoothOn;
+    document.getElementById('top-window-row').classList.toggle('is-off', !smoothOn);
+    document.getElementById('top-window-out').textContent = `${win} ${unitPl}`;
+    const avgNote = smoothOn && win > 1 ? ` Wartości to średnia ruchoma z ${win} ${unitPl} (okno wokół każdego punktu) — jednodniowy skok nie przesuwa nikogo na nr 1; w ⚙ możesz wybrać „Dokładnie”.` : '';
     document.getElementById('top-hint').textContent = mode === 'rank'
-      ? `Miejsce w rankingu w każdym okresie (#1 na górze, „dalej” = poza top ${DEPTH}). Kliknij nazwę, żeby ją pokazać lub ukryć, najedź, żeby wyróżnić.`
-      : 'Minuty słuchania w każdym okresie. Kliknij nazwę, żeby ją pokazać lub ukryć (max 8 naraz), najedź, żeby wyróżnić.';
+      ? `Miejsce w rankingu w każdym okresie (#1 na górze, „dalej” = poza top ${DEPTH}). Kliknij nazwę, żeby ją pokazać lub ukryć, najedź, żeby wyróżnić.${avgNote}`
+      : `Minuty słuchania w każdym okresie. Kliknij nazwę, żeby ją pokazać lub ukryć (max 8 naraz), najedź, żeby wyróżnić.${avgNote}`;
     if (mode === 'rank') {
-      const rk = A.rankSeries(slice, from, to, unit, kind, shown.map((it) => it.key), { depth: DEPTH, sortBy: state.sortBy });
+      const rk = A.rankSeries(slice, from, to, unit, kind, shown.map((it) => it.key), { depth: DEPTH, sortBy: state.sortBy, window: win });
       C.lineChart(document.getElementById('top-chart'), {
         buckets: rk.buckets,
         unit,
@@ -909,7 +954,7 @@
       C.lineChart(document.getElementById('top-chart'), {
         buckets: tl.buckets,
         unit,
-        series: shown.map((it, i) => ({ name: label(it), color: state.visible.get(it.key), values: tl.series[i].values }))
+        series: shown.map((it, i) => ({ name: label(it), color: state.visible.get(it.key), values: smoothOn ? A.smooth(tl.series[i].values, win) : tl.series[i].values }))
       });
     }
     if (!items.length) document.getElementById('top-chart').innerHTML = '<p class="no-data">Brak odsłuchów w tym zakresie.</p>';
@@ -1728,8 +1773,41 @@
       if (!b || b.dataset.mode === state.topMode) return;
       state.topMode = b.dataset.mode;
       savePrefs();
-      const { from, to } = currentBounds();
-      renderTopChart(sliceOf(state.rows, from, to), from, to);
+      redrawTrend();
+    });
+    document.getElementById('top-smooth').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-smooth]');
+      if (!b || b.dataset.smooth === state.topSmooth) return;
+      state.topSmooth = b.dataset.smooth;
+      savePrefs();
+      redrawTrend();
+    });
+    document.getElementById('top-window').addEventListener('input', (e) => {
+      state.topWindow = Number(e.target.value);
+      savePrefs();
+      redrawTrend();
+    });
+    const gear = document.getElementById('trend-gear');
+    const pop = document.getElementById('trend-settings');
+    const setPop = (open) => { pop.classList.toggle('hidden', !open); gear.setAttribute('aria-expanded', String(open)); };
+    gear.addEventListener('click', (e) => { e.stopPropagation(); setPop(pop.classList.contains('hidden')); });
+    document.addEventListener('click', (e) => { if (!pop.classList.contains('hidden') && !pop.contains(e.target)) setPop(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setPop(false); });
+    document.getElementById('recent-day').addEventListener('change', (e) => {
+      state.recentDay = e.target.value;
+      state.recentCount = 10;
+      renderRecent();
+    });
+    document.getElementById('recent-day-clear').addEventListener('click', () => {
+      state.recentDay = '';
+      state.recentCount = 10;
+      renderRecent();
+    });
+    document.getElementById('recent-more').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-more-recent]');
+      if (!b) return;
+      state.recentCount = b.dataset.moreRecent === 'less' ? 10 : state.recentCount + 25;
+      renderRecent();
     });
     document.getElementById('top-unit').addEventListener('click', (e) => {
       const b = e.target.closest('button');

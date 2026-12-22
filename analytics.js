@@ -419,7 +419,7 @@
    * Poza top `depth` → depth+1 („dalej”); okres bez odsłuchów → null.
    * Zwraca też lidera każdego okresu (do dymka).
    */
-  function rankSeries(rows, from, to, unit, kind, keys, { depth = 10, sortBy = 'ms' } = {}) {
+  function rankSeries(rows, from, to, unit, kind, keys, { depth = 10, sortBy = 'ms', window: win = 1 } = {}) {
     const keyOf = KEYERS[kind];
     const buckets = bucketList(from, to, unit);
     const index = new Map(buckets.map((b, i) => [b, i]));
@@ -434,9 +434,23 @@
       e.ms += r.ms;
       if (r.ms >= MIN_STREAM_MS) e.plays++;
     }
+    // Średnia ruchoma: ranking okresu liczony z okna `win` okresów wokół niego (ten sam odcinek wstecz i naprzód).
+    const w = Math.max(1, Math.floor(win) || 1);
+    const merged = w === 1 ? per : per.map((_, i) => {
+      const m = new Map();
+      const lo = Math.max(0, i - Math.floor((w - 1) / 2));
+      const hi = Math.min(per.length - 1, i + Math.ceil((w - 1) / 2));
+      for (let j = lo; j <= hi; j++) {
+        for (const [k, e] of per[j]) {
+          const c = m.get(k);
+          if (c) { c.ms += e.ms; c.plays += e.plays; } else m.set(k, { ...e });
+        }
+      }
+      return m;
+    });
     const metric = sortBy === 'plays' ? 'plays' : 'ms';
     const other = metric === 'ms' ? 'plays' : 'ms';
-    const rankings = per.map((m) => [...m.entries()].sort((a, b) => b[1][metric] - a[1][metric] || b[1][other] - a[1][other] || a[0].localeCompare(b[0])));
+    const rankings = merged.map((m) => [...m.entries()].sort((a, b) => b[1][metric] - a[1][metric] || b[1][other] - a[1][other] || a[0].localeCompare(b[0])));
     const leaders = rankings.map((list) => (list.length ? { ...list[0][1], key: list[0][0] } : null));
     const series = keys.map((key) => ({
       key,
@@ -447,6 +461,19 @@
       })
     }));
     return { buckets, leaders, series };
+  }
+
+  /** Średnia ruchoma wartości (okno `win` okresów wokół każdego; na brzegach tyle, ile jest). */
+  function smooth(values, win) {
+    const w = Math.max(1, Math.floor(win) || 1);
+    if (w === 1) return values.slice();
+    return values.map((_, i) => {
+      const lo = Math.max(0, i - Math.floor((w - 1) / 2));
+      const hi = Math.min(values.length - 1, i + Math.ceil((w - 1) / 2));
+      let sum = 0;
+      for (let j = lo; j <= hi; j++) sum += values[j];
+      return Math.round((sum / (hi - lo + 1)) * 10) / 10;
+    });
   }
 
   function records(rows, kind, { limit = 5, sortBy = 'ms' } = {}) {
@@ -710,6 +737,7 @@
     compareUsers,
     keyOf: (kind, r) => KEYERS[kind](r),
     rankSeries,
+    smooth,
     mergeRows,
     records,
     listeningHours,
