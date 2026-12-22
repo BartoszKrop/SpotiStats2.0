@@ -648,13 +648,13 @@
   function renderTops(slice) {
     const limit = state.showMore ? 25 : 10;
     const opts = { sortBy: state.sortBy, limit };
-    const more = (n) => (n > 10 ? `<button type="button" class="more-btn" data-more>${state.showMore ? 'Pokaż mniej' : 'Pokaż więcej'}</button>` : '');
-    const artists = A.top(slice, 'artist', opts);
+    const more = (n, min = 10) => (n > min ? `<button type="button" class="more-btn" data-more>${state.showMore ? 'Pokaż mniej' : 'Pokaż więcej'}</button>` : '');
+    const artists = A.top(slice, 'artist', { ...opts, limit: state.showMore ? 27 : 9 });
     const tracks = A.top(slice, 'track', opts);
     const albums = A.top(slice, 'album', opts);
     const total = (kind) => A.top(slice, kind, { sortBy: state.sortBy, limit: 0 }).length;
     document.getElementById('top-artists').innerHTML = artistGrid(artists, previousRanks('artist'));
-    document.getElementById('top-artists-more').innerHTML = more(total('artist'));
+    document.getElementById('top-artists-more').innerHTML = more(total('artist'), 9);
     document.getElementById('top-tracks').innerHTML = trackList(tracks, 'track', previousRanks('track')) + more(total('track'));
     document.getElementById('top-albums').innerHTML = trackList(albums, 'album', previousRanks('album')) + more(total('album'));
     const sig = `${dataSig()}|${state.showMore}`;
