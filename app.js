@@ -927,10 +927,6 @@
     wIn.disabled = !smoothOn;
     document.getElementById('top-window-row').classList.toggle('is-off', !smoothOn);
     document.getElementById('top-window-out').textContent = `${win} ${unitPl}`;
-    const avgNote = smoothOn && win > 1 ? ` Wartości to średnia ruchoma z ${win} ${unitPl} (okno wokół każdego punktu) — jednodniowy skok nie przesuwa nikogo na nr 1; w ⚙ możesz wybrać „Dokładnie”.` : '';
-    document.getElementById('top-hint').textContent = mode === 'rank'
-      ? `Miejsce w rankingu w każdym okresie (#1 na górze, „dalej” = poza top ${DEPTH}). Kliknij nazwę, żeby ją pokazać lub ukryć, najedź, żeby wyróżnić.${avgNote}`
-      : `Minuty słuchania w każdym okresie. Kliknij nazwę, żeby ją pokazać lub ukryć (max 8 naraz), najedź, żeby wyróżnić.${avgNote}`;
     if (mode === 'rank') {
       const rk = A.rankSeries(slice, from, to, unit, kind, shown.map((it) => it.key), { depth: DEPTH, sortBy: state.sortBy, window: win });
       C.lineChart(document.getElementById('top-chart'), {
@@ -1407,6 +1403,78 @@
     });
   }
 
+  // ─────────────────────────────────────────────────────── KOLEJNOŚĆ SEKCJI
+  const ORDER_KEY = 'ss_section_order';
+  const ORDER_DEFAULT = ['sec-top', 'sec-records', 'sec-when', 'sec-discover', 'sec-friend', 'sec-trend', 'sec-recent'];
+  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-discover': 'Nowe w tym okresie', 'sec-friend': 'Ty i znajomy', 'sec-trend': 'Ranking w czasie', 'sec-recent': 'Ostatnio słuchane' };
+  function getOrder() {
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]'); } catch { /* ignoruj */ }
+    if (!Array.isArray(saved)) saved = [];
+    const ok = saved.filter((id, i) => ORDER_DEFAULT.includes(id) && saved.indexOf(id) === i);
+    return ok.concat(ORDER_DEFAULT.filter((id) => !ok.includes(id)));
+  }
+  function applyOrder(order) {
+    const secs = order.map((id) => document.getElementById(id)).filter(Boolean);
+    const anchor = document.getElementById('data-info');
+    secs.forEach((s) => anchor.parentNode.insertBefore(s, anchor));
+    const nav = document.querySelector('.side-nav');
+    if (nav) order.forEach((id) => { const l = nav.querySelector(`a[href="#${id}"]`); if (l) nav.insertBefore(l, nav.querySelector('a[href="./spotify.html"]')); });
+  }
+  function saveOrder(order) {
+    try { localStorage.setItem(ORDER_KEY, JSON.stringify(order)); } catch { /* ignoruj */ }
+    applyOrder(order);
+  }
+  function renderOrderList() {
+    const order = getOrder();
+    document.getElementById('od-list').innerHTML = order.map((id, i) => `<li class="od-item" draggable="true" data-id="${id}"><span class="od-grip" aria-hidden="true">⋮⋮</span><span>${ORDER_NAMES[id]}</span><button type="button" data-move="-1" aria-label="W górę" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" data-move="1" aria-label="W dół" ${i === order.length - 1 ? 'disabled' : ''}>▼</button></li>`).join('');
+  }
+  function openOrder() {
+    const dlg = document.getElementById('order-dialog');
+    renderOrderList();
+    dlg.classList.remove('hidden');
+    requestAnimationFrame(() => dlg.classList.add('is-open'));
+  }
+  function closeOrder() {
+    const dlg = document.getElementById('order-dialog');
+    if (dlg.classList.contains('hidden')) return;
+    dlg.classList.remove('is-open');
+    setTimeout(() => dlg.classList.add('hidden'), reduceMotion() ? 0 : 200);
+  }
+  function wireOrder() {
+    applyOrder(getOrder());
+    const dlg = document.getElementById('order-dialog');
+    const list = document.getElementById('od-list');
+    dlg.addEventListener('click', (e) => { if (e.target.closest('[data-od-close]')) closeOrder(); });
+    document.addEventListener('click', (e) => { if (e.target.closest('[data-edit-order]')) { closeMenu(); openOrder(); } });
+    document.getElementById('od-reset').addEventListener('click', () => { saveOrder(ORDER_DEFAULT.slice()); renderOrderList(); });
+    list.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-move]');
+      if (!b) return;
+      const id = b.closest('.od-item').dataset.id;
+      const order = getOrder();
+      const i = order.indexOf(id), j = i + Number(b.dataset.move);
+      if (j < 0 || j >= order.length) return;
+      order.splice(j, 0, order.splice(i, 1)[0]);
+      saveOrder(order); renderOrderList();
+      const nb = list.querySelector(`[data-id="${id}"] button[data-move="${b.dataset.move}"]:not(:disabled)`) || list.querySelector(`[data-id="${id}"] button:not(:disabled)`);
+      if (nb) nb.focus({ preventScroll: true });
+    });
+    let dragId = null;
+    list.addEventListener('dragstart', (e) => { const li = e.target.closest('.od-item'); if (!li) return; dragId = li.dataset.id; li.classList.add('is-drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragId); } catch { /* ignoruj */ } });
+    list.addEventListener('dragend', () => { dragId = null; renderOrderList(); });
+    list.addEventListener('dragover', (e) => { if (dragId) e.preventDefault(); });
+    list.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const li = e.target.closest('.od-item');
+      if (!li || !dragId || li.dataset.id === dragId) return;
+      const order = getOrder();
+      const from = order.indexOf(dragId), to = order.indexOf(li.dataset.id);
+      order.splice(to, 0, order.splice(from, 1)[0]);
+      saveOrder(order); dragId = null; renderOrderList();
+    });
+  }
+
   // ─────────────────────────────────────────────────────── MENU „⋯”
   function closeMenu() {
     const menu = document.getElementById('hero-menu');
@@ -1427,7 +1495,7 @@
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('label.menu-item')) { e.preventDefault(); document.getElementById('reimport-files').click(); }
     });
     document.addEventListener('click', (e) => { if (!menu.contains(e.target) && e.target !== btn) closeMenu(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!menu.classList.contains('hidden')) { closeMenu(); btn.focus(); } else if (sheetOpen()) closeSheet(); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!document.getElementById('order-dialog').classList.contains('hidden')) closeOrder(); else if (!menu.classList.contains('hidden')) { closeMenu(); btn.focus(); } else if (sheetOpen()) closeSheet(); } });
   }
 
   // ─────────────────────────────────────────────────────── KARTA WYKONAWCY NA WIERZCHU
@@ -1917,6 +1985,7 @@
       if (e.target.closest('[data-dismiss-msg]')) setCloudMsg('');
     });
     wireMenu();
+    wireOrder();
     wireSheet();
     wireProfile();
     wireRange();

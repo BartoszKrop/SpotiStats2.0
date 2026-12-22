@@ -883,8 +883,13 @@ i.fr-b, .fr-bar--b { background: #338ced; }
 @media (max-width: 900px) { .discover-cols { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
 
 /* Ranking w czasie: zębatka z ustawieniami */
-.trend-controls { position: relative; justify-content: flex-end; }
-.gear-btn { border: none; background: var(--elev); color: var(--text-2); width: 2rem; height: 2rem; border-radius: 999px; font-size: 1.05rem; line-height: 1; cursor: pointer; transition: background 0.15s, color 0.15s, transform 0.1s; }
+#sec-trend .section-head { position: relative; justify-content: flex-start; }
+.title-row { display: inline-flex; align-items: center; gap: 0.5rem; }
+#trend-summary { margin-left: auto; }
+.gear-btn { border: none; background: var(--elev); color: var(--text-2); width: 2rem; height: 2rem; padding: 0; display: inline-grid; place-items: center; border-radius: 999px; cursor: pointer; transition: background 0.15s, color 0.15s, transform 0.2s; }
+.gear-btn .ico { width: 1.2rem; height: 1.2rem; }
+.gear-btn:hover .ico, .gear-btn[aria-expanded="true"] .ico { transform: rotate(45deg); }
+.gear-btn .ico { transition: transform 0.35s ease; }
 .gear-btn:hover, .gear-btn[aria-expanded="true"] { background: var(--elev-hover); color: var(--text); }
 .gear-btn:active { transform: scale(0.92); }
 .popover { position: absolute; top: calc(100% + 0.4rem); right: 0; z-index: 30; display: flex; flex-direction: column; gap: 0.7rem; min-width: min(22rem, 92vw); padding: 0.9rem 1rem; background: var(--card); border: 1px solid var(--elev); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); }
@@ -904,3 +909,13 @@ i.fr-b, .fr-bar--b { background: #338ced; }
 /* Ostatnio słuchane (na dole) */
 .recent-day { width: auto; font-size: 0.8rem; padding: 0.35rem 0.6rem; color-scheme: dark; }
 #recent-more { gap: 0.6rem; margin-top: 0.8rem; flex-wrap: wrap; }
+
+/* Edytuj kolejność */
+.od-list { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.od-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.7rem; background: var(--elev); border-radius: 10px; cursor: grab; font-weight: 700; }
+.od-item.is-drag { opacity: 0.4; }
+.od-item span { flex: 1; }
+.od-item .od-grip { color: var(--text-3); letter-spacing: -2px; }
+.od-item button { border: none; background: transparent; color: var(--text-2); width: 2rem; height: 2rem; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+.od-item button:hover:not(:disabled) { background: var(--elev-hover); color: var(--text); }
+.od-item button:disabled { opacity: 0.25; cursor: default; }
