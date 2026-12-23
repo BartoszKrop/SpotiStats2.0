@@ -463,6 +463,60 @@
     return { buckets, leaders, series };
   }
 
+  /**
+   * Dane do „Wyścigu wykonawców”: suma każdego wykonawcy na koniec kolejnych tygodni (przy krótkiej historii: dni).
+   * mode: 'total' = od początku historii, 'year' = z ostatnich 365 dni przed daną chwilą.
+   * Zwraca { times: [epoch ms], artists: [{ name, values, framesInTop }] } — tylko ci, którzy choć raz byli w top `depth`.
+   */
+  function raceFrames(rows, { sortBy = 'ms', mode = 'total', depth = 10 } = {}) {
+    if (!rows.length) return { times: [], artists: [] };
+    const from = rows[0].t, end = rows[rows.length - 1].t;
+    const unit = end - from < 120 * DAY_MS ? 'day' : 'week';
+    const windowLen = mode === 'year' ? (unit === 'day' ? 365 : 52) : Infinity;
+    const buckets = bucketList(from, end + 1, unit);
+    const index = new Map(buckets.map((b, i) => [b, i]));
+    const ids = new Map();
+    const names = [];
+    const added = buckets.map(() => new Map()); // okres -> (nr wykonawcy -> ile doszło)
+    for (const r of rows) {
+      const v = sortBy === 'plays' ? (r.ms >= MIN_STREAM_MS ? 1 : 0) : r.ms;
+      if (!v) continue;
+      let id = ids.get(r.artist);
+      if (id === undefined) { id = names.length; ids.set(r.artist, id); names.push(r.artist); }
+      const m = added[index.get(bucketStart(r.t, unit))];
+      m.set(id, (m.get(id) || 0) + v);
+    }
+    /** Przechodzi po okresach z aktualnymi sumami wszystkich wykonawców. */
+    const walk = (visit) => {
+      const sums = new Float64Array(names.length);
+      for (let i = 0; i < buckets.length; i++) {
+        for (const [id, v] of added[i]) sums[id] += v;
+        if (i >= windowLen) for (const [id, v] of added[i - windowLen]) sums[id] -= v;
+        visit(sums, i);
+      }
+    };
+    const inTop = new Map();
+    walk((sums) => {
+      const best = [];
+      for (let id = 0; id < sums.length; id++) {
+        const v = sums[id];
+        if (v <= 0 || (best.length === depth && v <= sums[best[depth - 1]])) continue;
+        let p = best.length;
+        while (p > 0 && sums[best[p - 1]] < v) p--;
+        best.splice(p, 0, id);
+        if (best.length > depth) best.pop();
+      }
+      for (const id of best) inTop.set(id, (inTop.get(id) || 0) + 1);
+    });
+    const picked = [...inTop.keys()];
+    const values = picked.map(() => new Float64Array(buckets.length));
+    walk((sums, i) => picked.forEach((id, k) => { values[k][i] = sums[id]; }));
+    return {
+      times: buckets.map((b) => Math.min(end, nextBucket(b, unit) - 1)),
+      artists: picked.map((id, k) => ({ name: names[id], values: values[k], framesInTop: inTop.get(id) }))
+    };
+  }
+
   /** Średnia ruchoma wartości (okno `win` okresów wokół każdego; na brzegach tyle, ile jest). */
   function smooth(values, win) {
     const w = Math.max(1, Math.floor(win) || 1);
@@ -839,6 +893,7 @@
     compareUsers,
     keyOf: (kind, r) => KEYERS[kind](r),
     rankSeries,
+    raceFrames,
     smooth,
     mergeRows,
     records,

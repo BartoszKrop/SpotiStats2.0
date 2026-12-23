@@ -60,6 +60,7 @@
     topWindow: null, // długość okna średniej w okresach; null = domyślna dla jednostki
     recentCount: 0, // 0 = tyle, ile na start (telefon 3, komputer 10)
     recentDay: '', // 'RRRR-MM-DD' albo pusty = wszystkie dni
+    raceMode: 'total', // Wyścig wykonawców: 'total' = od początku, 'year' = z ostatnich 12 miesięcy
     topMode: 'ms', // Ranking w czasie: 'ms' = minuty, 'rank' = pozycja w rankingu
     compare: [], // dodatkowi wykonawcy na wykresie w karcie wykonawcy
     compareHidden: new Set(), // null = automatycznie (tygodnie do roku, dłużej miesiące)
@@ -333,10 +334,16 @@
   const isDemo = () => !!(state.meta && state.meta.demo);
   let art = null;
   let renderTimer = 0;
+  let race = null; // odtwarzacz „Wyścigu wykonawców”
+  let renderAfterRace = false;
   const warming = new Set();
   function scheduleRender() {
     clearTimeout(renderTimer);
-    renderTimer = setTimeout(() => render(), 800);
+    renderTimer = setTimeout(() => {
+      // W trakcie wyścigu tylko podmieniamy w nim zdjęcia; cała strona odświeży się po zatrzymaniu, bez przycięć.
+      if (race && race.isPlaying()) { race.refreshImages(); renderAfterRace = true; return; }
+      render();
+    }, 800);
   }
   /** Inicjały od razu, zdjęcie wjeżdża płynnie, gdy się wczyta (już wczytane — bez mignięcia przy przerysowaniu). */
   function imgAvatar(url, name, cls) {
@@ -561,6 +568,7 @@
     renderFriend(slice, from, to);
     renderRecords(slice, from, to);
     renderTopChart(slice, from, to);
+    renderRace();
     renderArtist(from, to);
     if (state.item && sheetOpen() && state.sheetMode === 'item') renderItem();
   }
@@ -1104,6 +1112,53 @@
     else if (!shown.length) document.getElementById('top-chart').innerHTML = '<p class="no-data">Zaznacz kogoś w legendzie.</p>';
   }
 
+  // ─────────────────────────────────────────────────────── WYŚCIG WYKONAWCÓW
+  // Zawsze cała historia. Liczy się dopiero, gdy sekcja zbliża się do ekranu, i tylko gdy zmienią się dane.
+  let raceNear = false;
+  let raceFor = {};
+  function renderRace() {
+    if (!race) return;
+    const { rows, sortBy, raceMode } = state;
+    syncSeg('race-mode', 'mode', raceMode);
+    // Przy historii krótszej niż rok oba widoki pokazują to samo.
+    document.getElementById('race-mode').classList.toggle('hidden', !rows.length || rows[rows.length - 1].t - rows[0].t < 366 * 86_400_000);
+    if (!raceNear || !rows.length) return;
+    if (raceFor.rows === rows && raceFor.sortBy === sortBy && raceFor.raceMode === raceMode) { race.refreshImages(); return; }
+    const keepPosition = raceFor.slot === state.slot;
+    raceFor = { rows, sortBy, raceMode, slot: state.slot };
+    race.setData(A.raceFrames(rows, { sortBy, mode: raceMode }), { keepPosition });
+  }
+  function wireRace() {
+    const el = document.getElementById('sec-race');
+    race = window.SpotiRace.create({
+      el,
+      colors: SERIES_COLORS,
+      esc,
+      reduceMotion,
+      avatar: (name) => artistAvatar(name, 'avatar--sm'),
+      format: (v) => (state.sortBy === 'plays' ? `${nf.format(Math.round(v))} odtw.` : `${nf.format(minutes(v))} min`),
+      onStop: () => { if (renderAfterRace) { renderAfterRace = false; scheduleRender(); } }
+    });
+    document.getElementById('race-mode').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-mode]');
+      if (!b || b.dataset.mode === state.raceMode) return;
+      state.raceMode = b.dataset.mode;
+      renderRace();
+    });
+    el.querySelector('.race-stage').addEventListener('click', (e) => {
+      const row = e.target.closest('[data-artist]');
+      if (row) { race.pause(); selectArtist(row.dataset.artist, true); }
+    });
+    if (!('IntersectionObserver' in window)) { raceNear = true; return; }
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      raceNear = true;
+      renderRace();
+    }, { rootMargin: '600px 0px' });
+    io.observe(el);
+  }
+
   function renderArtist(rangeFrom, rangeTo) {
     const body = document.getElementById('artist-body');
     const input = document.getElementById('artist-search');
@@ -1552,8 +1607,8 @@
 
   // ─────────────────────────────────────────────────────── KOLEJNOŚĆ SEKCJI
   const ORDER_KEY = 'ss_section_order';
-  const ORDER_DEFAULT = ['sec-top', 'sec-records', 'sec-when', 'sec-discover', 'sec-obsess', 'sec-habits', 'sec-friend', 'sec-trend', 'sec-recent'];
-  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-discover': 'Nowe w tym okresie', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-trend': 'Ranking w czasie', 'sec-recent': 'Ostatnio słuchane' };
+  const ORDER_DEFAULT = ['sec-top', 'sec-records', 'sec-when', 'sec-discover', 'sec-obsess', 'sec-habits', 'sec-friend', 'sec-trend', 'sec-race', 'sec-recent'];
+  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-discover': 'Nowe w tym okresie', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-trend': 'Ranking w czasie', 'sec-race': 'Wyścig wykonawców', 'sec-recent': 'Ostatnio słuchane' };
   function getOrder() {
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]'); } catch { /* ignoruj */ }
@@ -2565,6 +2620,7 @@
     loadPrefs();
     state.booting = Boolean(window.SpotiLive) && location.protocol !== 'file:';
     wire();
+    wireRace();
     wireScrollSpy();
     wireCloud();
     wireRefresh();

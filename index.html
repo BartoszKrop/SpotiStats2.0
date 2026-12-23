@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
-    <link rel="stylesheet" href="./styles.css?v=33" />
+    <link rel="stylesheet" href="./styles.css?v=34" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -24,6 +24,9 @@
         <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 4 2.8M16 6h4v1a3 3 0 0 1-4 2.8M12 13v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
         <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
         <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 8-9M15 6h5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-race" viewBox="0 0 24 24"><path d="M4 6h15M4 12h10M4 18h6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
         <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
         <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
         <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1-.5 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
@@ -79,6 +82,7 @@
           <a href="#sec-habits" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Przewijanie i urządzenia</a>
           <a href="#sec-friend" class="side-link hidden" id="side-friend"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Ty i znajomy</a>
           <a href="#sec-trend" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg>Ranking w czasie</a>
+          <a href="#sec-race" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-race"/></svg>Wyścig wykonawców</a>
           <a href="./spotify.html" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg>Automat</a>
         </nav>
 
@@ -325,6 +329,32 @@
             <div id="top-chart"></div>
           </section>
 
+          <section id="sec-race" class="section card">
+            <div class="section-head">
+              <h2 class="section-title">Wyścig wykonawców</h2>
+              <div class="card-controls">
+                <div class="seg" id="race-mode" role="group" aria-label="Co sumować">
+                  <button type="button" data-mode="total">Od początku</button>
+                  <button type="button" data-mode="year">Ostatnie 12 mies.</button>
+                </div>
+              </div>
+            </div>
+            <div class="race-body">
+              <div class="race-controls">
+                <button type="button" class="race-play" aria-label="Odtwórz" title="Odtwórz"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button>
+                <span class="race-date"></span>
+                <button type="button" class="chip race-speed" aria-label="Zmień prędkość" title="Prędkość">1×</button>
+                <div class="race-time">
+                  <input type="range" class="race-slider" min="0" max="1" step="any" value="1" aria-label="Moment w historii" />
+                  <div class="race-ticks" aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="race-stage"></div>
+            </div>
+            <p class="race-empty no-data hidden">Za mało historii na wyścig.</p>
+            <p class="hint">Top 10 z całej historii, niezależnie od wybranego okresu. Kolorem wyróżniona jest obecna czołówka i ci, którzy byli w topce najdłużej. Kliknij, żeby otworzyć kartę wykonawcy.</p>
+          </section>
+
           <section id="sec-recent" class="section card">
             <div class="section-head">
               <h2 class="section-title">Ostatnio słuchane</h2>
@@ -465,12 +495,13 @@
     </div>
 
     <script src="./jszip.min.js"></script>
-    <script src="./analytics.js?v=31"></script>
+    <script src="./analytics.js?v=32"></script>
     <script src="./charts.js?v=31"></script>
     <script src="./art.js?v=30"></script>
     <script src="./crypt.js?v=1"></script>
     <script src="./cloud.js?v=30"></script>
     <script src="./live.js?v=31"></script>
-    <script src="./app.js?v=33"></script>
+    <script src="./race.js?v=1"></script>
+    <script src="./app.js?v=34"></script>
   </body>
 </html>

@@ -12,7 +12,7 @@ const MAX_IMAGES = 600;
 /** Wszystko, czego potrzebuje strona. Nowy plik w index.html trzeba dopisać tutaj (pilnuje tego sw.test.js). */
 const FILES = [
   './', './index.html', './spotify.html', './styles.css', './manifest.webmanifest',
-  './jszip.min.js', './analytics.js', './charts.js', './art.js', './crypt.js', './cloud.js', './live.js', './app.js',
+  './jszip.min.js', './analytics.js', './charts.js', './art.js', './crypt.js', './cloud.js', './live.js', './race.js', './app.js',
   './ikony/icon.svg', './ikony/favicon-32.png', './ikony/apple-touch-icon.png', './ikony/icon-192.png', './ikony/icon-512.png'
 ];
 const IMAGE_HOSTS = /(^|\.)(scdn\.co|spotifycdn\.com|dzcdn\.net)$/;
