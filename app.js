@@ -2176,29 +2176,78 @@
     } catch { /* brak sieci — zostaje sam eksport */ }
   }
 
-  async function loadAccounts() {
+  /** Konta, świeże odsłuchy i zdjęcia naraz — z pamięci urządzenia (cached) albo z sieci. */
+  async function readData(opts) {
     const L = window.SpotiLive;
-    if (!L || location.protocol === 'file:') return;
+    const accounts = await L.loadAccounts(opts);
+    const slot = state.slot;
+    const acc = accounts.find((a) => a.slot === slot);
+    const none = () => new Map();
+    const [live, images, covers] = await Promise.all([
+      acc && acc.files && acc.files.length ? L.loadRows(acc, opts).then((r) => A.normalizeRows(r).rows).catch(() => []) : [],
+      L.loadArtistImages(opts).catch(none),
+      L.loadAlbumCovers(opts).catch(none)
+    ]);
+    return { accounts, slot, live, images, covers };
+  }
+
+  let dataSigSeen = '';
+  /** Przerysowuje tylko wtedy, gdy coś się faktycznie zmieniło. */
+  function applyData(d) {
+    const rowsSig = (rows) => `${rows.length}:${rows.length ? rows[rows.length - 1].t : 0}`;
+    const sig = JSON.stringify([d.accounts, d.slot, rowsSig(d.live), [...d.images], [...d.covers]]);
+    state.booting = false;
+    if (sig === dataSigSeen) { renderLiveBanner(); return; }
+    dataSigSeen = sig;
+    const before = rowsSig(state.liveCache.get(d.slot) || []);
+    state.accounts = d.accounts;
+    state.images = d.images;
+    state.covers = d.covers;
+    state.liveCache.clear();
+    state.friendRows.clear();
+    // Pustka (np. chwilowy błąd) nie zapisuje się na stałe — loadLiveFor spróbuje jeszcze raz.
+    if (d.live.length) state.liveCache.set(d.slot, d.live);
+    maybeLoadCloudExport(state.slot);
+    if (d.slot === state.slot && rowsSig(d.live) !== before) recombine();
+    else render();
+    renderWho();
+    loadLiveFor(state.slot);
+    // Zdjęcia wjeżdżają same, bez przerysowywania całej strony po ich wczytaniu.
+    preloadImages([...state.images.values(), ...state.covers.values()], 300, 15000);
+  }
+
+  let refreshing = false;
+  let refreshedAt = 0;
+  async function refreshData() {
+    const L = window.SpotiLive;
+    if (!L || location.protocol === 'file:' || refreshing) return;
+    refreshing = true;
     try {
-      state.accounts = await L.loadAccounts();
+      applyData(await readData());
+      refreshedAt = Date.now();
     } catch {
-      state.accounts = null;
       state.booting = false;
       render();
       renderWho();
-      return;
+    } finally {
+      refreshing = false;
     }
-    state.booting = false;
-    maybeLoadCloudExport(state.slot);
-    render();
-    renderWho();
-    loadLiveFor(state.slot);
-    try {
-      state.images = await L.loadArtistImages();
-      state.covers = await L.loadAlbumCovers().catch(() => new Map());
-      render(); // zdjęcia wjeżdżą same, bez przerysowywania całej strony po ich wczytaniu
-      preloadImages([...state.images.values(), ...state.covers.values()], 300, 15000);
-    } catch { /* bez zdjęć — zostają inicjały */ }
+  }
+
+  /** Najpierw to, co zostało na urządzeniu (od razu), potem w tle świeże dane z GitHuba. */
+  async function loadAccounts() {
+    const L = window.SpotiLive;
+    if (!L || location.protocol === 'file:') return;
+    try { applyData(await readData({ cached: true })); } catch { /* pierwsze wejście — nic jeszcze nie ma */ }
+    await refreshData();
+  }
+
+  /** Aplikacja wraca z tła (albo wraca internet) — dociągamy nowe odsłuchy. */
+  function wireRefresh() {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - refreshedAt > 5 * 60_000) refreshData();
+    });
+    window.addEventListener('online', refreshData);
   }
 
   const WARN_ICO = '<svg class="ico ico--sm" aria-hidden="true"><use href="#i-warn"/></svg>';
@@ -2214,6 +2263,8 @@
     let calm = '';
     if (!s || !L || (state.meta && state.meta.demo)) {
       calm = '';
+    } else if (L.isOffline()) {
+      calm = 'Brak internetu · pokazuję zapisane dane';
     } else if (!s.connectedAt) {
       calm = `Nowe odsłuchy mogą dociągać się same — <a href="./spotify.html${state.slot > 1 ? `?konto=${state.slot}` : ''}">włącz automat</a>`;
     } else if (s.error === 'invalid_grant') {
@@ -2412,6 +2463,16 @@
   async function passGate() {
     const L = window.SpotiLive;
     if (!L || !L.loadConfig || !window.SpotiCrypt || location.protocol === 'file:') return;
+    // Zapamiętane hasło i konfiguracja: wchodzimy od razu, a zmianę hasła sprawdzamy w tle.
+    const known = L.cachedConfig();
+    if (known !== undefined && (known === null || await L.restoreKey(known))) {
+      L.loadConfig().then(async (fresh) => {
+        if ((fresh && fresh.salt) === (known && known.salt)) return;
+        if (fresh) await L.forgetKey();
+        location.reload();
+      }).catch(() => {});
+      return;
+    }
     let config;
     try { config = await L.loadConfig(); } catch { config = undefined; }
     if (config === null) return; // szyfrowanie wyłączone
@@ -2457,13 +2518,14 @@
     const lockBtn = document.getElementById('btn-lock');
     if (lockBtn) {
       lockBtn.classList.toggle('hidden', !dataKey());
-      lockBtn.addEventListener('click', () => { window.SpotiLive.forgetKey(); location.reload(); });
+      lockBtn.addEventListener('click', async () => { await window.SpotiLive.forgetKey(); location.reload(); });
     }
     loadPrefs();
     state.booting = Boolean(window.SpotiLive) && location.protocol !== 'file:';
     wire();
     wireScrollSpy();
     wireCloud();
+    wireRefresh();
     renderAccounts();
     if (!state.profile) showWho();
     await loadSlot(state.slot);
@@ -2474,6 +2536,9 @@
       if (state.rows.length) render();
     }).catch(() => {});
   }
+
+  // Otwieranie z pamięci urządzenia i działanie bez internetu (sw.js).
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
