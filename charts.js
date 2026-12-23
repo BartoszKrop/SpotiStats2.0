@@ -7,7 +7,8 @@
  *   unit: 'day' | 'week' | 'month',
  *   series: [{ name, color, values }],
  *   height: 300,
- *   area: false                      // wypełnienie pod linią (dla pojedynczej serii)
+ *   area: false,                     // wypełnienie pod linią (dla pojedynczej serii)
+ *   bars: false                      // słupki zamiast linii (dla pojedynczej serii, np. liczba odkryć)
  * }
  */
 (function (root) {
@@ -91,7 +92,9 @@
     const yMax = useHours ? top * 60 : top;
 
     const n = buckets.length;
-    const x = (i) => pad.left + (n === 1 ? w / 2 : (i / (n - 1)) * w);
+    const bars = Boolean(opts.bars) && series.length === 1;
+    const band = w / n; // szerokość miejsca na jeden słupek
+    const x = (i) => pad.left + (bars ? (i + 0.5) * band : n === 1 ? w / 2 : (i / (n - 1)) * w);
     const maxRank = opts.maxRank || 10;
     // rankOut: najniższy poziom (maxRank) znaczy „poza topką” — linia tam schodzi, ale nie ciągnie się po dnie.
     const outLevel = rank && opts.rankOut ? maxRank : 0;
@@ -101,7 +104,7 @@
       : (v) => pad.top + h - (v / yMax) * h;
 
     const svg = el('svg', { viewBox: `0 0 ${width} ${height}`, width, height, role: 'img', class: 'chart-svg' });
-    svg.setAttribute('aria-label', `Wykres liniowy: ${series.map((s) => s.name).join(', ')}`);
+    svg.setAttribute('aria-label', `Wykres ${bars ? 'słupkowy' : 'liniowy'}: ${series.map((s) => s.name).join(', ')}`);
 
     // Siatka + oś Y
     const grid = el('g', { class: 'chart-grid' }, svg);
@@ -125,7 +128,7 @@
     const maxLabels = Math.max(2, Math.floor(w / 90));
     const every = Math.max(1, Math.ceil(n / maxLabels));
     for (let i = 0; i < n; i += every) {
-      const t = el('text', { x: x(i), y: height - 8, 'text-anchor': i === 0 && n > 1 ? 'start' : 'middle', class: 'chart-tick' }, grid);
+      const t = el('text', { x: x(i), y: height - 8, 'text-anchor': i === 0 && n > 1 && !(bars && band > 40) ? 'start' : 'middle', class: 'chart-tick' }, grid);
       t.textContent = axisLabel(buckets[i], unit, multiYear);
     }
 
@@ -142,6 +145,19 @@
     const lines = el('g', { class: 'chart-lines' }, svg);
     for (const s of series) {
       const g = el('g', { class: `chart-series${isNew(s) ? ' is-entering' : ''}`, 'data-series': s.name }, lines);
+      if (bars) {
+        const bw = Math.min(36, Math.max(1.5, band * 0.72));
+        const rx = Math.min(4, bw / 2);
+        s.values.forEach((v, i) => {
+          if (!v) return;
+          const left = x(i) - bw / 2;
+          const bh = Math.max(rx, y(0) - y(v));
+          const y0 = y(0);
+          // Zaokrąglona tylko góra — słupek stoi płasko na osi.
+          el('path', { d: `M${left},${y0}V${y0 - bh + rx}Q${left},${y0 - bh} ${left + rx},${y0 - bh}H${left + bw - rx}Q${left + bw},${y0 - bh} ${left + bw},${y0 - bh + rx}V${y0}Z`, fill: s.color, class: 'chart-bar', 'data-i': i }, g);
+        });
+        continue;
+      }
       // null przerywa linię (np. wykonawca wypadł z top 10 w danym tygodniu)
       let d = '';
       let pen = false;
@@ -188,14 +204,20 @@
     container.appendChild(svg);
     container.appendChild(tip);
 
+    const markBar = (i) => {
+      if (!bars) return;
+      svg.classList.toggle('has-bar', i != null);
+      lines.querySelectorAll('.chart-bar').forEach((b) => b.classList.toggle('is-on', Number(b.getAttribute('data-i')) === i));
+    };
     function show(i) {
-      hover.setAttribute('visibility', 'visible');
+      // Przy słupkach zamiast linii z kropką podświetla się sam słupek.
+      if (bars) markBar(i); else hover.setAttribute('visibility', 'visible');
       vline.setAttribute('x1', x(i));
       vline.setAttribute('x2', x(i));
       series.forEach((s, k) => {
         const v = s.values[i];
         const hiddenDot = rank ? !isIn(v) : v == null;
-        dots[k].setAttribute('visibility', hiddenDot ? 'hidden' : 'visible');
+        dots[k].setAttribute('visibility', hiddenDot || bars ? 'hidden' : 'visible');
         if (hiddenDot) return;
         dots[k].setAttribute('cx', x(i));
         dots[k].setAttribute('cy', y(v));
@@ -217,12 +239,14 @@
     }
     function hide() {
       hover.setAttribute('visibility', 'hidden');
+      markBar(null);
       tip.classList.add('hidden');
     }
     function indexAt(evt) {
       const rect = svg.getBoundingClientRect();
       const px = ((evt.clientX - rect.left) / rect.width) * width;
       if (n === 1) return 0;
+      if (bars) return Math.min(n - 1, Math.max(0, Math.floor((px - pad.left) / band)));
       return Math.min(n - 1, Math.max(0, Math.round(((px - pad.left) / w) * (n - 1))));
     }
     hit.addEventListener('pointermove', (e) => show(indexAt(e)));
