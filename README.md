@@ -44,6 +44,10 @@ Konfiguracja krok po kroku jest na podstronie **`spotify.html`** (link „⟳ Au
 - Zmiana hasła: nowy `szyfr.json` (`node -e` z `crypt.js` → `createConfig`) wymaga też ponownego zaszyfrowania danych — najprościej poprosić Claude'a.
 - Ochrona jest na miarę hasła: krótkie hasło z podpowiedzią odsiewa przypadkowe osoby, ale zdeterminowany ktoś może je zgadnąć offline.
 
+## Działanie offline i szybki start
+
+Po pierwszym wejściu strona otwiera się z pamięci urządzenia, także bez internetu (`sw.js`). Najpierw widać ostatnio pobrane dane, a świeże odsłuchy dociągają się w tle (też po powrocie do aplikacji). Dane z GitHuba leżą w pamięci w tej samej postaci co na GitHubie (z hasłem — zaszyfrowane). Nowa wersja strony pobiera się w tle i działa od następnego otwarcia.
+
 ## Jak zdobyć dane
 
 1. spotify.com → Konto → **Prywatność** → zaznacz **„Rozszerzona historia strumieniowania”** (Extended streaming history) → poproś o dane.
@@ -74,6 +78,7 @@ node --test
 | `app.js` | import, zapis w IndexedDB, renderowanie |
 | `analytics.js` | czyste funkcje: normalizacja, zakresy, topki, osie czasu |
 | `charts.js` | wykres liniowy w SVG |
+| `sw.js` | service worker: otwieranie z pamięci urządzenia i działanie offline |
 | `jszip.min.js` | odczyt .zip (lokalnie, bez CDN) |
 | `live.js` | odczyt dociągniętych odsłuchów z gałęzi `dane`, ekran hasła (klucz) |
 | `crypt.js`, `szyfr.json` | szyfrowanie danych hasłem (przeglądarka i automat) |
