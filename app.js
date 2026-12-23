@@ -51,6 +51,7 @@
     taTab: 'artists', // zakładka Top: wykonawcy / utwory / albumy
     discoverKind: 'artist',
     listLevel: {}, // które „Pokaż więcej” rozwinięto: nazwa listy -> stopień z listSteps()
+    skipKind: 'track',
     saveWarning: '',
     importNote: '',
     cloudMsg: null, // { text, warn } — komunikat o zapisie na GitHubie
@@ -555,6 +556,8 @@
     renderRecent();
     renderWhen(slice);
     renderDiscover(slice, from, to);
+    renderObsess(slice);
+    renderHabits(slice);
     renderFriend(slice, from, to);
     renderRecords(slice, from, to);
     renderTopChart(slice, from, to);
@@ -639,6 +642,7 @@
     const phone = isPhone();
     if (list === 'top-artist') return [9, 27]; // siatka 3 × 3
     if (list === 'records') return phone ? [3, 5] : [5];
+    if (['obsess', 'forgot', 'skip'].includes(list)) return phone ? [3, 10, 25] : [5, 25];
     const last = list === 'discover' ? 40 : 25;
     return phone ? [3, 10, last] : [10, last];
   }
@@ -850,6 +854,98 @@
     enter(document.getElementById('sec-discover'), dataSig());
   }
   let lastDiscoverArgs = null;
+
+  // ─────────────────────────────────────────────────────── OBSESJE I ZAPOMNIANE HITY
+  const plDays = (n) => (n === 1 ? 'jeden dzień' : `${n} dni`);
+  const obsessCache = new WeakMap(); // tablica odsłuchów -> wynik (render() bywa wołany wielokrotnie)
+  function cached(cache, rows, make) {
+    let v = cache.get(rows);
+    if (!v) cache.set(rows, (v = make()));
+    return v;
+  }
+  function pickedTrackRow(it, i, sub, val) {
+    return `<li class="track-row" data-artist="${esc(it.artist)}" data-item="track" data-key="${encodeURIComponent(it.key)}" tabindex="0" role="button" title="Szczegóły: ${esc(it.name)}">
+      <span class="track-rank">${i + 1}</span>${coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, 'avatar--cover')}
+      <span class="track-text"><span class="track-name">${esc(it.name)}</span><span class="track-sub">${sub}</span></span>
+      <span class="track-val">${val}</span></li>`;
+  }
+  let lastObsessSlice = null;
+  const forgotCache = new WeakMap();
+  function renderObsess(slice) {
+    if (slice) lastObsessSlice = slice; else slice = lastObsessSlice;
+    if (!slice) return;
+    const obs = cached(obsessCache, slice, () => A.obsessions(slice, { limit: 0 }));
+    const old = cached(forgotCache, state.rows, () => A.forgotten(state.rows, state.rows[state.rows.length - 1].t, { limit: 0 }));
+    const block = (list, which, row, empty) => (list.length
+      ? `<ol class="tracklist">${list.slice(0, listLimit(which)).map(row).join('')}</ol>${moreButtons(which, list.length)}`
+      : `<p class="no-data">${empty}</p>`);
+    document.getElementById('obsess-list').innerHTML = block(obs, 'obsess', (o, i) => {
+      const n = Math.round((o.to - o.from) / 86_400_000) + 1;
+      return pickedTrackRow(o, i, `${esc(o.artist)} · ${n === 1 ? fmtDate(o.from) : fmtSpan(o.from, o.to + 1)}`, `${nf.format(o.plays)} razy <small>w ${plDays(n)}</small>`);
+    }, 'W tym okresie nic nie leciało aż tak w kółko.');
+    document.getElementById('forgot-list').innerHTML = block(old.list, 'forgot', (f, i) => pickedTrackRow(f, i, `${esc(f.artist)} · ostatnio ${fmtDate(f.last)}`, `${nf.format(f.plays)} odtw.`),
+      old.tooShort ? 'Twoja historia jest krótsza niż rok, więc nic nie zdążyło się jeszcze zapomnieć.' : 'Do wszystkich ulubionych wracałeś w ciągu ostatniego roku.');
+    enter(document.getElementById('sec-obsess'), dataSig());
+  }
+
+  // ─────────────────────────────────────────────────────── PRZEWIJANIE, URZĄDZENIA, KRAJE
+  const PLAT_NAMES = { phone: 'Telefon lub tablet', pc: 'Komputer', web: 'Przeglądarka', tv: 'Telewizor lub konsola', speaker: 'Głośnik', other: 'Inne' };
+  let regionNames = null;
+  try { regionNames = new Intl.DisplayNames(['pl'], { type: 'region' }); } catch { /* stara przeglądarka: zostaje kod kraju */ }
+  function countryName(cc) {
+    try { return (regionNames && regionNames.of(cc)) || cc; } catch { return cc; }
+  }
+  const pctOf = (x) => (x > 0 && x < 0.01 ? '<1%' : `${Math.round(x * 100)}%`).replace('<', '&lt;');
+  function shareBars(list, nameOf) {
+    const shown = list.slice(0, 6);
+    const rest = list.length - shown.length;
+    return `<ul class="shares">${shown.map((e) => `<li title="${nf.format(e.plays)} odtw.">
+        <span class="shares-name">${esc(nameOf(e.id))}</span><span class="shares-val"><b>${pctOf(e.share)}</b> ${nf.format(minutes(e.ms))} min</span>
+        <span class="shares-track" aria-hidden="true"><i style="width:${Math.max(1, e.share * 100).toFixed(1)}%"></i></span></li>`).join('')}</ul>${rest ? `<p class="hint">Pozostałe kraje: ${rest}</p>` : ''}`;
+  }
+  const habitsCache = new WeakMap();
+  const extrasCache = new WeakMap();
+  let lastHabitsSlice = null;
+  function renderHabits(slice) {
+    if (slice) lastHabitsSlice = slice; else slice = lastHabitsSlice;
+    if (!slice) return;
+    const el = document.getElementById('habits-body');
+    const h = cached(habitsCache, slice, () => ({ skip: A.skipStats(slice), plat: A.breakdown(slice, 'plat'), cc: A.breakdown(slice, 'cc'), top: {} }));
+    const known = Math.max(h.skip.known, h.plat.known, h.cc.known);
+    if (!known) {
+      const any = cached(extrasCache, state.rows, () => ({ v: state.rows.some((r) => r.skip !== undefined || r.plat || r.cc) })).v;
+      el.innerHTML = any
+        ? '<p class="no-data">W tym okresie nie ma odsłuchów z eksportu, a automat nie zapisuje przewinięć, urządzeń ani krajów. Wybierz wcześniejszy okres albo dodaj nowszy eksport.</p>'
+        : `<div class="habits-empty"><p><b>Wgraj ponownie pełny eksport ze Spotify.</b> Obecny zapis nie zawiera przewinięć, urządzeń ani krajów. Odsłuchy się nie zdublują, dojdą tylko brakujące informacje. Potem wybierz „Zapisz na GitHubie” w menu ⋯, żeby były na każdym urządzeniu.</p>
+          <label for="reimport-files" class="btn btn--primary btn--sm">Wybierz plik eksportu</label></div>`;
+      enter(document.getElementById('sec-habits'), dataSig());
+      return;
+    }
+    const kind = state.skipKind;
+    const top = (h.top[kind] ||= A.mostSkipped(slice, kind, { limit: 25 }));
+    const rows = top.slice(0, listLimit('skip')).map((it, i) => {
+      const val = `${pctOf(it.rate)} <small>${nf.format(it.skipped)} z ${nf.format(it.known)}</small>`;
+      if (kind === 'track') return pickedTrackRow(it, i, esc(it.artist), val);
+      return `<li class="track-row" data-artist="${esc(it.name)}" tabindex="0" role="button" title="Pokaż wykres: ${esc(it.name)}"><span class="track-rank">${i + 1}</span>${artistAvatar(it.name, 'avatar--cover')}
+        <span class="track-text"><span class="track-name">${esc(it.name)}</span></span><span class="track-val">${val}</span></li>`;
+    }).join('');
+    const none = '<p class="no-data">Brak tych danych w tym okresie.</p>';
+    const seg = [['track', 'Utwory'], ['artist', 'Wykonawcy']].map(([k, l]) => `<button type="button" data-skip-kind="${k}" class="${k === kind ? 'is-active' : ''}" aria-pressed="${k === kind}">${l}</button>`).join('');
+    el.innerHTML = `<div class="duo">
+        <div>
+          <h3 class="sub-title">Przewijanie</h3>
+          ${h.skip.known ? `<p class="habits-big"><b>${pctOf(h.skip.skipped / h.skip.known)}</b> odsłuchów przewijasz przed końcem <small>${nf.format(h.skip.skipped)} z ${nf.format(h.skip.known)}</small></p>
+          <div class="habits-head"><h4>Najczęściej przewijane</h4><div class="seg seg--sm" role="group" aria-label="Co pokazać">${seg}</div></div>
+          ${rows ? `<ol class="tracklist">${rows}</ol>${moreButtons('skip', top.length)}` : '<p class="no-data">Nic nie zostało przewinięte co najmniej 3 razy.</p>'}` : none}
+        </div>
+        <div>
+          <h3 class="sub-title">Urządzenia</h3>${h.plat.known ? shareBars(h.plat.list, (id) => PLAT_NAMES[id] || id) : none}
+          <h3 class="sub-title sub-title--next">Kraje</h3>${h.cc.known ? shareBars(h.cc.list, countryName) : none}
+        </div>
+      </div>
+      <p class="hint habits-note">${known < slice.length ? `Dane z eksportu: ${nf.format(known)} z ${nf.format(slice.length)} odsłuchów w tym okresie. Automat ich nie zapisuje. ` : ''}Ranking przewijanych obejmuje pozycje z co najmniej 5 odsłuchami i 3 przewinięciami. Udziały urządzeń i krajów liczymy z czasu słuchania.</p>`;
+    enter(document.getElementById('sec-habits'), dataSig());
+  }
 
   // ─────────────────────────────────────────────────────── OSTATNIO SŁUCHANE
   function agoLabel(ms) {
@@ -1456,14 +1552,16 @@
 
   // ─────────────────────────────────────────────────────── KOLEJNOŚĆ SEKCJI
   const ORDER_KEY = 'ss_section_order';
-  const ORDER_DEFAULT = ['sec-top', 'sec-records', 'sec-when', 'sec-discover', 'sec-friend', 'sec-trend', 'sec-recent'];
-  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-discover': 'Nowe w tym okresie', 'sec-friend': 'Ty i znajomy', 'sec-trend': 'Ranking w czasie', 'sec-recent': 'Ostatnio słuchane' };
+  const ORDER_DEFAULT = ['sec-top', 'sec-records', 'sec-when', 'sec-discover', 'sec-obsess', 'sec-habits', 'sec-friend', 'sec-trend', 'sec-recent'];
+  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-discover': 'Nowe w tym okresie', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-trend': 'Ranking w czasie', 'sec-recent': 'Ostatnio słuchane' };
   function getOrder() {
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]'); } catch { /* ignoruj */ }
     if (!Array.isArray(saved)) saved = [];
     const ok = saved.filter((id, i) => ORDER_DEFAULT.includes(id) && saved.indexOf(id) === i);
-    return ok.concat(ORDER_DEFAULT.filter((id) => !ok.includes(id)));
+    // Sekcja, której nie ma w zapisanej kolejności (nowa), trafia tuż za swoją domyślną poprzedniczkę.
+    ORDER_DEFAULT.forEach((id, i) => { if (!ok.includes(id)) ok.splice(i ? ok.indexOf(ORDER_DEFAULT[i - 1]) + 1 : 0, 0, id); });
+    return ok;
   }
   function applyOrder(order) {
     const secs = order.map((id) => document.getElementById(id)).filter(Boolean);
@@ -1799,6 +1897,7 @@
       ['Billie Eilish', ['BIRDS OF A FEATHER', 'bad guy']],
       ['Fred again..', ['Delilah', 'Marea']],
       // Odkrycia w czasie: te osoby pojawiają się dopiero „n dni temu”.
+      ['Moderat', ['A New Error', 'Bad Kingdom'], null, 400], // zapomniani: przestali lecieć 400 dni temu
       ['Bonobo', ['Kerala', 'Cirrus'], 420],
       ['Quebonafide', ['Candy', 'Bubbletea'], 300],
       ['Charli xcx', ['360', 'Von dutch'], 190],
@@ -1814,13 +1913,13 @@
       const n = 3 + Math.floor(rnd() * 14);
       for (let k = 0; k < n; k++) {
         // Gusta zmieniają się w czasie — żeby wykresy miały co pokazać.
-        const weights = artists.map((a, i) => (a[2] && day > a[2] ? 0 : Math.max(0.05, 1 / (i + 1) + (i % 3 === 0 ? (1 - phase) * 0.6 : i % 3 === 1 ? phase * 0.5 : Math.sin(phase * 9 + i) * 0.2))));
+        const weights = artists.map((a, i) => ((a[2] && day > a[2]) || (a[3] && day < a[3]) ? 0 : Math.max(0.05, 1 / (i + 1) + (i % 3 === 0 ? (1 - phase) * 0.6 : i % 3 === 1 ? phase * 0.5 : Math.sin(phase * 9 + i) * 0.2))));
         let pick = rnd() * weights.reduce((a, b) => a + b, 0), i = 0;
         while ((pick -= weights[i]) > 0) i++;
         const [artist, tracks] = artists[i];
         const track = tracks[Math.floor(rnd() * tracks.length)];
         const ms = rnd() < 0.15 ? 3000 + Math.floor(rnd() * 20000) : 140000 + Math.floor(rnd() * 100000);
-        rows.push({ t: now - day * 86_400_000 - Math.floor(rnd() * 86_400_000), artist, track, album: `${artist} — album`, uri: `demo:${artist}:${track}`, ms, skip: rnd() < 0.12 ? 1 : 0, plat: rnd() < 0.7 ? 'phone' : 'pc' });
+        rows.push({ t: now - day * 86_400_000 - Math.floor(rnd() * 86_400_000), artist, track, album: `${artist} — album`, uri: `demo:${artist}:${track}`, ms, skip: rnd() < 0.12 ? 1 : 0, plat: rnd() < 0.7 ? 'phone' : 'pc', cc: day > 200 && day < 214 ? 'IT' : day > 500 && day < 506 ? 'DE' : 'PL' });
       }
     }
     rows.sort((a, b) => a.t - b.t);
@@ -1964,10 +2063,11 @@
       if (!b) return;
       const { list, dir } = b.dataset;
       state.listLevel[list] = dir === 'less' ? 0 : listLevel(list) + 1;
-      const rerender = list === 'records' ? renderRecords : list === 'discover' ? renderDiscover : () => {
+      const renderers = { records: renderRecords, discover: renderDiscover, obsess: renderObsess, forgot: renderObsess, skip: renderHabits };
+      const rerender = renderers[list] || (() => {
         const { from, to } = currentBounds();
         renderTops(sliceOf(state.rows, from, to));
-      };
+      });
       resizeList(b.closest('.section'), () => rerender(), dir === 'less');
     });
 
@@ -1984,6 +2084,20 @@
       if (el) selectArtist(el.dataset.artist, true);
     });
     document.getElementById('discover-body').addEventListener('keydown', pickItem);
+    const pickRow = (e) => {
+      if (pickItem(e)) return;
+      const el = e.target.closest('[data-artist]');
+      if (el) selectArtist(el.dataset.artist, true);
+    };
+    document.getElementById('sec-obsess').addEventListener('click', pickRow);
+    document.getElementById('sec-habits').addEventListener('click', (e) => {
+      const seg = e.target.closest('[data-skip-kind]');
+      if (seg) { state.skipKind = seg.dataset.skipKind; state.listLevel.skip = 0; renderHabits(); return; }
+      pickRow(e);
+    });
+    for (const id of ['sec-obsess', 'sec-habits']) {
+      document.getElementById(id).addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest('.track-row')) pickRow(e); });
+    }
     document.getElementById('records-kind').addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
