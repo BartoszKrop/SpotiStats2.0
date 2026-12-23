@@ -81,6 +81,7 @@
           <a href="#sec-obsess" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-sync"/></svg>Obsesje i zapomniane hity</a>
           <a href="#sec-habits" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Przewijanie i urządzenia</a>
           <a href="#sec-friend" class="side-link hidden" id="side-friend"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Ty i znajomy</a>
+          <a href="#sec-compare" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>Okres do okresu</a>
           <a href="#sec-trend" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg>Ranking w czasie</a>
           <a href="#sec-race" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-race"/></svg>Wyścig wykonawców</a>
           <a href="./spotify.html" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg>Automat</a>
@@ -289,6 +290,32 @@
             </div>
             <div id="friend-body" class="friend"></div>
             <p class="hint">Zgodność to wspólna część Waszego czasu słuchania u tych samych wykonawców (100% = dokładnie te same proporcje) w wybranym okresie.</p>
+          </section>
+
+          <section id="sec-compare" class="section card">
+            <div class="section-head">
+              <h2 class="section-title">Okres do okresu</h2>
+              <div class="card-controls">
+                <div class="seg" id="cmp-kind" role="group" aria-label="Co porównać">
+                  <button type="button" data-kind="artist">Wykonawcy</button>
+                  <button type="button" data-kind="track">Utwory</button>
+                  <button type="button" data-kind="album">Albumy</button>
+                </div>
+              </div>
+            </div>
+            <div class="cmp-picks">
+              <div class="cmp-pick cmp-pick--a">
+                <select class="cmp-select" data-side="a" aria-label="Pierwszy okres"></select>
+                <div class="cmp-dates hidden" data-dates="a"><input type="date" data-side="a" data-end="from" aria-label="Pierwszy okres od"><input type="date" data-side="a" data-end="to" aria-label="Pierwszy okres do"></div>
+              </div>
+              <span class="cmp-vs" aria-hidden="true">vs</span>
+              <div class="cmp-pick cmp-pick--b">
+                <select class="cmp-select" data-side="b" aria-label="Drugi okres"></select>
+                <div class="cmp-dates hidden" data-dates="b"><input type="date" data-side="b" data-end="from" aria-label="Drugi okres od"><input type="date" data-side="b" data-end="to" aria-label="Drugi okres do"></div>
+              </div>
+            </div>
+            <div id="cmp-body" class="cmp"></div>
+            <p class="hint">Strzałka pokazuje zmianę pozycji między pierwszym a drugim okresem. „Nowość” to ktoś lub coś, czego w pierwszym okresie w ogóle nie było. Ta sekcja ma własne daty, niezależne od okresu u góry.</p>
           </section>
 
           <section id="sec-trend" class="section card">

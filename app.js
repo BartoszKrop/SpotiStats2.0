@@ -570,6 +570,7 @@
     renderObsess(slice);
     renderHabits(slice);
     renderFriend(slice, from, to);
+    renderCompare();
     renderRecords(slice, from, to);
     renderTopChart(slice, from, to);
     renderRace();
@@ -1395,6 +1396,146 @@
     body.addEventListener('keydown', go);
   }
 
+  // ─────────────────────────────────────────────────────── PORÓWNANIE DWÓCH OKRESÓW
+  const CMP_KEY = 'ss_compare';
+  const CMP_ROLLING = [['28d', 'Ostatnie 28 dni'], ['p28d', 'Poprzednie 28 dni'], ['6m', 'Ostatnie 6 miesięcy'], ['p6m', 'Poprzednie 6 miesięcy']];
+  let cmp = null;
+  function cmpPrefs() {
+    if (cmp) return cmp;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(CMP_KEY) || 'null'); } catch { /* ignoruj */ }
+    cmp = { kind: 'artist', a: '', b: '', dates: {}, ...(saved && typeof saved === 'object' ? saved : {}) };
+    return cmp;
+  }
+  function saveCmp() {
+    try { localStorage.setItem(CMP_KEY, JSON.stringify(cmp)); } catch { /* ignoruj */ }
+  }
+  /** Granice [from, to) jednej strony porównania; null, gdy własne daty są niepełne lub złe. */
+  function cmpBounds(side) {
+    const id = cmp[side];
+    const rows = state.rows;
+    const anchor = rows[rows.length - 1].t;
+    if (id.startsWith('y:')) return A.rangeBounds('year', anchor, { year: Number(id.slice(2)) });
+    if (id === 'custom') {
+      const { from: f, to: t } = cmp.dates[side] || {};
+      if (validateCustom(f, t)) return null;
+      const end = new Date(parseDay(t));
+      return { from: parseDay(f), to: new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1).getTime() };
+    }
+    const prev = id[0] === 'p';
+    const kind = prev ? id.slice(1) : id;
+    const now = A.rangeBounds(kind, anchor);
+    if (!prev) return now;
+    // „Poprzednie” = tyle samo czasu tuż przed bieżącym okresem.
+    if (kind === '6m') {
+      const d = new Date(now.from);
+      return { from: new Date(d.getFullYear(), d.getMonth() - 6, d.getDate()).getTime(), to: now.from };
+    }
+    return { from: now.from - (now.to - now.from), to: now.from };
+  }
+  const cmpName = (id, b) => (id.startsWith('y:') ? id.slice(2) : id === 'custom' ? (b ? fmtSpan(b.from, b.to) : 'Własne daty') : CMP_ROLLING.find((x) => x[0] === id)[1]);
+
+  function syncCmpPicks() {
+    const years = A.yearsIn(state.rows);
+    const valid = (id) => id === 'custom' || CMP_ROLLING.some((x) => x[0] === id) || (id.startsWith('y:') && years.includes(Number(id.slice(2))));
+    // Domyślnie dwa ostatnie lata, a przy historii z jednego roku — 28 dni do poprzednich 28.
+    const defaults = years.length > 1 ? { a: `y:${years[1]}`, b: `y:${years[0]}` } : { a: 'p28d', b: '28d' };
+    const opt = (v, label) => `<option value="${v}">${label}</option>`;
+    const html = `<optgroup label="Lata">${years.map((y) => opt(`y:${y}`, y)).join('')}</optgroup><optgroup label="Od ostatniego odsłuchu">${CMP_ROLLING.map((x) => opt(...x)).join('')}</optgroup>${opt('custom', 'Własne daty…')}`;
+    ['a', 'b'].forEach((side) => {
+      const sel = document.querySelector(`.cmp-select[data-side="${side}"]`);
+      if (sel.dataset.sig !== html) { sel.innerHTML = html; sel.dataset.sig = html; }
+      // Zapamiętany rok może nie istnieć na tym koncie — pokazujemy domyślny, nie kasując wyboru.
+      sel.value = valid(cmp[side]) ? cmp[side] : defaults[side];
+      cmp[side] = sel.value;
+      const box = document.querySelector(`.cmp-dates[data-dates="${side}"]`);
+      box.classList.toggle('hidden', cmp[side] !== 'custom');
+      box.querySelectorAll('input').forEach((i) => {
+        i.max = isoDay(Date.now());
+        const v = (cmp.dates[side] || {})[i.dataset.end] || '';
+        if (document.activeElement !== i) i.value = v;
+      });
+    });
+  }
+
+  function renderCompare() {
+    cmpPrefs();
+    const stored = { a: cmp.a, b: cmp.b };
+    syncCmpPicks();
+    syncSeg('cmp-kind', 'kind', cmp.kind);
+    const body = document.getElementById('cmp-body');
+    const ba = cmpBounds('a'), bb = cmpBounds('b');
+    const ids = { a: cmp.a, b: cmp.b };
+    // Wartości domyślne nie nadpisują tego, co ktoś zapisał (np. rok z innego konta).
+    Object.assign(cmp, { a: stored.a || ids.a, b: stored.b || ids.b });
+    if (!ba || !bb) { body.innerHTML = '<p class="no-data">Wybierz obie daty: od i do.</p>'; return; }
+    const ra = sliceOf(state.rows, ba.from, ba.to), rb = sliceOf(state.rows, bb.from, bb.to);
+    const na = cmpName(ids.a, ba), nb = cmpName(ids.b, bb);
+    if (!ra.length || !rb.length) { body.innerHTML = `<p class="no-data">Brak odsłuchów w okresie: ${esc(!ra.length ? na : nb)}.</p>`; return; }
+    const c = A.compareRanks(ra, rb, cmp.kind, { sortBy: state.sortBy, limit: 10 });
+    const sa = A.summary(ra, ba.from, ba.to), sb = A.summary(rb, bb.from, bb.to);
+    const total = (label, a, b) => {
+      const pct = a ? Math.round(((b - a) / a) * 100) : 0;
+      return `<div class="cmp-total"><span class="cmp-total__label">${label}</span><span class="cmp-total__vals">${nf.format(a)} → <b>${nf.format(b)}</b></span><span class="cmp-delta ${pct > 0 ? 'is-up' : pct < 0 ? 'is-down' : ''}">${pct > 0 ? '+' : ''}${nf.format(pct)}%</span></div>`;
+    };
+    const val = (e) => (state.sortBy === 'plays' ? `${nf.format(e.plays)} odtw.` : `${nf.format(minutes(e.ms))} min`);
+    const badge = (e, side) => {
+      if (side === 'a') return e.dropped ? `<span class="cmp-badge is-down">wypada${e.otherRank ? ` → #${nf.format(e.otherRank)}` : ''}</span>` : '';
+      if (e.status === 'new') return '<span class="cmp-badge is-new">nowość</span>';
+      if (e.status === 'same') return '<span class="cmp-badge">bez zmian</span>';
+      return `<span class="cmp-badge is-${e.status}" title="Było #${e.prevRank}">${e.status === 'up' ? '▲' : '▼'} ${nf.format(Math.abs(e.move))}</span>`;
+    };
+    const row = (e, side) => {
+      const attrs = cmp.kind === 'artist' ? `data-artist="${esc(e.name)}"` : `data-artist="${esc(e.artist)}" data-item="${cmp.kind}" data-key="${encodeURIComponent(e.key)}"`;
+      const pic = cmp.kind === 'artist' ? artistAvatar(e.name, 'avatar--cover avatar--round') : coverAvatar(`${e.name} ${e.artist}`, e.artist, e.album, 'avatar--cover');
+      return `<li class="cmp-row${side === 'a' && e.dropped ? ' is-dropped' : ''}" ${attrs} tabindex="0" role="button" title="${esc(e.name)}">
+        <span class="cmp-rank">${e.rank}</span>${pic}
+        <span class="cmp-text"><span class="track-name">${esc(e.name)}</span>${cmp.kind === 'artist' ? '' : `<span class="track-sub">${esc(e.artist)}</span>`}
+          <span class="cmp-meta"><span>${val(e)}</span>${badge(e, side)}</span></span></li>`;
+    };
+    const col = (list, side, name) => `<div class="cmp-col"><h3 class="sub-title">${esc(name)}</h3><ol class="cmp-list">${list.map((e) => row(e, side)).join('')}</ol></div>`;
+    const fresh = c.b.filter((e) => e.status === 'new').length;
+    const ups = c.b.filter((e) => e.status === 'up').length;
+    body.innerHTML = `
+      <div class="cmp-totals">${total('Minuty', minutes(sa.ms), minutes(sb.ms))}${total('Odtworzenia', sa.plays, sb.plays)}${total('Wykonawcy', sa.artists, sb.artists)}</div>
+      <p class="cmp-verdict">W Top ${c.b.length}: <b>${ups}</b> w górę · <b>${c.entered.length}</b> spoza poprzedniej topki (w tym ${fresh} całkiem nowych) · <b>${c.dropped.length}</b> wypada</p>
+      <div class="cmp-cols">${col(c.a, 'a', na)}${col(c.b, 'b', nb)}</div>`;
+    enter(body, `${dataSig()}|${ids.a}|${ids.b}|${cmp.kind}|${ba.from}|${bb.from}`);
+  }
+  function wireCompare() {
+    const sec = document.getElementById('sec-compare');
+    sec.addEventListener('change', (e) => {
+      const side = e.target.dataset.side;
+      if (!side) return;
+      if (e.target.matches('select')) {
+        cmp[side] = e.target.value;
+        // „Własne daty” startują od tego, co było przed chwilą na ekranie.
+        if (cmp[side] === 'custom' && !cmp.dates[side]) {
+          const { from, to } = currentBounds();
+          cmp.dates[side] = { from: isoDay(from), to: isoDay(Math.min(to - 1, Date.now())) };
+        }
+      } else {
+        cmp.dates[side] = { ...cmp.dates[side], [e.target.dataset.end]: e.target.value };
+      }
+      saveCmp(); renderCompare();
+    });
+    document.getElementById('cmp-kind').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-kind]');
+      if (!b) return;
+      cmp.kind = b.dataset.kind;
+      saveCmp(); renderCompare();
+    });
+    const body = document.getElementById('cmp-body');
+    const go = (e) => {
+      if (pickItem(e)) return;
+      if (e.type === 'keydown' && e.key !== 'Enter') return;
+      const el = e.target.closest('[data-artist]');
+      if (el) selectArtist(el.dataset.artist, true);
+    };
+    body.addEventListener('click', go);
+    body.addEventListener('keydown', go);
+  }
+
   // ─────────────────────────────────────────────────────── INTERAKCJE: legendy, porównanie, słupki
   /** Przeliczenie z krótkim przygaszeniem treści — zmiana okresu/sortowania wygląda płynnie, nie „skacze”. */
   function switchRender() {
@@ -1565,8 +1706,8 @@
 
   // ─────────────────────────────────────────────────────── KOLEJNOŚĆ SEKCJI
   const ORDER_KEY = 'ss_section_order';
-  const ORDER_DEFAULT = ['sec-top', 'sec-records', 'sec-when', 'sec-discover', 'sec-obsess', 'sec-habits', 'sec-friend', 'sec-trend', 'sec-race', 'sec-recent'];
-  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-discover': 'Nowe w tym okresie', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-trend': 'Ranking w czasie', 'sec-race': 'Wyścig wykonawców', 'sec-recent': 'Ostatnio słuchane' };
+  const ORDER_DEFAULT = ['sec-top', 'sec-records', 'sec-when', 'sec-discover', 'sec-obsess', 'sec-habits', 'sec-friend', 'sec-compare', 'sec-trend', 'sec-race', 'sec-recent'];
+  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-discover': 'Nowe w tym okresie', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-compare': 'Okres do okresu', 'sec-trend': 'Ranking w czasie', 'sec-race': 'Wyścig wykonawców', 'sec-recent': 'Ostatnio słuchane' };
   function getOrder() {
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]'); } catch { /* ignoruj */ }
@@ -2175,6 +2316,7 @@
     wireRange();
     wireItem();
     wireFriend();
+    wireCompare();
     wireInteractive();
   }
 

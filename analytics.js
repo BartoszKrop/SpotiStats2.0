@@ -690,6 +690,32 @@
     };
   }
 
+  // ────────────────────────────────────────────────────────── PORÓWNANIE OKRESÓW
+
+  /**
+   * Topki z dwóch okresów: `a` (wcześniejszy) i `b` (późniejszy). Pozycje w drugim okresie liczymy
+   * z pełnego rankingu, więc wiadomo, skąd ktoś awansował i dokąd spadł.
+   * status w `b`: 'new' (w okresie a w ogóle nie słuchany), 'up', 'down', 'same'; `entered` = nie było go w topce.
+   * status w `a`: `dropped` = wypadł z topki, `otherRank` = pozycja w b (null = brak odsłuchów).
+   */
+  function compareRanks(aRows, bRows, kind, { sortBy = 'ms', limit = 10 } = {}) {
+    const listA = top(aRows, kind, { sortBy, limit: 0 });
+    const listB = top(bRows, kind, { sortBy, limit: 0 });
+    const ranks = (list) => new Map(list.map((e, i) => [e.key, i + 1]));
+    const inA = ranks(listA), inB = ranks(listB);
+    const a = listA.slice(0, limit).map((e, i) => {
+      const otherRank = inB.get(e.key) ?? null;
+      return { ...e, rank: i + 1, otherRank, dropped: otherRank === null || otherRank > limit };
+    });
+    const b = listB.slice(0, limit).map((e, i) => {
+      const prevRank = inA.get(e.key) ?? null;
+      const move = prevRank === null ? null : prevRank - (i + 1);
+      const status = move === null ? 'new' : move > 0 ? 'up' : move < 0 ? 'down' : 'same';
+      return { ...e, rank: i + 1, prevRank, move, status, entered: prevRank === null || prevRank > limit };
+    });
+    return { a, b, dropped: a.filter((e) => e.dropped), entered: b.filter((e) => e.entered) };
+  }
+
   // ────────────────────────────────────────────────────────── TYP SŁUCHACZA
 
   /**
@@ -898,6 +924,7 @@
     mergeRows,
     records,
     listeningHours,
+    compareRanks,
     listenerType,
     discoveries,
     skipStats,

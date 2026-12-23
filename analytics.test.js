@@ -391,6 +391,18 @@ test('mostSkipped i breakdown: brak pola = nieznane', () => {
   assert.deepEqual(A.breakdown(rows, 'cc').list.map((x) => x.id), ['PL']);
 });
 
+test('compareRanks: awanse, spadki, nowości i wypadnięcia z topki', () => {
+  const mk = (list) => A.normalizeRows(list.flatMap(([artist, min], i) => [ext(`2025-01-0${i + 1}T10:00:00Z`, artist, 'x', min * 60000)])).rows;
+  const before = mk([['Ala', 30], ['Bob', 20], ['Cyd', 10], ['Dan', 5]]);
+  const after = mk([['Cyd', 40], ['Ala', 30], ['Ewa', 20], ['Bob', 1]]);
+  const c = A.compareRanks(before, after, 'artist', { limit: 3 });
+  assert.deepEqual(c.b.map((e) => [e.name, e.status, e.move, e.entered]), [['Cyd', 'up', 2, false], ['Ala', 'down', -1, false], ['Ewa', 'new', null, true]]);
+  assert.deepEqual(c.a.map((e) => [e.name, e.otherRank, e.dropped]), [['Ala', 2, false], ['Bob', 4, true], ['Cyd', 1, false]]);
+  assert.deepEqual(c.dropped.map((e) => e.name), ['Bob']);
+  assert.deepEqual(c.entered.map((e) => e.name), ['Ewa']);
+  assert.deepEqual(A.compareRanks([], after, 'artist', { limit: 2 }).b.map((e) => e.status), ['new', 'new']);
+});
+
 test('raceFrames: ostatnia klatka zgadza się z topką całej historii, okno roczne gubi stare odsłuchy', () => {
   const D = 86_400_000;
   const t0 = new Date(2020, 0, 6, 12).getTime();
