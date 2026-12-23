@@ -34,12 +34,30 @@
   let dataKey = null;
   const key = () => dataKey;
 
+  // ─── pamięć urządzenia: ostatnio pobrane pliki z gałęzi „dane” (tak jak leżą na GitHubie, czyli zaszyfrowane)
+  const DATA_CACHE = 'ss-dane-v1';
+  const CONFIG_STORE = 'ss_szyfr';
+  let offline = false;
+  const openCache = async () => { try { return root.caches ? await root.caches.open(DATA_CACHE) : null; } catch { return null; } };
+
+  /** Ostatnio widziany szyfr.json: undefined = jeszcze żaden, null = szyfrowanie wyłączone. */
+  function cachedConfig() {
+    try {
+      const s = localStorage.getItem(CONFIG_STORE);
+      return s === null ? undefined : JSON.parse(s);
+    } catch { return undefined; }
+  }
+  function rememberConfig(config) {
+    try { localStorage.setItem(CONFIG_STORE, JSON.stringify(config)); } catch { /* ignoruj */ }
+    return config;
+  }
+
   /** szyfr.json leży obok strony (gałąź main). null = szyfrowanie wyłączone. */
   async function loadConfig() {
     const res = await fetch(`./szyfr.json?t=${Math.floor(Date.now() / 60_000)}`, { cache: 'no-store' });
-    if (res.status === 404) return null;
+    if (res.status === 404) return rememberConfig(null);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
+    return rememberConfig(await res.json());
   }
 
   /** Klucz zapamiętany na tym urządzeniu. config = null (np. brak sieci) — bierzemy go bez sprawdzania. */
@@ -69,13 +87,42 @@
   function forgetKey() {
     dataKey = null;
     try { localStorage.removeItem(KEY_STORE); } catch { /* ignoruj */ }
+    return root.caches ? root.caches.delete(DATA_CACHE).catch(() => {}) : Promise.resolve();
   }
 
-  async function getJson(path) {
-    // Parametr omija cache przeglądarki; raw.githubusercontent.com sam cache’uje do ~5 min.
-    const res = await fetch(`${rawUrl(path)}?t=${Math.floor(Date.now() / 60_000)}`, { cache: 'no-store' });
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  /**
+   * cached = tylko z pamięci urządzenia (brak pliku → błąd). Inaczej z sieci, a gdy się nie da —
+   * ostatnia zapisana kopia.
+   */
+  async function getJson(path, { cached = false } = {}) {
+    const url = rawUrl(path);
+    const cache = await openCache();
+    const stored = async () => (cache ? cache.match(url) : undefined);
+    let res;
+    if (cached) {
+      res = await stored();
+      if (!res) throw new Error('brak w pamięci');
+    } else {
+      try {
+        // Parametr omija cache przeglądarki; raw.githubusercontent.com sam cache’uje do ~5 min.
+        res = await fetch(`${url}?t=${Math.floor(Date.now() / 60_000)}`, { cache: 'no-store' });
+      } catch (err) {
+        offline = true;
+        res = await stored();
+        if (!res) throw err;
+      }
+      if (res.status === 404) {
+        if (cache) cache.delete(url).catch(() => {});
+        return null;
+      }
+      if (!res.ok) {
+        const old = await stored();
+        if (!old) throw new Error(`HTTP ${res.status}`);
+        res = old;
+      } else if (cache) {
+        cache.put(url, res.clone()).catch(() => {});
+      }
+    }
     const parsed = await res.json();
     return root.SpotiCrypt ? root.SpotiCrypt.readParsed(parsed, dataKey) : parsed;
   }
@@ -86,25 +133,26 @@
    * Lista 5 miejsc: [{ slot, name, connectedAt, lastSync, error, files, base }].
    * Zgodność wstecz: przed podziałem na konta dane leżały w katalogu głównym gałęzi — to konto nr 1.
    */
-  async function loadAccounts() {
-    const index = await getJson('konta.json');
+  async function loadAccounts(opts) {
+    if (!(opts && opts.cached)) offline = false;
+    const index = await getJson('konta.json', opts);
     let slots;
     if (index && Array.isArray(index.slots)) {
       slots = emptySlots().map((e) => ({ ...e, ...(index.slots.find((s) => s.slot === e.slot) || {}), base: `konta/${e.slot}/` }));
     } else {
-      const legacy = await getJson('status.json');
+      const legacy = await getJson('status.json', opts);
       slots = emptySlots().map((e) => ({ ...e, base: `konta/${e.slot}/` }));
       if (legacy && legacy.connectedAt) slots[0] = { ...slots[0], ...legacy, name: legacy.name || null, base: '' };
     }
     // Eksport wgrany na GitHuba (spis konta/<n>/eksport.json) — osobno od odsłuchów z automatu.
     await Promise.all(slots.map(async (s) => {
-      const m = await getJson(`konta/${s.slot}/eksport.json`).catch(() => null);
+      const m = await getJson(`konta/${s.slot}/eksport.json`, opts).catch(() => null);
       if (m && Array.isArray(m.files) && m.files.length) {
         s.export = m;
         if (!s.name && m.name) s.name = m.name;
       }
       // Profil (nazwa, zdjęcie, tło) ustawiony w aplikacji — ma pierwszeństwo przed nazwą z automatu.
-      const p = await getJson(`konta/${s.slot}/profil.json`).catch(() => null);
+      const p = await getJson(`konta/${s.slot}/profil.json`, opts).catch(() => null);
       if (p && typeof p === 'object') {
         s.profile = p;
         if (p.name) s.name = p.name;
@@ -121,23 +169,23 @@
   }
 
   /** Surowe wiersze (format rozszerzonego eksportu) jednego konta. */
-  async function loadRows(account) {
+  async function loadRows(account, opts) {
     const files = (account && account.files) || [];
-    const parts = await Promise.all(files.map((f) => getJson(account.base + f).catch(() => null)));
+    const parts = await Promise.all(files.map((f) => getJson(account.base + f, opts).catch(() => null)));
     return parts.filter(Array.isArray).flat();
   }
 
   /** Zdjęcia wykonawców zebrane przez automat: Map(nazwa małymi literami → url). */
-  async function loadArtistImages() {
-    const data = (await getJson('wykonawcy.json')) || {};
+  async function loadArtistImages(opts) {
+    const data = (await getJson('wykonawcy.json', opts)) || {};
     const map = new Map();
     for (const [k, v] of Object.entries(data)) if (v && v.img) map.set(k, v.img);
     return map;
   }
 
   /** Okładki albumów zebrane przez automat: Map(„wykonawca|album” małymi literami → url). */
-  async function loadAlbumCovers() {
-    const data = (await getJson('okladki.json')) || {};
+  async function loadAlbumCovers(opts) {
+    const data = (await getJson('okladki.json', opts)) || {};
     const map = new Map();
     for (const [k, v] of Object.entries(data)) if (v && v.img) map.set(k, v.img);
     return map;
@@ -148,5 +196,5 @@
     return (Date.now() - Date.parse(account.connectedAt)) / 86_400_000;
   }
 
-  root.SpotiLive = { key, loadConfig, restoreKey, tryPassword, forgetKey, CLIENT_ID, SLOTS, repo, rawUrl, actionsUrl, loadAccounts, loadRows, loadExportRows, loadArtistImages, loadAlbumCovers, tokenAgeDays, TOKEN_LIFETIME_DAYS };
+  root.SpotiLive = { isOffline: () => offline, cachedConfig, key, loadConfig, restoreKey, tryPassword, forgetKey, CLIENT_ID, SLOTS, repo, rawUrl, actionsUrl, loadAccounts, loadRows, loadExportRows, loadArtistImages, loadAlbumCovers, tokenAgeDays, TOKEN_LIFETIME_DAYS };
 })(globalThis);
