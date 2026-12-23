@@ -948,3 +948,75 @@ i.fr-b, .fr-bar--b { background: #338ced; }
   #artist-sheet .sheet__bar { padding-top: calc(0.6rem + env(safe-area-inset-top)); }
   .stats, .stats--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ── Porównanie dwóch okresów ── */
+.cmp-picks { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0.6rem; align-items: start; }
+.cmp-pick { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.cmp-vs { color: var(--text-3); font-weight: 800; font-size: 0.8rem; padding-top: 0.55rem; }
+.cmp-select, .cmp-dates input { width: 100%; min-width: 0; background: var(--elev); color: var(--text); border: 1px solid transparent; border-radius: 999px; padding: 0.5rem 0.9rem; font: inherit; font-size: 16px; color-scheme: dark; }
+.cmp-dates { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.cmp-dates input { flex: 1 1 8.5rem; }
+.cmp-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: var(--radius); overflow: hidden; background: var(--elev); }
+.cmp-total { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; box-shadow: 1px 0 0 var(--line); padding: 0.75rem 0.4rem; text-align: center; min-width: 0; }
+.cmp-total__label { font-size: 0.7rem; color: var(--text-2); font-weight: 700; }
+.cmp-total__vals { font-size: 0.85rem; color: var(--text-2); }
+.cmp-total__vals b { color: var(--text); }
+.cmp-delta { font-size: 0.75rem; font-weight: 800; color: var(--text-3); }
+.cmp-delta.is-up { color: var(--green); }
+.cmp-delta.is-down { color: var(--error); }
+.cmp-verdict { color: var(--text-2); font-size: 0.85rem; text-align: center; margin: 0.8rem 0; }
+.cmp-verdict b { color: var(--text); }
+.cmp-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+.cmp-list { list-style: none; margin: 0; padding: 0; }
+.cmp-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem; border-radius: 6px; cursor: pointer; min-width: 0; min-height: 3.6rem; }
+.cmp-row:hover, .cmp-row:focus-visible { background: var(--card-hover); }
+.cmp-rank { width: 1.3rem; flex-shrink: 0; text-align: right; color: var(--text-3); font-weight: 700; font-size: 0.85rem; }
+.cmp-row .avatar--cover { flex-shrink: 0; width: 40px; height: 40px; }
+.cmp-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.cmp-text .track-name, .cmp-text .track-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-meta { display: flex; flex-wrap: wrap; gap: 0.15rem 0.5rem; align-items: center; font-size: 0.75rem; color: var(--text-2); }
+.cmp-badge { font-weight: 800; color: var(--text-3); white-space: nowrap; }
+.cmp-badge.is-up { color: var(--green); }
+.cmp-badge.is-down { color: var(--error); }
+.cmp-badge.is-new { color: #000; background: var(--green); border-radius: 999px; padding: 0 0.4rem; }
+.cmp-row.is-dropped .avatar--cover, .cmp-row.is-dropped .track-name { opacity: 0.6; }
+@media (max-width: 560px) {
+  .cmp-cols { gap: 0.4rem; }
+  .cmp-picks { gap: 0.35rem; }
+  .cmp-select { padding: 0.5rem 0.3rem 0.5rem 0.6rem; border-radius: 10px; letter-spacing: -0.03em; }
+  .cmp-row { gap: 0.35rem; padding: 0.35rem 0.1rem; }
+  .cmp-row .avatar--cover { display: none; }
+  .cmp-rank { width: 1.1rem; }
+  .cmp-total__vals { font-size: 0.72rem; }
+}
+
+/* ── Wyścig wykonawców ───────────────────────────────────── */
+.race-body { --row: 46px; display: flex; flex-direction: column; gap: 1rem; }
+.race-controls { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 0.9rem; }
+.race-play { width: 48px; height: 48px; border: none; border-radius: 50%; background: var(--green); color: #000; display: inline-grid; place-items: center; cursor: pointer; transition: transform 0.1s, background 0.15s; }
+.race-play .ico { width: 1.5rem; height: 1.5rem; }
+.race-play:hover { background: #3be477; }
+.race-play:active { transform: scale(0.94); }
+.race-date { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+.race-speed { min-width: 3.4rem; min-height: 2.5rem; justify-content: center; text-align: center; }
+.race-time { grid-column: 1 / -1; }
+.race-slider { --p: 100%; -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 32px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+.race-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--green) var(--p), #535353 var(--p)); }
+.race-slider::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--green) var(--p), #535353 var(--p)); }
+.race-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); }
+.race-slider::-moz-range-thumb { width: 20px; height: 20px; border: none; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); }
+.race-ticks { position: relative; height: 1rem; margin: 0 10px; font-size: 0.72rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.race-ticks span { position: absolute; transform: translateX(-50%); }
+.race-stage { position: relative; height: calc(var(--row) * 10); overflow: hidden; contain: strict; }
+.race-row {
+  position: absolute; inset: 0 0 auto; height: var(--row); width: 100%; border: none; background: transparent; text-align: left; cursor: pointer; padding: 0 0.25rem;
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) 7.5rem; grid-template-rows: 20px 8px; align-content: center; gap: 3px 0.7rem; will-change: transform; contain: strict;
+}
+.race-row:focus-visible { outline-offset: -2px; border-radius: 6px; }
+.race-pic { grid-row: 1 / -1; align-self: center; height: 36px; }
+.race-name { font-size: 0.92rem; font-weight: 700; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.race-val { font-size: 0.82rem; line-height: 20px; color: var(--text-2); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.race-track { grid-column: 2 / -1; overflow: hidden; border-radius: 0 4px 4px 0; }
+.race-bar { display: block; height: 100%; background: #7a7a7a; border-radius: 0 4px 4px 0; transform: translateX(-100%); }
+@media (hover: hover) { .race-row:hover .race-name { text-decoration: underline; } }
+@media (max-width: 600px) { .race-ticks .is-minor { display: none; } }
