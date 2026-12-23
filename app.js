@@ -50,15 +50,14 @@
     recordsKind: 'artist',
     taTab: 'artists', // zakładka Top: wykonawcy / utwory / albumy
     discoverKind: 'artist',
-    discoverMore: false,
+    listLevel: {}, // które „Pokaż więcej” rozwinięto: nazwa listy -> stopień z listSteps()
     saveWarning: '',
     importNote: '',
     cloudMsg: null, // { text, warn } — komunikat o zapisie na GitHubie
     cloudBusy: false,
-    showMore: false, // topki: 10 pozycji albo 25
     topSmooth: 'avg', // 'avg' = średnia ruchoma (domyślnie), 'exact' = dokładnie
     topWindow: null, // długość okna średniej w okresach; null = domyślna dla jednostki
-    recentCount: 10,
+    recentCount: 0, // 0 = tyle, ile na start (telefon 3, komputer 10)
     recentDay: '', // 'RRRR-MM-DD' albo pusty = wszystkie dni
     topMode: 'ms', // Ranking w czasie: 'ms' = minuty, 'rank' = pozycja w rankingu
     compare: [], // dodatkowi wykonawcy na wykresie w karcie wykonawcy
@@ -633,6 +632,41 @@
     return `<span class="delta ${d > 0 ? 'delta--up' : 'delta--down'}" title="Poprzednio miejsce ${before}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>`;
   }
 
+  // ─────────────────────────────────────────────────────── „POKAŻ WIĘCEJ”
+  const isPhone = () => window.matchMedia('(max-width: 900px)').matches;
+  /** Ile pozycji pokazują kolejne stopnie listy. Na telefonie zaczynamy od 3, żeby strona była krótka. */
+  function listSteps(list) {
+    const phone = isPhone();
+    if (list === 'top-artist') return [9, 27]; // siatka 3 × 3
+    if (list === 'records') return phone ? [3, 5] : [5];
+    const last = list === 'discover' ? 40 : 25;
+    return phone ? [3, 10, last] : [10, last];
+  }
+  const listLevel = (list) => Math.min(state.listLevel[list] || 0, listSteps(list).length - 1);
+  const listLimit = (list) => listSteps(list)[listLevel(list)];
+  function moreButtons(list, total) {
+    const steps = listSteps(list);
+    const level = listLevel(list);
+    const btn = (dir, text) => `<button type="button" class="more-btn" data-list="${list}" data-dir="${dir}">${text}</button>`;
+    const html = (level < steps.length - 1 && total > steps[level] ? btn('more', 'Pokaż więcej') : '')
+      + (level > 0 && total > steps[0] ? btn('less', 'Pokaż mniej') : '');
+    return html ? `<div class="more-wrap">${html}</div>` : '';
+  }
+  /** Rozwija lub zwija listę. Animują się tylko nowe wiersze; po zwinięciu wracamy do początku sekcji. */
+  function resizeList(section, rerender, collapse) {
+    const lists = () => [...section.querySelectorAll('ol, .artist-grid')];
+    const before = lists().map((l) => l.children.length);
+    rerender();
+    if (collapse) {
+      if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: 'start' });
+      return;
+    }
+    lists().forEach((l, i) => [...l.children].slice(before[i]).forEach((row, k) => {
+      row.classList.add('is-added');
+      row.style.setProperty('--d', `${Math.min(k, 8) * 25}ms`);
+    }));
+  }
+
   /** Lista w stylu tracklisty: numer, okładka, tytuł + wykonawca, wartość. */
   function trackList(items, kind, prev) {
     if (!items.length) return '<p class="no-data">Brak odsłuchów w tym zakresie.</p>';
@@ -657,19 +691,18 @@
   }
 
   function renderTops(slice) {
-    const limit = state.showMore ? 25 : 10;
-    const opts = { sortBy: state.sortBy, limit };
-    const more = (n, min = 10) => (n > min ? `<button type="button" class="more-btn" data-more>${state.showMore ? 'Pokaż mniej' : 'Pokaż więcej'}</button>` : '');
-    const artists = A.top(slice, 'artist', { ...opts, limit: state.showMore ? 27 : 9 });
-    const tracks = A.top(slice, 'track', opts);
-    const albums = A.top(slice, 'album', opts);
-    const total = (kind) => A.top(slice, kind, { sortBy: state.sortBy, limit: 0 }).length;
-    document.getElementById('top-artists').innerHTML = artistGrid(artists, previousRanks('artist'));
-    document.getElementById('top-artists-more').innerHTML = more(total('artist'), 9);
-    document.getElementById('top-tracks').innerHTML = trackList(tracks, 'track', previousRanks('track')) + more(total('track'));
-    document.getElementById('top-albums').innerHTML = trackList(albums, 'album', previousRanks('album')) + more(total('album'));
-    const sig = `${dataSig()}|${state.showMore}`;
-    ['top-artists', 'top-tracks', 'top-albums'].forEach((id) => enter(document.getElementById(id), sig));
+    const topOf = (kind) => {
+      const all = A.top(slice, kind, { sortBy: state.sortBy, limit: 0 });
+      return { items: all.slice(0, listLimit(`top-${kind}`)), more: moreButtons(`top-${kind}`, all.length) };
+    };
+    const artists = topOf('artist');
+    const tracks = topOf('track');
+    const albums = topOf('album');
+    document.getElementById('top-artists').innerHTML = artistGrid(artists.items, previousRanks('artist'));
+    document.getElementById('top-artists-more').innerHTML = artists.more;
+    document.getElementById('top-tracks').innerHTML = trackList(tracks.items, 'track', previousRanks('track')) + tracks.more;
+    document.getElementById('top-albums').innerHTML = trackList(albums.items, 'album', previousRanks('album')) + albums.more;
+    ['top-artists', 'top-tracks', 'top-albums'].forEach((id) => enter(document.getElementById(id), dataSig()));
   }
 
   // ─────────────────────────────────────────────────────── REKORDY
@@ -712,11 +745,11 @@
     const nowLabel = !now ? '' : now.week === thisWeek && to > Date.now() ? 'Nr 1 w tym tygodniu'
       : now.week === lastWeek ? `Nr 1 w ostatnim tygodniu ${periodName}` : `Ostatni nr 1 ${state.range === 'year' ? `w ${state.year}` : 'w tym okresie'}`;
     const nowSub = now ? `${now.run > 1 ? `${plWeeks(now.run)} z rzędu · ` : ''}${state.sortBy === 'plays' ? `${nf.format(now.plays)} odtw.` : `${nf.format(minutes(now.ms))} min`} w tygodniu od ${fmtDate(now.week)}` : '';
-    const leaders = r.leaders.map((l, i) => `<li class="rec-row" data-artist="${esc(l.artist)}"${itm(l)} tabindex="0" role="button">
+    const leaders = r.leaders.slice(0, listLimit('records')).map((l, i) => `<li class="rec-row" data-artist="${esc(l.artist)}"${itm(l)} tabindex="0" role="button">
         <span class="track-rank">${i + 1}</span>
         <span class="track-text"><span class="track-name">${esc(l.name)}</span>${sub(l)}</span>
         <span class="rec-val"><b>${plWeeks(l.weeks)}</b><small>najdłużej z rzędu: ${l.longest}</small></span></li>`).join('');
-    const peaks = r.peaks.map((p, i) => `<li class="rec-row" data-artist="${esc(p.artist)}"${itm(p)} tabindex="0" role="button">
+    const peaks = r.peaks.slice(0, listLimit('records')).map((p, i) => `<li class="rec-row" data-artist="${esc(p.artist)}"${itm(p)} tabindex="0" role="button">
         <span class="track-rank">${i + 1}</span>
         <span class="track-text"><span class="track-name">${esc(p.name)}</span><span class="track-sub">${kind === 'track' ? `${esc(p.artist)} · ` : ''}${fmtWeek(p.week)}</span></span>
         <span class="rec-val"><b>${state.sortBy === 'plays' ? `${nf.format(p.plays)} odtw.` : `${nf.format(minutes(p.ms))} min`}</b><small>${state.sortBy === 'plays' ? `${nf.format(minutes(p.ms))} min` : `${nf.format(p.plays)} odtw.`}</small></span></li>`).join('');
@@ -736,7 +769,8 @@
       </button>
       </div>
       <div class="rec-col"><h3 class="sub-title">Najwięcej tygodni na nr 1</h3><ol class="rec-list rec-list--compact">${leaders}</ol></div>
-      <div class="rec-col"><h3 class="sub-title">Największe tygodnie</h3><ol class="rec-list">${peaks}</ol></div>`;
+      <div class="rec-col"><h3 class="sub-title">Największe tygodnie</h3><ol class="rec-list">${peaks}</ol></div>
+      ${moreButtons('records', Math.max(r.leaders.length, r.peaks.length))}`;
     enter(el, `${dataSig()}|${kind}`);
   }
 
@@ -782,7 +816,11 @@
       b.setAttribute('aria-pressed', String(b.dataset.kind === state.discoverKind));
     });
     const kind = state.discoverKind;
-    const unit = pickUnit(null, from, to);
+    // Najwyżej ok. 60 słupków — przy większej liczbie robią się z nich szpilki.
+    const days = (to - from) / 86_400_000;
+    let unit = pickUnit(null, from, to);
+    if (unit === 'day' && days > 60) unit = 'week';
+    if (unit === 'week' && days > 60 * 7) unit = 'month';
     const d = A.discoveries(state.rows, slice, from, to, kind, { unit });
     const el = document.getElementById('discover-body');
     const noun = kind === 'artist' ? ['nowy wykonawca', 'nowych wykonawców', 'nowych wykonawców'] : ['nowy utwór', 'nowe utwory', 'nowych utworów'];
@@ -792,7 +830,7 @@
       enter(document.getElementById('sec-discover'), dataSig());
       return;
     }
-    const rows = d.list.slice(0, state.discoverMore ? 40 : 10).map((it, i) => {
+    const rows = d.list.slice(0, listLimit('discover')).map((it, i) => {
       const attrs = kind === 'artist' ? `data-artist="${esc(it.name)}" title="Pokaż wykres: ${esc(it.name)}"` : `data-artist="${esc(it.artist)}" data-item="track" data-key="${encodeURIComponent(it.key)}" title="Szczegóły: ${esc(it.name)}"`;
       const av = kind === 'artist' ? artistAvatar(it.name, 'avatar--cover') : coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, 'avatar--cover');
       return `<li class="track-row" ${attrs} tabindex="0" role="button">
@@ -803,8 +841,12 @@
     el.innerHTML = `<p class="discover-count"><b>${nf.format(d.count)}</b> ${plural(d.count)}${d.warmup ? ' <small>(bez pierwszych 30 dni historii)</small>' : ''}</p>
       <div class="discover-cols"><div id="discover-chart" aria-label="Odkrycia w czasie"></div>
       <div><h3 class="sub-title">Najchętniej słuchane z nowych</h3><ol class="tracklist">${rows}</ol>
-      ${d.count > 10 ? `<button type="button" class="more-btn" data-discover-more>${state.discoverMore ? 'Pokaż mniej' : 'Pokaż więcej'}</button>` : ''}</div></div>`;
-    C.lineChart(document.getElementById('discover-chart'), { buckets: d.buckets, unit, area: true, count: true, height: 220, series: [{ name: kind === 'artist' ? 'Nowi wykonawcy' : 'Nowe utwory', color: SPOTIFY_GREEN, values: d.values }] });
+      ${moreButtons('discover', d.list.length)}</div></div>`;
+    // „Pokaż więcej” przerysowuje listę — wykres rośnie od zera tylko przy nowych danych.
+    const chartSig = `${dataSig()}|${kind}`;
+    const fresh = el.dataset.chartSig !== chartSig;
+    el.dataset.chartSig = chartSig;
+    C.lineChart(document.getElementById('discover-chart'), { buckets: d.buckets, unit, bars: true, count: true, animate: fresh, height: isPhone() ? 170 : 220, series: [{ name: kind === 'artist' ? 'Nowi wykonawcy' : 'Nowe utwory', color: SPOTIFY_GREEN, values: d.values }] });
     enter(document.getElementById('sec-discover'), dataSig());
   }
   let lastDiscoverArgs = null;
@@ -842,15 +884,17 @@
       if (r.t < dFrom) break;
       if (r.ms >= 30_000) all.push(r);
     }
-    const out = all.slice(0, state.recentCount);
+    const base = isPhone() ? 3 : 10;
+    const count = Math.max(state.recentCount, base);
+    const out = all.slice(0, count);
     const when = (r) => (state.recentDay ? new Date(r.t).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : agoLabel(r.t));
     el.innerHTML = out.length ? `<ol class="tracklist">${out.map((r) => `<li class="track-row track-row--recent" data-artist="${esc(r.artist)}" data-item="track" data-key="${encodeURIComponent(A.keyOf('track', r))}" tabindex="0" role="button" title="Szczegóły: ${esc(r.track)}">
         ${coverAvatar(`${r.track} ${r.artist}`, r.artist, r.album, 'avatar--cover')}
         <span class="track-text"><span class="track-name">${esc(r.track)}</span><span class="track-sub">${esc(r.artist)}</span></span>
         <span class="track-val track-val--when">${when(r)}</span></li>`).join('')}</ol>` : `<p class="no-data">${state.recentDay ? 'Brak odsłuchów tego dnia.' : 'Brak odsłuchów.'}</p>`;
     more.innerHTML = (all.length > out.length ? `<button type="button" class="more-btn" data-more-recent="more">Pokaż więcej (${out.length} z ${nf.format(all.length)})</button>` : '')
-      + (state.recentCount > 10 && out.length > 10 ? '<button type="button" class="more-btn" data-more-recent="less">Zwiń do 10</button>' : '');
-    enter(el, `${state.slot}|${state.recentDay}|${state.recentCount}|${out.length ? out[0].t : 0}`);
+      + (count > base && out.length > base ? '<button type="button" class="more-btn" data-more-recent="less">Pokaż mniej</button>' : '');
+    enter(el, `${state.slot}|${state.recentDay}|${out.length ? out[0].t : 0}`);
   }
 
   // ─────────────────────────────────────────────────────── LEGENDY (wspólne)
@@ -1870,19 +1914,21 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setPop(false); });
     document.getElementById('recent-day').addEventListener('change', (e) => {
       state.recentDay = e.target.value;
-      state.recentCount = 10;
+      state.recentCount = 0;
       renderRecent();
     });
     document.getElementById('recent-day-clear').addEventListener('click', () => {
       state.recentDay = '';
-      state.recentCount = 10;
+      state.recentCount = 0;
       renderRecent();
     });
     document.getElementById('recent-more').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-more-recent]');
       if (!b) return;
-      state.recentCount = b.dataset.moreRecent === 'less' ? 10 : state.recentCount + 25;
-      renderRecent();
+      const less = b.dataset.moreRecent === 'less';
+      const shown = document.querySelectorAll('#recent-list li').length;
+      state.recentCount = less ? 0 : shown < 10 ? 10 : shown + 25;
+      resizeList(document.getElementById('sec-recent'), renderRecent, less);
     });
     document.getElementById('top-unit').addEventListener('click', (e) => {
       const b = e.target.closest('button');
@@ -1914,21 +1960,25 @@
     }
 
     document.getElementById('state-data').addEventListener('click', (e) => {
-      if (!e.target.closest('[data-more]')) return;
-      state.showMore = !state.showMore;
-      const { from, to } = currentBounds();
-      renderTops(sliceOf(state.rows, from, to));
+      const b = e.target.closest('button[data-list]');
+      if (!b) return;
+      const { list, dir } = b.dataset;
+      state.listLevel[list] = dir === 'less' ? 0 : listLevel(list) + 1;
+      const rerender = list === 'records' ? renderRecords : list === 'discover' ? renderDiscover : () => {
+        const { from, to } = currentBounds();
+        renderTops(sliceOf(state.rows, from, to));
+      };
+      resizeList(b.closest('.section'), () => rerender(), dir === 'less');
     });
 
     document.getElementById('discover-kind').addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
       state.discoverKind = b.dataset.kind;
-      state.discoverMore = false;
+      state.listLevel.discover = 0;
       renderDiscover();
     });
     document.getElementById('discover-body').addEventListener('click', (e) => {
-      if (e.target.closest('[data-discover-more]')) { state.discoverMore = !state.discoverMore; renderDiscover(); return; }
       if (pickItem(e)) return;
       const el = e.target.closest('[data-artist]');
       if (el) selectArtist(el.dataset.artist, true);
