@@ -50,3 +50,13 @@ test('loader: błąd sieci nie zapisuje „braku”, kolejna próba możliwa', a
   assert.equal(n, 2);
   assert.equal(l.artist('Ala'), 'u');
 });
+
+test('dominantColor: przeważający odcień, szarość bez koloru, kontrast pod biały tekst', () => {
+  const px = (...list) => list.flatMap(([n, r, g, b]) => Array.from({ length: n }, () => [r, g, b, 255]).flat());
+  const { dominantColor } = require('./art.js');
+  const red = dominantColor(px([60, 200, 30, 30], [20, 30, 60, 200], [40, 10, 10, 10]));
+  assert.ok(red.h < 15 || red.h > 345);
+  assert.equal(dominantColor(px([50, 120, 120, 120], [50, 240, 240, 240])).s, 0);
+  assert.ok(dominantColor(px([50, 255, 240, 40])).l < 0.3); // jasny żółty przyciemniony
+  assert.equal(dominantColor([]), null);
+});

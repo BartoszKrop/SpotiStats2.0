@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
-    <link rel="stylesheet" href="./styles.css?v=35" />
+    <link rel="stylesheet" href="./styles.css?v=36" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -30,6 +30,7 @@
         <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
         <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
         <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1-.5 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
         <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 17.5h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
         <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="3.4" stroke-dasharray="3.2 3.2" stroke-linecap="round" transform="rotate(-11 12 12)"/><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></symbol>
         <symbol id="i-reorder" viewBox="0 0 24 24"><path d="M8 4v16M8 4 4.5 7.5M8 4l3.5 3.5M16 20V4m0 16-3.5-3.5M16 20l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -208,7 +209,7 @@
 
           <section id="kpi-row" class="kpi-row" aria-label="Podsumowanie"></section>
 
-          <section id="sec-top" class="section" data-tab="artists">
+          <section id="sec-top" class="section card" data-tab="artists">
             <div class="section-head">
               <h2 class="section-title">Top</h2>
               <div class="seg" id="ta-tabs" role="tablist" aria-label="Wykonawcy, utwory czy albumy">
@@ -492,29 +493,29 @@
         <div class="sheet__bar">
           <button type="button" class="icon-btn" data-sheet-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span class="sr-only">Zamknij</span></button>
           <span class="sheet__title" id="sheet-title"></span>
+          <div class="combo combo--search" id="artist-combo">
+            <input id="artist-search" class="field-input" data-combo="artist" aria-label="Szukaj innego wykonawcy" title="Szukaj innego wykonawcy" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" />
+            <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+          </div>
+          <datalist id="artist-list"></datalist>
         </div>
         <div id="sheet-slot" class="sheet__body">
-          <section class="section card" id="artist-card">
-            <div class="section-head">
-              <h2 class="section-title">Wykonawca w czasie</h2>
-              <div class="card-controls">
-                <div class="combo">
-                  <input id="artist-search" class="field-input" data-combo="artist" placeholder="Wybierz albo wpisz wykonawcę…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" />
-                  <svg class="combo-caret" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </div>
-                <datalist id="artist-list"></datalist>
-                <div class="seg" id="artist-span" role="group" aria-label="Okres wykresu">
+          <section class="card" id="artist-card">
+            <div id="artist-top"></div>
+            <div class="block-head">
+              <h4 class="sub-title">Słuchanie w czasie</h4>
+              <div class="block-controls">
+                <div class="seg seg--sm" id="artist-span" role="group" aria-label="Okres">
                   <button type="button" data-span="all">Cały czas</button>
                   <button type="button" data-span="range">Wybrany zakres</button>
                 </div>
-                <div class="seg" id="artist-unit" role="group" aria-label="Agregacja">
+                <div class="seg seg--sm" id="artist-unit" role="group" aria-label="Agregacja">
                   <button type="button" data-unit="day">Dni</button>
-                  <button type="button" data-unit="week">Tygodnie</button>
-                  <button type="button" data-unit="month">Miesiące</button>
+                  <button type="button" data-unit="week">Tyg.</button>
+                  <button type="button" data-unit="month">Mies.</button>
                 </div>
               </div>
             </div>
-            <div id="artist-top"></div>
             <div id="artist-body"></div>
           </section>
           <div id="item-card" class="card item-card hidden"></div></div>
@@ -522,13 +523,13 @@
     </div>
 
     <script src="./jszip.min.js"></script>
-    <script src="./analytics.js?v=32"></script>
-    <script src="./charts.js?v=31"></script>
-    <script src="./art.js?v=30"></script>
+    <script src="./analytics.js?v=36"></script>
+    <script src="./charts.js?v=36"></script>
+    <script src="./art.js?v=36"></script>
     <script src="./crypt.js?v=1"></script>
     <script src="./cloud.js?v=30"></script>
     <script src="./live.js?v=31"></script>
     <script src="./race.js?v=1"></script>
-    <script src="./app.js?v=35"></script>
+    <script src="./app.js?v=36"></script>
   </body>
 </html>
