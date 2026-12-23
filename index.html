@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
-    <link rel="stylesheet" href="./styles.css?v=33" />
+    <link rel="stylesheet" href="./styles.css?v=35" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -236,7 +236,7 @@
               </div>
             </div>
             <div id="records-body" class="records"></div>
-            <p class="hint">Nr 1 liczony tygodniami (poniedziałek–niedziela) w wybranym okresie. Tydzień bez odsłuchów przerywa serię. Kliknij, żeby otworzyć kartę wykonawcy.</p>
+            <details class="hint how"><summary>Jak to liczymy?</summary><p>Nr 1 liczony tygodniami (poniedziałek–niedziela) w wybranym okresie. Tydzień bez odsłuchów przerywa serię. Kliknij, żeby otworzyć kartę wykonawcy.</p></details>
           </section>
 
           <section id="sec-when" class="section card">
@@ -259,7 +259,7 @@
               </div>
             </div>
             <div id="discover-body" class="discover"></div>
-            <p class="hint">Odkrycie to ktoś lub coś, co pierwszy raz odtworzyłeś (min. 30 s) w tym okresie. Pierwszych 30 dni całej historii nie liczymy, bo wtedy „nowe” jest wszystko. Kliknij, żeby otworzyć kartę.</p>
+            <details class="hint how"><summary>Jak to liczymy?</summary><p>Odkrycie to ktoś lub coś, co pierwszy raz odtworzyłeś (min. 30 s) w tym okresie. Pierwszych 30 dni całej historii nie liczymy, bo wtedy „nowe” jest wszystko. Kliknij, żeby otworzyć kartę.</p></details>
           </section>
 
           <section id="sec-obsess" class="section card">
@@ -523,12 +523,12 @@
 
     <script src="./jszip.min.js"></script>
     <script src="./analytics.js?v=32"></script>
-    <script src="./charts.js?v=30"></script>
+    <script src="./charts.js?v=31"></script>
     <script src="./art.js?v=30"></script>
     <script src="./crypt.js?v=1"></script>
     <script src="./cloud.js?v=30"></script>
     <script src="./live.js?v=31"></script>
     <script src="./race.js?v=1"></script>
-    <script src="./app.js?v=33"></script>
+    <script src="./app.js?v=35"></script>
   </body>
 </html>
