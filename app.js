@@ -336,13 +336,20 @@
   const warming = new Set();
   function scheduleRender() {
     clearTimeout(renderTimer);
-    renderTimer = setTimeout(() => render(), 400);
+    renderTimer = setTimeout(() => render(), 800);
   }
-  function warm(url) {
-    if (warming.has(url)) return;
-    warming.add(url);
-    preloadImages([url], 1, 8000).then(() => { if (state.imagesReady.has(url)) scheduleRender(); });
+  /** Inicjały od razu, zdjęcie wjeżdża płynnie, gdy się wczyta (już wczytane — bez mignięcia przy przerysowaniu). */
+  function imgAvatar(url, name, cls) {
+    const ready = state.imagesReady.has(url) ? ' class="is-in"' : '';
+    return `<span class="avatar avatar--img ${cls}" style="--h:${hueOf(name)}" aria-hidden="true"><img${ready} src="${esc(url)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />${esc(initials(name))}</span>`;
   }
+  document.addEventListener('load', (e) => {
+    const im = e.target;
+    if (im && im.tagName === 'IMG' && im.parentNode && im.parentNode.classList && im.parentNode.classList.contains('avatar--img')) {
+      state.imagesReady.add(im.getAttribute('src'));
+      im.classList.add('is-in');
+    }
+  }, true);
   try {
     if (window.SpotiArt) art = SpotiArt.createLoader({ storage: window.localStorage, onChange: scheduleRender });
   } catch { art = null; }
@@ -350,14 +357,14 @@
   /** Zdjęcie wykonawcy, jeśli automat je zdobył — inaczej kolorowe inicjały. */
   function artistAvatar(name, cls = '') {
     const img = state.images.get(String(name).toLowerCase()) || (art && !isDemo() ? art.artist(name) : null);
-    if (!img || !state.imagesReady.has(img)) { if (img) warm(img); return avatar(name, cls); }
-    return `<span class="avatar avatar--img ${cls}" style="--h:${hueOf(name)}" aria-hidden="true"><img src="${esc(img)}" alt="" decoding="sync" referrerpolicy="no-referrer" onerror="this.remove()" />${esc(initials(name))}</span>`;
+    if (!img) return avatar(name, cls);
+    return imgAvatar(img, name, cls);
   }
   /** Okładka albumu (utworu / albumu), jeśli automat ją zdobył — inaczej kolorowe inicjały. */
   function coverAvatar(title, artist, album, cls = '') {
     const img = album ? state.covers.get(`${String(artist).toLowerCase()}|${String(album).toLowerCase()}`) || (art && !isDemo() ? art.cover(artist, album) : null) : null;
-    if (!img || !state.imagesReady.has(img)) { if (img) warm(img); return avatar(title, cls); }
-    return `<span class="avatar avatar--img ${cls}" style="--h:${hueOf(title)}" aria-hidden="true"><img src="${esc(img)}" alt="" decoding="sync" referrerpolicy="no-referrer" onerror="this.remove()" />${esc(initials(title))}</span>`;
+    if (!img) return avatar(title, cls);
+    return imgAvatar(img, title, cls);
   }
   /** Wczytuje zdjęcia w tle; strona przerysowuje się raz, gdy są gotowe (nie co zdjęcie). */
   function preloadImages(urls, limit = 200, timeoutMs = 6000) {
@@ -390,7 +397,7 @@
   function accountAvatar(slot, name, cls = '') {
     const img = profileOf(slot).avatar;
     if (!img) return avatar(name, cls);
-    return `<span class="avatar avatar--img ${cls}" aria-hidden="true"><img src="${esc(img)}" alt="" decoding="async" /></span>`;
+    return `<span class="avatar avatar--img ${cls}" aria-hidden="true"><img class="is-in" src="${esc(img)}" alt="" decoding="async" /></span>`;
   }
 
   function accountName(slot) {
@@ -564,7 +571,7 @@
     const demo = state.meta && state.meta.demo;
     const prof = demo ? {} : profileOf(state.slot);
     const av = prof.avatar
-      ? `<button type="button" id="hero-avatar" class="avatar avatar--xl avatar--img hero-avatar-btn" data-edit-profile title="Edytuj profil"><img src="${esc(prof.avatar)}" alt="" /></button>`
+      ? `<button type="button" id="hero-avatar" class="avatar avatar--xl avatar--img hero-avatar-btn" data-edit-profile title="Edytuj profil"><img class="is-in" src="${esc(prof.avatar)}" alt="" /></button>`
       : `<button type="button" id="hero-avatar" class="avatar avatar--xl hero-avatar-btn" style="--h:${hueOf(name)}" data-edit-profile title="Edytuj profil">${esc(initials(name))}</button>`;
     const avEl = document.getElementById('hero-avatar');
     if (avEl.dataset.sig !== av) { avEl.outerHTML = av; document.getElementById('hero-avatar').dataset.sig = av; }
@@ -577,7 +584,7 @@
       const { from, to } = currentBounds();
       const topA = A.top(sliceOf(state.rows, from, to), 'artist', { sortBy: state.sortBy, limit: 1 })[0];
       const img = topA && (state.images.get(topA.name.toLowerCase()) || (art && !isDemo() ? art.artist(topA.name) : null));
-      if (img && state.imagesReady.has(img)) { cover = img; blurred = true; }
+      if (img) { cover = img; blurred = true; }
     }
     hero.classList.toggle('has-cover', Boolean(cover));
     hero.classList.toggle('cover-blur', blurred);
@@ -2067,8 +2074,8 @@
     try {
       state.images = await L.loadArtistImages();
       state.covers = await L.loadAlbumCovers().catch(() => new Map());
-      await preloadImages([...state.images.values(), ...state.covers.values()], 300);
-      if (state.imagesReady.size) render();
+      render(); // zdjęcia wjeżdżą same, bez przerysowywania całej strony po ich wczytaniu
+      preloadImages([...state.images.values(), ...state.covers.values()], 300, 15000);
     } catch { /* bez zdjęć — zostają inicjały */ }
   }
 
