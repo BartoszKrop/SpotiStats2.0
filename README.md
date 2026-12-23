@@ -12,6 +12,7 @@ Statystyki słuchania Spotify w stylu stats.fm, liczone z **pełnego eksportu hi
   7/28 dni i pół roku liczone są wstecz od **ostatniego odsłuchu w danych** (eksport bywa sprzed kilku tygodni, więc „od dziś” dawałoby pusto).
 - **Top 10** wykonawców, utworów i albumów — sortowanie wg czasu albo wg liczby odtworzeń.
 - **Ranking w czasie** — przełącznik Minuty / Pozycja (miejsce w rankingu w każdym okresie); wykres liniowy minut słuchania (dni / tygodnie / miesiące) dla top 10 wykonawców albo utworów z wybranego zakresu; legenda pozwala włączać i wyłączać linie.
+- **Wyścig wykonawców** — animowane słupki top 10 przez całą historię: odtwarzanie, suwak czasu, prędkość, suma od początku albo z ostatnich 12 miesięcy.
 - **Na szczycie** — kto jest nr 1 w tym tygodniu, najdłuższa seria na nr 1, najwięcej tygodni na szczycie i największe tygodnie (wykonawcy albo utwory).
 - **Hasło do strony** — pierwsze wejście na danym urządzeniu pyta o hasło (z podpowiedzią), potem przeglądarka je pamięta. Wszystkie pliki na gałęzi `dane` są zaszyfrowane tym hasłem (AES-256-GCM, klucz z PBKDF2), więc bez niego nie da się ich odczytać ani ze strony, ani z repo. „Zapomnij hasło” w menu „⋯” blokuje urządzenie z powrotem.
 - **Logowanie na konto** — po haśle ekran „Kto słucha?”: wybierasz osobę i widzisz tylko jej statystyki; „Zmień konto” (w menu „⋯” albo klik w awatar) wraca do wyboru.
@@ -79,6 +80,7 @@ node --test
 | `analytics.js` | czyste funkcje: normalizacja, zakresy, topki, osie czasu |
 | `charts.js` | wykres liniowy w SVG |
 | `sw.js` | service worker: otwieranie z pamięci urządzenia i działanie offline |
+| `race.js` | animacja „Wyścigu wykonawców” |
 | `jszip.min.js` | odczyt .zip (lokalnie, bez CDN) |
 | `live.js` | odczyt dociągniętych odsłuchów z gałęzi `dane`, ekran hasła (klucz) |
 | `crypt.js`, `szyfr.json` | szyfrowanie danych hasłem (przeglądarka i automat) |

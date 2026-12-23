@@ -402,3 +402,26 @@ test('compareRanks: awanse, spadki, nowości i wypadnięcia z topki', () => {
   assert.deepEqual(c.entered.map((e) => e.name), ['Ewa']);
   assert.deepEqual(A.compareRanks([], after, 'artist', { limit: 2 }).b.map((e) => e.status), ['new', 'new']);
 });
+
+test('raceFrames: ostatnia klatka zgadza się z topką całej historii, okno roczne gubi stare odsłuchy', () => {
+  const D = 86_400_000;
+  const t0 = new Date(2020, 0, 6, 12).getTime();
+  const mk = (day, artist, ms = 200000) => ({ t: t0 + day * D, artist, track: 'x', album: '', uri: '', ms });
+  const rows = [];
+  for (let d = 0; d < 800; d++) {
+    rows.push(mk(d, d < 200 ? 'Dawny' : 'Nowy', d < 200 ? 900000 : 200000));
+    rows.push(mk(d, `Tło ${d % 7}`, 40000 + (d % 7) * 1000), mk(d, 'Krótki', 1000));
+  }
+  const total = A.raceFrames(rows, { depth: 3 });
+  assert.ok(total.times.every((t, i) => !i || t > total.times[i - 1]));
+  assert.equal(total.times.at(-1), rows.at(-1).t);
+  const end = (d) => d.artists.map((a) => [a.name, a.values.at(-1)]).sort((a, b) => b[1] - a[1]);
+  assert.deepEqual(end(total).slice(0, 3), A.top(rows, 'artist', { limit: 3 }).map((x) => [x.name, x.ms]));
+  const year = A.raceFrames(rows, { depth: 3, mode: 'year' });
+  assert.equal(year.artists.find((a) => a.name === 'Dawny').values.at(-1), 0);
+  assert.equal(end(year)[0][0], 'Nowy');
+  const plays = A.raceFrames(rows, { sortBy: 'plays', depth: 20 });
+  assert.ok(!plays.artists.some((a) => a.name === 'Krótki'));
+  assert.equal(plays.artists.find((a) => a.name === 'Nowy').values.at(-1), 600);
+  assert.deepEqual(A.raceFrames([]), { times: [], artists: [] });
+});
