@@ -47,6 +47,7 @@
     artist: '',
     artistSpan: 'range', // wykres wykonawcy domyślnie trzyma się wybranego okresu
     artistUnit: null,
+    artistMore: false, // karta wykonawcy: 10 utworów albo wszystkie
     recordsKind: 'artist',
     taTab: 'artists', // zakładka Top: wykonawcy / utwory / albumy
     discoverKind: 'artist',
@@ -359,14 +360,16 @@
   } catch { art = null; }
 
   /** Zdjęcie wykonawcy, jeśli automat je zdobył — inaczej kolorowe inicjały. */
+  const artistUrl = (name) => state.images.get(String(name).toLowerCase()) || (art && !isDemo() ? art.artist(name) : null);
   function artistAvatar(name, cls = '') {
-    const img = state.images.get(String(name).toLowerCase()) || (art && !isDemo() ? art.artist(name) : null);
+    const img = artistUrl(name);
     if (!img) return avatar(name, cls);
     return imgAvatar(img, name, cls);
   }
   /** Okładka albumu (utworu / albumu), jeśli automat ją zdobył — inaczej kolorowe inicjały. */
+  const coverUrl = (artist, album) => (album ? state.covers.get(`${String(artist).toLowerCase()}|${String(album).toLowerCase()}`) || (art && !isDemo() ? art.cover(artist, album) : null) : null);
   function coverAvatar(title, artist, album, cls = '') {
-    const img = album ? state.covers.get(`${String(artist).toLowerCase()}|${String(album).toLowerCase()}`) || (art && !isDemo() ? art.cover(artist, album) : null) : null;
+    const img = coverUrl(artist, album);
     if (!img) return avatar(title, cls);
     return imgAvatar(img, title, cls);
   }
@@ -599,20 +602,20 @@
     if (bg.dataset.src !== want) { bg.dataset.src = want; if (want) bg.style.setProperty('--cover', want); else bg.style.removeProperty('--cover'); }
     const when = state.range === 'year' ? `w ${state.year} roku` : RANGE_NAMES[state.range];
     document.getElementById('hero-sub').textContent = sum
-      ? `${nf.format(minutes(sum.ms))} minut · ${nf.format(sum.plays)} odtworzeń · ${nf.format(sum.artists)} wykonawców ${when}`
+      ? `${sum.ms < 5_400_000 ? `${nf.format(minutes(sum.ms))} min` : `${nf.format(Math.round(sum.ms / 3_600_000))} godz.`} muzyki ${when}`
       : 'Brak danych dla tego konta';
   }
 
   function renderKpis(s) {
-    const kpi = (label, n, sub, suffix = '') => `<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-value" data-count="${n}" data-key="${label}" data-suffix="${suffix}">${nf.format(kpiPrev.has(label) ? kpiPrev.get(label) : n)}${suffix}</div>${sub ? `<div class="kpi-sub">${sub}</div>` : ''}</div>`;
+    const kpi = (label, n, suffix = '') => `<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-value" data-count="${n}" data-key="${label}" data-suffix="${suffix}">${nf.format(kpiPrev.has(label) ? kpiPrev.get(label) : n)}${suffix}</div></div>`;
     const row = document.getElementById('kpi-row');
     row.innerHTML = [
-      kpi('Minuty', minutes(s.ms), `${nf.format(Math.round(s.ms / 3_600_000))} godz.`),
-      kpi('Odtworzenia', s.plays, 'co najmniej 30 s'),
+      kpi('Minuty', minutes(s.ms)),
+      kpi('Odtworzenia', s.plays),
       kpi('Wykonawcy', s.artists),
       kpi('Utwory', s.tracks),
       kpi('Albumy', s.albums),
-      kpi('Na dzień', Math.round(s.minutesPerDay), '', ' min')
+      kpi('Na dzień', Math.round(s.minutesPerDay), ' min')
     ].join('');
     countUp(row);
   }
@@ -640,14 +643,14 @@
   }
 
   /** Lista w stylu tracklisty: numer, okładka, tytuł + wykonawca, wartość. */
-  function trackList(items, kind, prev) {
+  function trackList(items, kind, prev, subOf = (it) => it.artist) {
     if (!items.length) return '<p class="no-data">Brak odsłuchów w tym zakresie.</p>';
     return `<ol class="tracklist">${items.map((it, i) => {
       const other = state.sortBy === 'plays' ? `${nf.format(minutes(it.ms))} min` : `${nf.format(it.plays)} odtw.`;
       return `<li class="track-row" data-artist="${esc(it.artist)}" data-item="${kind}" data-key="${encodeURIComponent(it.key)}" tabindex="0" role="button" title="Szczegóły: ${esc(it.name)}">
         <span class="track-rank">${i + 1}${delta(prev, it, i)}</span>
         ${coverAvatar(kind === 'album' ? it.name : `${it.name} ${it.artist}`, it.artist, kind === 'album' ? it.name : it.album, 'avatar--cover')}
-        <span class="track-text"><span class="track-name">${esc(it.name)}</span><span class="track-sub">${esc(it.artist)}</span></span>
+        <span class="track-text"><span class="track-name">${esc(it.name)}</span><span class="track-sub">${esc(subOf(it))}</span></span>
         <span class="track-val" title="${other}">${valueOf(it)}</span>
       </li>`;
     }).join('')}</ol>`;
@@ -666,12 +669,13 @@
     const limit = state.showMore ? 25 : 10;
     const opts = { sortBy: state.sortBy, limit };
     const more = (n, min = 10) => (n > min ? `<button type="button" class="more-btn" data-more>${state.showMore ? 'Pokaż mniej' : 'Pokaż więcej'}</button>` : '');
-    const artists = A.top(slice, 'artist', { ...opts, limit: state.showMore ? 27 : 9 });
+    const base = window.innerWidth > 900 ? 12 : 9; // pełne rzędy: 6 w rzędzie na komputerze, 3 na telefonie
+    const artists = A.top(slice, 'artist', { ...opts, limit: state.showMore ? base * 3 : base });
     const tracks = A.top(slice, 'track', opts);
     const albums = A.top(slice, 'album', opts);
     const total = (kind) => A.top(slice, kind, { sortBy: state.sortBy, limit: 0 }).length;
     document.getElementById('top-artists').innerHTML = artistGrid(artists, previousRanks('artist'));
-    document.getElementById('top-artists-more').innerHTML = more(total('artist'), 9);
+    document.getElementById('top-artists-more').innerHTML = more(total('artist'), base);
     document.getElementById('top-tracks').innerHTML = trackList(tracks, 'track', previousRanks('track')) + more(total('track'));
     document.getElementById('top-albums').innerHTML = trackList(albums, 'album', previousRanks('album')) + more(total('album'));
     const sig = `${dataSig()}|${state.showMore}`;
@@ -800,7 +804,7 @@
     }
     const rows = d.list.slice(0, state.discoverMore ? 40 : 10).map((it, i) => {
       const attrs = kind === 'artist' ? `data-artist="${esc(it.name)}" title="Pokaż wykres: ${esc(it.name)}"` : `data-artist="${esc(it.artist)}" data-item="track" data-key="${encodeURIComponent(it.key)}" title="Szczegóły: ${esc(it.name)}"`;
-      const av = kind === 'artist' ? artistAvatar(it.name, 'avatar--cover') : coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, 'avatar--cover');
+      const av = kind === 'artist' ? artistAvatar(it.name, 'avatar--cover avatar--round') : coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, 'avatar--cover');
       return `<li class="track-row" ${attrs} tabindex="0" role="button">
         <span class="track-rank">${i + 1}</span>${av}
         <span class="track-text"><span class="track-name">${esc(it.name)}</span><span class="track-sub">${kind === 'track' ? `${esc(it.artist)} · ` : ''}od ${fmtDate(it.first)}</span></span>
@@ -886,7 +890,7 @@
     const rows = top.slice(0, state.skipMore ? 25 : 5).map((it, i) => {
       const val = `${pctOf(it.rate)} <small>${nf.format(it.skipped)} z ${nf.format(it.known)}</small>`;
       if (kind === 'track') return pickedTrackRow(it, i, esc(it.artist), val);
-      return `<li class="track-row" data-artist="${esc(it.name)}" tabindex="0" role="button" title="Pokaż wykres: ${esc(it.name)}"><span class="track-rank">${i + 1}</span>${artistAvatar(it.name, 'avatar--cover')}
+      return `<li class="track-row" data-artist="${esc(it.name)}" tabindex="0" role="button" title="Pokaż wykres: ${esc(it.name)}"><span class="track-rank">${i + 1}</span>${artistAvatar(it.name, 'avatar--cover avatar--round')}
         <span class="track-text"><span class="track-name">${esc(it.name)}</span></span><span class="track-val">${val}</span></li>`;
     }).join('');
     const none = '<p class="no-data">Brak tych danych w tym okresie.</p>';
@@ -1062,7 +1066,40 @@
     else if (!shown.length) document.getElementById('top-chart').innerHTML = '<p class="no-data">Zaznacz kogoś w legendzie.</p>';
   }
 
+  // ─────────────────────────────────────────────────────── KARTY: WSPÓLNE CZĘŚCI
+  /** Kafelek statystyki: podpis, wartość i dopisek (html). Ten sam w karcie wykonawcy, utworu i albumu. */
+  const stat = (label, value, sub = '') => `<div class="stat"><dt>${label}</dt><dd>${value}</dd>${sub ? `<dd class="stat-sub">${sub}</dd>` : ''}</div>`;
+  /** Minuty i odtworzenia w kolejności zgodnej z sortowaniem: [główna wartość, dopisek]. */
+  function msPlays(x) {
+    const m = `${nf.format(minutes(x.ms))} min`;
+    const p = `${nf.format(x.plays)} odtw.`;
+    return state.sortBy === 'plays' ? [p, m] : [m, p];
+  }
+  const periodName = () => (state.range === 'year' ? `w ${state.year} roku` : RANGE_NAMES[state.range]);
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const monthLabel = (ms) => cap(new Date(ms).toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' }));
+
+  /** Karta przejmuje kolor zdjęcia/okładki. Bez dostępu do pikseli tłem jest samo rozmyte zdjęcie. */
+  const tints = new Map(); // adres -> { h, s, l } | null
+  async function tintSheet(url, name) {
+    const slot = document.getElementById('sheet-slot');
+    const id = url || `:${name}`;
+    if (slot.dataset.tint === id) return;
+    slot.dataset.tint = id;
+    if (url && !tints.has(url)) {
+      const color = await SpotiArt.imageColor(url);
+      if (color) tints.set(url, color); // błąd sieci nie zapisuje się na stałe
+      if (slot.dataset.tint !== id) return; // w międzyczasie otwarto inną kartę
+    }
+    const c = url ? tints.get(url) : { h: hueOf(name), s: 0.4, l: 0.26 };
+    slot.classList.toggle('tint-blur', !c);
+    slot.style.setProperty('--tint', c ? `hsl(${c.h} ${c.s * 100}% ${c.l * 100}%)` : '#333');
+    if (c) slot.style.removeProperty('--tint-img');
+    else slot.style.setProperty('--tint-img', `url("${url.replace(/"/g, '%22')}")`);
+  }
+
   function renderArtist(rangeFrom, rangeTo) {
+    if (!sheetOpen() || state.sheetMode !== 'artist') return; // zamkniętej karty nie ma po co liczyć
     const body = document.getElementById('artist-body');
     const input = document.getElementById('artist-search');
     if (document.activeElement !== input) input.value = state.artist;
@@ -1096,30 +1133,65 @@
     const unit = pickUnit(state.artistUnit || 'week', from, to);
     syncSeg('artist-unit', 'unit', unit, allowedUnits(from, to));
 
-    const inRange = sliceOf(state.rows, rangeFrom, rangeTo).filter((r) => r.artist === state.artist);
-    const rangeStats = A.summary(inRange, rangeFrom, rangeTo);
-    const tops = A.top(inRange, 'track', { sortBy: state.sortBy, limit: 10 });
+    const profile = A.artistProfile(state.rows, state.artist, { sortBy: state.sortBy });
+    const ranking = A.top(sliceOf(state.rows, rangeFrom, rangeTo), 'artist', { sortBy: state.sortBy, limit: 0 });
+    const pos = ranking.findIndex((a) => a.name === state.artist) + 1;
+    const [total, totalSub] = msPlays(details);
+    const [now, nowSub] = pos ? msPlays(ranking[pos - 1]) : ['—', 'brak odsłuchów'];
+    const [best, bestSub] = msPlays(profile.bestMonth);
 
+    tintSheet(artistUrl(state.artist), state.artist);
     top.innerHTML = `
-      <div class="artist-head">
-        <div class="artist-id">${artistAvatar(details.artist, 'avatar--lg')}<h3 class="artist-name">${esc(details.artist)}</h3></div>
-        <dl class="artist-facts">
-          <div><dt>Łącznie</dt><dd>${nf.format(minutes(details.ms))} min · ${nf.format(details.plays)}×</dd></div>
-          <div><dt>W wybranym zakresie</dt><dd>${nf.format(minutes(rangeStats.ms))} min · ${nf.format(rangeStats.plays)}×</dd></div>
-          <div><dt>Pierwszy odsłuch</dt><dd>${fmtDate(details.first)}</dd></div>
-          <div><dt>Ostatni odsłuch</dt><dd>${fmtDate(details.last)}</dd></div>
-        </dl>
-      </div>`;
+      <div class="item-head">
+        ${artistAvatar(details.artist, 'avatar--item avatar--round')}
+        <div class="item-id">
+          <span class="item-kicker">Wykonawca</span>
+          <h3 class="artist-name">${esc(details.artist)}</h3>
+          <span class="item-lead">${pos ? `<b>#${pos}</b> w Twojej topce ${periodName()}` : `Nie słuchany ${periodName()}`}</span>
+        </div>
+      </div>
+      <dl class="stats">
+        ${stat('Łącznie', total, totalSub)}
+        ${stat(cap(periodName()), now, nowSub)}
+        ${stat('Najlepszy miesiąc', monthLabel(profile.bestMonth.month), `${best} · ${bestSub}`)}
+        ${stat('Pierwszy odsłuch', fmtDate(details.first), `ostatni: ${fmtDate(details.last)}`)}
+      </dl>`;
     // Stała struktura (wykres nie jest tworzony od nowa — dzięki temu animuje się tylko przy zmianie danych).
     if (!document.getElementById('artist-chart')) {
       body.innerHTML = `
-        <div id="artist-compare" class="compare"></div>
         <div id="artist-chart"></div>
-        <h4 class="sub-title">Najczęściej słuchane utwory (wybrany zakres)</h4>
+        <div id="artist-compare" class="compare"></div>
+        <div id="artist-extra"></div>
         <div id="artist-tracks"></div>`;
     }
-    document.getElementById('artist-tracks').innerHTML = trackList(tops, 'track');
-    enter(document.getElementById('artist-tracks'), `${state.artist}|${dataSig()}`);
+    const alb = profile.album;
+    const metric = state.sortBy === 'plays' ? 'plays' : 'ms';
+    const maxYear = Math.max(1, ...profile.years.map((y) => y[metric]));
+    document.getElementById('artist-extra').innerHTML = `
+      ${alb ? `<h4 class="sub-title">Ulubiony album</h4>
+      <button type="button" class="album-row" data-item="album" data-key="${encodeURIComponent(alb.key)}">
+        ${coverAvatar(alb.name, details.artist, alb.name, 'avatar--album')}
+        <span class="track-text"><span class="track-name">${esc(alb.name)}</span><span class="track-sub">${msPlays(alb).join(' · ')}</span></span>
+        <svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>
+      </button>` : ''}
+      <h4 class="sub-title">Miejsce w Twojej topce rok po roku</h4>
+      <ol class="years">${profile.years.map((y) => `<li${y.rank ? ` title="${y.rank}. z ${nf.format(y.of)} wykonawców"` : ' class="is-none"'}>
+        <span class="years-y">${y.year}</span>
+        <b class="years-rank${y.rank && y.rank <= 3 ? ' is-top' : ''}">${y.rank ? `#${nf.format(y.rank)}` : '—'}</b>
+        <span class="years-bar" aria-hidden="true"><i style="width:${((y[metric] / maxYear) * 100).toFixed(1)}%"></i></span>
+        <span class="years-val">${y.rank ? msPlays(y)[0] : 'nie słuchany'}</span></li>`).join('')}</ol>`;
+
+    // Lista utworów trzyma się tego samego przełącznika „Cały czas / Wybrany zakres” co wykres.
+    const tracks = state.artistSpan === 'all' ? profile.tracks
+      : A.top(sliceOf(state.rows, rangeFrom, rangeTo).filter((r) => r.artist === state.artist), 'track', { sortBy: state.sortBy, limit: 0 });
+    const perAlbum = new Map(); // „Singiel” tylko, gdy z albumu o tej samej nazwie znasz jeden utwór
+    for (const t of profile.tracks) perAlbum.set(t.album, (perAlbum.get(t.album) || 0) + 1);
+    const shownTracks = state.artistMore ? tracks : tracks.slice(0, 10);
+    document.getElementById('artist-tracks').innerHTML = `
+      <h4 class="sub-title">Utwory <small>${nf.format(tracks.length)} ${state.artistSpan === 'all' ? 'od początku' : periodName()}</small></h4>
+      ${trackList(shownTracks, 'track', null, (it) => (!it.album ? it.artist : it.album === it.name && perAlbum.get(it.album) === 1 ? 'Singiel' : it.album))}
+      ${tracks.length > 10 ? `<button type="button" class="more-btn" data-artist-more>${state.artistMore ? 'Zwiń do 10' : `Pokaż wszystkie (${nf.format(tracks.length)})`}</button>` : ''}`;
+    enter(document.getElementById('artist-tracks'), `${state.artist}|${state.artistSpan}|${dataSig()}`);
 
     const palette = [SPOTIFY_GREEN, ...SERIES_COLORS.filter((c) => c !== '#0aac23')];
     const all = [{ name: state.artist, color: palette[0], main: true }, ...compared.map((c, i) => ({ name: c.name, color: palette[i + 1] }))];
@@ -1147,6 +1219,7 @@
   }
 
   function selectArtist(name, open) {
+    if (name !== state.artist) state.artistMore = false;
     if (open && name !== state.artist) { state.compare = []; state.compareHidden.clear(); }
     state.artist = name;
     savePrefs();
@@ -1185,38 +1258,38 @@
     const rs = A.summary(inRange, rf, rt);
     const rankList = A.top(sliceOf(state.rows, rf, rt), kind, { sortBy: state.sortBy, limit: 0 });
     const pos = rankList.findIndex((x) => x.key === key) + 1;
-    const when = state.range === 'year' ? `w ${state.year}` : RANGE_NAMES[state.range];
+    const [total, totalSub] = msPlays(d);
+    const [now, nowSub] = rs.ms ? msPlays(rs) : ['—', 'brak odsłuchów'];
     const from = A.bucketStart(d.first, 'day');
     const to = A.bucketStart(state.rows[state.rows.length - 1].t, 'day') + 86_400_000;
     const auto = to - from > 400 * 86_400_000 ? 'month' : to - from > 70 * 86_400_000 ? 'week' : 'day';
     const unit = pickUnit(state.itemUnit || auto, from, to);
     const title = kind === 'album' ? d.name : `${d.name} ${d.artist}`;
-    const fact = (dt, dd) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`;
+    tintSheet(coverUrl(d.artist, d.album), title);
+    const skipPct = d.plays + d.skips ? Math.round((d.skips / (d.plays + d.skips)) * 100) : 0;
     box.innerHTML = `
       <div class="item-head">
         ${coverAvatar(title, d.artist, d.album, 'avatar--item')}
         <div class="item-id">
           <span class="item-kicker">${kind === 'album' ? 'Album' : 'Utwór'}</span>
-          <h3 class="artist-name item-name">${esc(d.name)}</h3>
+          <h3 class="artist-name">${esc(d.name)}</h3>
           <span class="item-links"><button type="button" class="link-chip" data-goto-artist="${esc(d.artist)}">${artistAvatar(d.artist, 'avatar--xs')}<span class="lc-t">${esc(d.artist)}</span></button>
-          ${kind === 'track' && d.album ? `<button type="button" class="link-chip" data-item="album" data-key="${encodeURIComponent(A.keyOf('album', d.rows[0]))}"><span class="lc-t">💿 ${esc(d.album)}</span></button>` : ''}</span>
+          ${kind === 'track' && d.album ? `<button type="button" class="link-chip" data-item="album" data-key="${encodeURIComponent(A.keyOf('album', d.rows[0]))}"><span class="lc-t">${esc(d.album)}</span></button>` : ''}</span>
+          <span class="item-lead">${pos ? `<b>#${pos}</b> w Twojej topce ${periodName()}` : `Nie słuchany ${periodName()}`}</span>
         </div>
       </div>
-      <dl class="artist-facts item-facts">
-        ${fact('Łącznie', `${nf.format(minutes(d.ms))} min · ${nf.format(d.plays)}×`)}
-        ${fact(`Okres: ${when}`, rs.ms ? `${nf.format(minutes(rs.ms))} min · ${nf.format(rs.plays)}×${pos ? ` · <span class="item-pos">#${pos}</span>` : ''}` : '—')}
-        ${fact('Pierwszy odsłuch', fmtDate(d.first))}
-        ${fact('Ostatni odsłuch', fmtDate(d.last))}
-        ${d.bestDay ? fact('Najlepszy dzień', `${nf.format(d.bestDay.plays)}× · ${fmtDate(d.bestDay.day)}`) : ''}
-        ${fact('Dni ze słuchaniem', nf.format(d.days))}
-        ${fact('Pominięcia (&lt;30 s)', `${nf.format(d.skips)}${d.plays + d.skips ? ` <small>(${Math.round((d.skips / (d.plays + d.skips)) * 100)}%)</small>` : ''}`)}
-        ${d.skipKnown ? fact('Przewinięte przyciskiem', `${nf.format(d.skipFwd)} z ${nf.format(d.skipKnown)} <small>(${Math.round((d.skipFwd / d.skipKnown) * 100)}%, wg eksportu)</small>`) : ''}
-        ${kind === 'album' ? fact('Utwory', nf.format(d.tracks.length)) : ''}
+      <dl class="stats stats--3">
+        ${stat('Łącznie', total, totalSub)}
+        ${stat(cap(periodName()), now, nowSub)}
+        ${stat('Najlepszy dzień', d.bestDay ? fmtDate(d.bestDay.day) : '—', d.bestDay ? `${nf.format(d.bestDay.plays)} odtw.` : '')}
+        ${stat('Pierwszy odsłuch', fmtDate(d.first), `ostatni: ${fmtDate(d.last)}`)}
+        ${stat('Dni ze słuchaniem', nf.format(d.days), kind === 'album' ? `utwory: ${nf.format(d.tracks.length)}` : '')}
+        ${stat('Pominięcia', `${skipPct}%`, d.skipKnown ? `przewinięte: ${nf.format(d.skipFwd)} z ${nf.format(d.skipKnown)}` : `${nf.format(d.skips)} poniżej 30 s`)}
       </dl>
-      <div class="item-chart-head"><h4 class="sub-title">Słuchanie w czasie</h4>
-        <div class="seg seg--sm" id="item-unit" role="group" aria-label="Agregacja"><button type="button" data-unit="day">Dni</button><button type="button" data-unit="week">Tygodnie</button><button type="button" data-unit="month">Miesiące</button></div></div>
+      <div class="block-head"><h4 class="sub-title">Słuchanie w czasie</h4>
+        <div class="seg seg--sm" id="item-unit" role="group" aria-label="Agregacja"><button type="button" data-unit="day">Dni</button><button type="button" data-unit="week">Tyg.</button><button type="button" data-unit="month">Mies.</button></div></div>
       <div id="item-chart"></div>
-      ${kind === 'album' ? `<h4 class="sub-title">Utwory z albumu (cały czas)</h4><div id="item-tracks">${trackList(d.tracks.slice(0, 30), 'track')}</div>` : ''}`;
+      ${kind === 'album' ? `<h4 class="sub-title">Utwory z albumu <small>od początku</small></h4><div id="item-tracks">${trackList(d.tracks, 'track')}</div>` : ''}`;
     syncSeg('item-unit', 'unit', unit, allowedUnits(from, to));
     const tl = A.timeline(d.rows, from, to, unit, [{ key: d.name, match: () => true }]);
     C.lineChart(document.getElementById('item-chart'), { buckets: tl.buckets, unit, area: true, series: [{ name: d.name, color: SPOTIFY_GREEN, values: tl.series[0].values }] });
@@ -1371,6 +1444,7 @@
     const body = document.getElementById('artist-body');
     body.addEventListener('click', (e) => {
       if (pickItem(e)) return;
+      if (e.target.closest('[data-artist-more]')) { state.artistMore = !state.artistMore; rerenderArtist(); return; }
       const add = e.target.closest('[data-add]');
       if (add) { addCompare(add.dataset.add); return; }
       const b = e.target.closest('.legend-item');
@@ -1471,7 +1545,7 @@
     comboClose();
     input.blur();
     if (kind === 'compare') addCompare(item.name);
-    else { selectArtist(item.name, false); document.getElementById('sheet-title').textContent = item.name; }
+    else selectArtist(item.name, true);
   }
   function wireCombo() {
     document.addEventListener('focusin', (e) => { if (e.target.matches('input[data-combo]')) comboOpen(e.target); });
@@ -1617,6 +1691,7 @@
     document.getElementById('artist-card').classList.toggle('hidden', mode !== 'artist');
     if (mode === 'artist') document.getElementById('sheet-title').textContent = state.artist;
     document.getElementById('item-card').classList.toggle('hidden', mode !== 'item');
+    document.getElementById('artist-combo').classList.toggle('hidden', mode !== 'artist');
     state.sheetMode = mode;
     slot.scrollTop = 0;
   }
@@ -1643,7 +1718,6 @@
       sheet.classList.add('hidden');
       document.getElementById('item-card').classList.add('hidden');
       state.sheetMode = null;
-      if (state.rows.length) { const { from, to } = currentBounds(); renderArtist(from, to); }
       if (sheetReturnFocus && document.contains(sheetReturnFocus)) sheetReturnFocus.focus({ preventScroll: true });
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 220);
@@ -1652,6 +1726,13 @@
     document.getElementById('artist-sheet').addEventListener('click', (e) => {
       if (e.target.closest('[data-sheet-close]')) closeSheet();
     });
+    // Pasek karty jest przezroczysty na kolorze okładki; po przewinięciu dostaje tło i nazwę.
+    const slot = document.getElementById('sheet-slot');
+    let scrolled = false;
+    slot.addEventListener('scroll', () => {
+      const on = slot.scrollTop > 150;
+      if (on !== scrolled) document.getElementById('artist-sheet').classList.toggle('is-scrolled', (scrolled = on));
+    }, { passive: true });
     window.addEventListener('popstate', () => { if (sheetOpen()) closeSheet(true); });
   }
 

@@ -331,6 +331,40 @@
     };
   }
 
+  const yearTops = new WeakMap(); // rows -> Map('rok|sortBy' -> ranking); przeliczanie wszystkich lat przy każdym kliknięciu byłoby wolne
+
+  /**
+   * Profil wykonawcy: miejsce w topce każdego roku (rank = null, gdy w danym roku nie leciał),
+   * najlepszy miesiąc, ulubiony album i pełna lista utworów. null, gdy wykonawcy nie ma w historii.
+   */
+  function artistProfile(rows, artist, { sortBy = 'ms' } = {}) {
+    const own = rows.filter((r) => r.artist === artist);
+    if (!own.length) return null;
+    let cache = yearTops.get(rows);
+    if (!cache) yearTops.set(rows, (cache = new Map()));
+    const years = [];
+    const lastYear = new Date(rows[rows.length - 1].t).getFullYear();
+    for (let y = lastYear; y >= new Date(own[0].t).getFullYear(); y--) {
+      const id = `${y}|${sortBy}`;
+      if (!cache.has(id)) cache.set(id, top(sliceRange(rows, new Date(y, 0, 1).getTime(), new Date(y + 1, 0, 1).getTime()), 'artist', { sortBy, limit: 0 }));
+      const list = cache.get(id);
+      const i = list.findIndex((a) => a.name === artist);
+      years.push({ year: y, rank: i < 0 ? null : i + 1, of: list.length, ms: i < 0 ? 0 : list[i].ms, plays: i < 0 ? 0 : list[i].plays });
+    }
+    const metric = sortBy === 'plays' ? 'plays' : 'ms';
+    const months = new Map();
+    for (const r of own) {
+      const t = bucketStart(r.t, 'month');
+      let m = months.get(t);
+      if (!m) months.set(t, (m = { month: t, ms: 0, plays: 0 }));
+      m.ms += r.ms;
+      if (r.ms >= MIN_STREAM_MS) m.plays++;
+    }
+    const bestMonth = [...months.values()].reduce((a, b) => (b[metric] > a[metric] ? b : a));
+    const album = top(own.filter((r) => r.album), 'album', { sortBy, limit: 1 })[0] || null;
+    return { years, bestMonth, album, tracks: top(own, 'track', { sortBy, limit: 0 }) };
+  }
+
   function allArtists(rows) {
     return top(rows, 'artist', { limit: 0 }).map((a) => a.name);
   }
@@ -868,6 +902,7 @@
     defaultUnit,
     timeline,
     artistDetails,
+    artistProfile,
     allArtists
   };
 

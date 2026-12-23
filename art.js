@@ -106,7 +106,75 @@
     };
   }
 
-  const API = { norm, pickArtist, pickAlbum, jsonp, createLoader };
+  /**
+   * Przewodni kolor obrazka (dane RGBA z canvas) jako tło pod biały tekst: { h, s, l } (0–360, 0–1, 0–1).
+   * Wygrywa najmocniej obecny odcień; obrazek bez koloru daje szarość. Jasność jest przycięta tak,
+   * żeby biały tekst miał kontrast co najmniej 6:1.
+   */
+  function dominantColor(data) {
+    const bins = Array.from({ length: 24 }, () => ({ w: 0, r: 0, g: 0, b: 0 }));
+    let n = 0, chroma = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue;
+      const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
+      const max = Math.max(r, g, b), c = max - Math.min(r, g, b);
+      n++;
+      chroma += c;
+      if (c < 0.08) continue;
+      const bin = bins[Math.floor(hueOf(r, g, b, max, c) / 15) % 24];
+      bin.w += c; bin.r += r * c; bin.g += g * c; bin.b += b * c;
+    }
+    if (!n) return null;
+    if (chroma / n < 0.04) return { h: 0, s: 0, l: 0.25 };
+    // Sąsiednie odcienie liczą się razem, żeby kolor na granicy przedziałów nie przegrał z mniejszym.
+    const near = (i) => [bins[(i + 23) % 24], bins[i], bins[(i + 1) % 24]];
+    let best = 0, bestW = -1;
+    bins.forEach((_, i) => { const w = near(i).reduce((a, x) => a + x.w, 0); if (w > bestW) { bestW = w; best = i; } });
+    const sum = near(best).reduce((a, x) => ({ w: a.w + x.w, r: a.r + x.r, g: a.g + x.g, b: a.b + x.b }), { w: 0, r: 0, g: 0, b: 0 });
+    const r = sum.r / sum.w, g = sum.g / sum.w, b = sum.b / sum.w;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), c = max - min, l0 = (max + min) / 2;
+    const h = Math.round(hueOf(r, g, b, max, c));
+    const s = Math.min(0.65, c / (1 - Math.abs(2 * l0 - 1)));
+    let l = Math.min(0.42, Math.max(0.24, l0));
+    while (l > 0.12 && 1.05 / (luminance(h, s, l) + 0.05) < 6) l -= 0.01;
+    return { h, s: Math.round(s * 100) / 100, l: Math.round(l * 100) / 100 };
+  }
+  function hueOf(r, g, b, max, c) {
+    if (!c) return 0;
+    const h = max === r ? ((g - b) / c + 6) % 6 : max === g ? (b - r) / c + 2 : (r - g) / c + 4;
+    return h * 60;
+  }
+  function luminance(h, s, l) {
+    const a = s * Math.min(l, 1 - l);
+    const ch = (k0) => {
+      const k = (k0 + h / 30) % 12;
+      const v = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * ch(0) + 0.7152 * ch(8) + 0.0722 * ch(4);
+  }
+
+  /** Kolor obrazka spod adresu; null, gdy serwer nie pozwala odczytać pikseli (CORS) albo nie ma sieci. */
+  function imageColor(url) {
+    return new Promise((resolve) => {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.referrerPolicy = 'no-referrer';
+      im.onerror = () => resolve(null);
+      im.onload = () => {
+        try {
+          const cv = document.createElement('canvas');
+          cv.width = cv.height = 32;
+          const ctx = cv.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(im, 0, 0, 32, 32);
+          resolve(dominantColor(ctx.getImageData(0, 0, 32, 32).data));
+        } catch { resolve(null); }
+      };
+      im.src = url;
+    });
+  }
+
+  const API = { norm, pickArtist, pickAlbum, jsonp, createLoader, dominantColor, imageColor };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiArt = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

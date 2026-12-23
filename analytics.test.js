@@ -390,3 +390,20 @@ test('mostSkipped i breakdown: brak pola = nieznane', () => {
   assert.equal(d.list[0].share, 0.5);
   assert.deepEqual(A.breakdown(rows, 'cc').list.map((x) => x.id), ['PL']);
 });
+
+test('artistProfile: miejsce w każdym roku, najlepszy miesiąc, album i wszystkie utwory', () => {
+  const at = (y, m, d) => new Date(y, m, d, 12).getTime();
+  const mk = (t, artist, track, album, ms) => ({ t, artist, track, album, uri: '', ms });
+  const rows = [
+    mk(at(2022, 0, 5), 'B', 'b', 'BL', 100000),
+    mk(at(2023, 1, 1), 'A', 'x', 'L1', 200000), mk(at(2023, 1, 2), 'B', 'b', 'BL', 300000),
+    mk(at(2024, 5, 1), 'B', 'b', 'BL', 100000),
+    mk(at(2025, 2, 1), 'A', 'y', 'L2', 400000), mk(at(2025, 2, 9), 'A', 'x', 'L1', 100000), mk(at(2025, 3, 1), 'B', 'b', 'BL', 50000)
+  ];
+  const p = A.artistProfile(rows, 'A');
+  assert.deepEqual(p.years.map((y) => [y.year, y.rank]), [[2025, 1], [2024, null], [2023, 2]]);
+  assert.equal(p.bestMonth.month, new Date(2025, 2, 1).getTime());
+  assert.equal(p.album.name, 'L2');
+  assert.deepEqual(p.tracks.map((t) => t.name), ['y', 'x']);
+  assert.equal(A.artistProfile(rows, 'nikt'), null);
+});
