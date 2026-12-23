@@ -345,3 +345,48 @@ test('discoveries: liczy pierwsze odtworzenia w zakresie, pomija pierwsze 30 dni
   assert.equal(early.count, 1); // „Early” i „Old” mieszczą się w pierwszych 30 dniach
   assert.ok(early.warmup);
 });
+
+const playAt = (day, track, extra = {}, hour = 12) => ({ t: new Date(2024, 0, 1 + day, hour).getTime(), artist: 'A', track, album: '', uri: '', ms: 200000, ...extra });
+
+test('obsessions: liczy najmocniejsze okno kolejnych dni, próg i krótkie odsłuchy', () => {
+  const rows = [];
+  for (let i = 0; i < 8; i++) rows.push(playAt(i % 3, 'petla', {}, 8 + i));
+  for (let i = 0; i < 8; i++) rows.push(playAt(i * 5, 'rozrzucony'));
+  for (let i = 0; i < 8; i++) rows.push(playAt(1, 'przewijany', { ms: 5000 }, i));
+  rows.sort((a, b) => a.t - b.t);
+  const out = A.obsessions(rows);
+  assert.deepEqual(out.map((o) => o.name), ['petla']);
+  assert.equal(out[0].plays, 8);
+  assert.equal(out[0].from, new Date(2024, 0, 1).getTime());
+  assert.equal(out[0].to, new Date(2024, 0, 3).getTime());
+});
+
+test('forgotten: ulubione niesłuchane od roku; krótka historia = tooShort', () => {
+  const rows = [];
+  for (let i = 0; i < 10; i++) rows.push(playAt(i, 'stary'));
+  for (let i = 0; i < 10; i++) rows.push(playAt(i, 'wciaz', {}, 13));
+  rows.push(playAt(500, 'wciaz'));
+  rows.sort((a, b) => a.t - b.t);
+  const anchor = rows[rows.length - 1].t;
+  const f = A.forgotten(rows, anchor);
+  assert.deepEqual(f.list.map((x) => x.name), ['stary']);
+  assert.equal(f.count, 1);
+  assert.equal(f.tooShort, false);
+  assert.equal(A.forgotten(rows.slice(0, 5), rows[4].t).tooShort, true);
+});
+
+test('mostSkipped i breakdown: brak pola = nieznane', () => {
+  const rows = [];
+  for (let i = 0; i < 6; i++) rows.push(playAt(i, 'nudny', { skip: i < 4 ? 1 : 0, plat: 'phone', cc: 'PL' }));
+  for (let i = 0; i < 6; i++) rows.push(playAt(i, 'dobry', { skip: 0, plat: 'pc', cc: 'ZZ' }, 13));
+  for (let i = 0; i < 6; i++) rows.push(playAt(i, 'nieznany', {}, 14));
+  const s = A.mostSkipped(rows, 'track');
+  assert.deepEqual(s.map((x) => x.name), ['nudny']);
+  assert.equal(s[0].known, 6);
+  assert.equal(s[0].skipped, 4);
+  const d = A.breakdown(rows, 'plat');
+  assert.equal(d.known, 12);
+  assert.equal(d.total, 18);
+  assert.equal(d.list[0].share, 0.5);
+  assert.deepEqual(A.breakdown(rows, 'cc').list.map((x) => x.id), ['PL']);
+});

@@ -883,6 +883,33 @@ i.fr-b, .fr-bar--b { background: #338ced; }
 .discover-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 @media (max-width: 900px) { .discover-cols { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
 
+/* Obsesje i zapomniane hity / Przewijanie i urządzenia: dwie kolumny, na telefonie jedna pod drugą */
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; align-items: start; }
+.duo .sub-title { margin-top: 0; }
+.duo .sub-title--next { margin-top: 1.8rem; }
+.duo-lead { color: var(--text-2); font-size: 0.82rem; line-height: 1.45; margin-bottom: 0.7rem; }
+.duo .track-val { text-align: right; }
+.duo .track-val small { display: block; color: var(--text-3); font-size: 0.72rem; font-weight: 400; }
+.habits-big { color: var(--text-2); font-size: 0.95rem; line-height: 1.4; }
+.habits-big b { color: var(--text); font-size: 2rem; font-weight: 900; letter-spacing: -0.03em; margin-right: 0.25rem; }
+.habits-big small { color: var(--text-3); white-space: nowrap; }
+.habits-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin: 1.1rem 0 0.5rem; }
+.habits-head h4 { font-size: 0.85rem; font-weight: 700; }
+.habits-note { margin-top: 1.2rem; line-height: 1.5; }
+.habits-empty { color: var(--text-2); font-size: 0.9rem; line-height: 1.55; max-width: 62ch; }
+.habits-empty b { color: var(--text); }
+.habits-empty .btn { margin-top: 0.9rem; cursor: pointer; }
+.shares { list-style: none; display: flex; flex-direction: column; gap: 0.85rem; }
+.shares li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 0.8rem; font-size: 0.88rem; }
+.shares-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shares-val { color: var(--text-3); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.shares-val b { color: var(--text); font-size: 0.88rem; margin-right: 0.25rem; }
+.shares-track { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--elev); overflow: hidden; }
+.shares-track i { display: block; height: 100%; border-radius: 3px; background: var(--green); }
+.shares + .hint { margin-top: 0.7rem; }
+@media (max-width: 900px) { .duo { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; } }
+@media (max-width: 560px) { #sec-obsess .track-sub { white-space: normal; } }
+
 /* Ranking w czasie: zębatka z ustawieniami */
 #sec-trend .section-head { position: relative; justify-content: flex-start; }
 .title-row { display: inline-flex; align-items: center; gap: 0.5rem; }

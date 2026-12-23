@@ -722,7 +722,63 @@
     return { count: found.size, list: limit ? all.slice(0, limit) : all, buckets, values, warmupUntil, warmup: from < warmupUntil };
   }
 
-  // ────────────────────────────────────────────────────────── PRZEWINIĘCIA
+  // ────────────────────────────────────────────────────────── OBSESJE I ZAPOMNIANE HITY
+
+  /**
+   * Obsesje: utwory odtworzone (≥ 30 s) co najmniej `minPlays` razy w ciągu `days` kolejnych dni
+   * kalendarzowych. Dla każdego utworu zostaje jego najmocniejsze takie okno.
+   * Zwraca [{ key, name, artist, album, plays, from, to, total }] (from/to = początek pierwszego i ostatniego dnia z odsłuchem).
+   */
+  function obsessions(rows, { days = 5, minPlays = 8, limit = 10 } = {}) {
+    const per = new Map(); // key -> { row, days: [początek dnia każdego odtworzenia, rosnąco] }
+    for (const r of rows) {
+      if (r.ms < MIN_STREAM_MS) continue;
+      const k = trackKey(r);
+      let e = per.get(k);
+      if (!e) per.set(k, (e = { row: r, days: [] }));
+      e.days.push(bucketStart(r.t, 'day'));
+    }
+    const out = [];
+    for (const [key, e] of per) {
+      const d = e.days;
+      if (d.length < minPlays) continue;
+      let best = 0, bestFrom = 0, bestTo = 0, lo = 0;
+      for (let hi = 0; hi < d.length; hi++) {
+        // Math.round: doba przy zmianie czasu ma 23 albo 25 godzin.
+        while (Math.round((d[hi] - d[lo]) / DAY_MS) >= days) lo++;
+        if (hi - lo + 1 > best) { best = hi - lo + 1; bestFrom = d[lo]; bestTo = d[hi]; }
+      }
+      if (best < minPlays) continue;
+      out.push({ key, name: e.row.track, artist: e.row.artist, album: e.row.album, plays: best, from: bestFrom, to: bestTo, total: d.length });
+    }
+    out.sort((a, b) => b.plays - a.plays || b.to - a.to || a.name.localeCompare(b.name));
+    return limit ? out.slice(0, limit) : out;
+  }
+
+  /**
+   * Zapomniane hity: utwory z co najmniej `minPlays` odtworzeniami w całej historii,
+   * niesłuchane (≥ 30 s) od `idleDays` dni licząc od `anchor`.
+   * `tooShort` = historia krótsza niż ten okres, więc nic jeszcze nie może być „zapomniane”.
+   */
+  function forgotten(rows, anchor, { idleDays = 365, minPlays = 10, limit = 10 } = {}) {
+    const cutoff = anchor - idleDays * DAY_MS;
+    if (!rows.length || rows[0].t > cutoff) return { list: [], count: 0, tooShort: true };
+    const per = new Map();
+    for (const r of rows) {
+      if (r.ms < MIN_STREAM_MS) continue;
+      const k = trackKey(r);
+      let e = per.get(k);
+      if (!e) per.set(k, (e = { key: k, name: r.track, artist: r.artist, album: r.album, plays: 0, ms: 0, last: r.t }));
+      e.plays++;
+      e.ms += r.ms;
+      e.last = r.t;
+    }
+    const list = [...per.values()].filter((e) => e.plays >= minPlays && e.last < cutoff)
+      .sort((a, b) => b.plays - a.plays || b.ms - a.ms || a.name.localeCompare(b.name));
+    return { list: limit ? list.slice(0, limit) : list, count: list.length, tooShort: false };
+  }
+
+  // ────────────────────────────────────────────────────────── PRZEWINIĘCIA, URZĄDZENIA, KRAJE
 
   /** Odsłuchy z eksportu, w których wiadomo, czy przewinięto: { known, skipped }. */
   function skipStats(rows) {
@@ -730,6 +786,52 @@
     let skipped = 0;
     for (const r of rows) if (r.skip !== undefined) { known++; if (r.skip) skipped++; }
     return { known, skipped };
+  }
+
+  /**
+   * Najczęściej przewijane utwory lub wykonawcy (kind: 'track' | 'artist').
+   * Liczą się tylko odsłuchy, w których wiadomo, czy przewinięto. Pozycja musi mieć
+   * co najmniej `minKnown` takich odsłuchów i `minSkipped` przewinięć.
+   */
+  function mostSkipped(rows, kind, { minKnown = 5, minSkipped = 3, limit = 10 } = {}) {
+    const keyOf = KEYERS[kind];
+    const map = new Map();
+    for (const r of rows) {
+      if (r.skip === undefined) continue;
+      const k = keyOf(r);
+      let e = map.get(k);
+      if (!e) map.set(k, (e = { key: k, name: kind === 'artist' ? r.artist : r.track, artist: r.artist, album: r.album, known: 0, skipped: 0 }));
+      e.known++;
+      if (r.skip) e.skipped++;
+    }
+    const list = [...map.values()].filter((e) => e.known >= minKnown && e.skipped >= minSkipped);
+    for (const e of list) e.rate = e.skipped / e.known;
+    list.sort((a, b) => b.rate - a.rate || b.skipped - a.skipped || a.name.localeCompare(b.name));
+    return limit ? list.slice(0, limit) : list;
+  }
+
+  /**
+   * Podział czasu słuchania wg pola 'plat' (urządzenie) lub 'cc' (kraj).
+   * Odsłuchy bez pola są pomijane w udziałach; `known` i `total` mówią, ile ich było.
+   */
+  function breakdown(rows, field) {
+    const map = new Map();
+    let known = 0;
+    let ms = 0;
+    for (const r of rows) {
+      const id = r[field];
+      // „ZZ” = Spotify nie zna kraju.
+      if (!id || (field === 'cc' && id === 'ZZ')) continue;
+      known++;
+      ms += r.ms;
+      let e = map.get(id);
+      if (!e) map.set(id, (e = { id, ms: 0, plays: 0 }));
+      e.ms += r.ms;
+      if (r.ms >= MIN_STREAM_MS) e.plays++;
+    }
+    const list = [...map.values()].sort((a, b) => b.ms - a.ms || a.id.localeCompare(b.id));
+    for (const e of list) e.share = ms ? e.ms / ms : 0;
+    return { list, known, total: rows.length };
   }
 
   const API = {
@@ -744,6 +846,10 @@
     listenerType,
     discoveries,
     skipStats,
+    mostSkipped,
+    breakdown,
+    obsessions,
+    forgotten,
     platformKind,
     rankTimeline,
     MIN_STREAM_MS,
