@@ -53,6 +53,7 @@ test('onThisDay: ten sam dzień w poprzednich latach, bez pustych i bez samych p
   const list = D.onThisDay(rows, at(2026, 12, 24));
   assert.deepEqual(list.map((e) => [e.year, e.ago, e.plays]), [[2025, 1, 3], [2022, 4, 1]]);
   assert.equal(list[0].tracks[0].name, 'hit');
+  assert.deepEqual(D.onThisDay(rows, at(2025, 12, 24), { later: true }).map((e) => [e.year, e.ago]), [[2026, -1], [2022, 3]]);
   const leap = sorted([row(at(2024, 2, 29)), row(at(2025, 3, 1)), row(at(2028, 2, 29))]);
   assert.deepEqual(D.onThisDay(leap, at(2028, 2, 29)).map((e) => e.year), [2024]);
   assert.deepEqual(D.onThisDay([], 0), []);

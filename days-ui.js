@@ -1,5 +1,5 @@
 /*
- * SpotiStats — sekcje o dniach: „W ten dzień” i „Kalendarz słuchania”.
+ * SpotiStats — sekcja „Dzień po dniu”: kalendarz roku, odsłuchy wybranego dnia i ten sam dzień w innych latach.
  * Liczby przygotowuje days.js; tu jest tylko rysowanie i obsługa stuknięć.
  */
 (function (root) {
@@ -10,59 +10,29 @@
   const plDays = (n) => `${n} ${n === 1 ? 'dzień' : 'dni'}`;
   const minutes = (ms) => Math.round(ms / 60_000);
   const dayLabel = (ms) => new Date(ms).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
-  const agoLabel = (n) => (n === 1 ? 'rok temu' : `${n} ${n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'lata' : 'lat'} temu`);
+  const years = (n) => `${n} ${n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'lata' : 'lat'}`;
+  const agoLabel = (n) => (n === 1 ? 'rok wcześniej' : n === -1 ? 'rok później' : n > 0 ? `${years(n)} wcześniej` : `${years(-n)} później`);
 
-  function create({ rows, nf, esc, coverAvatar, trackList, stat, fmtDate, pick }) {
-    // ─────────────────────────────────────────── W TEN DZIEŃ
-    const daySec = document.getElementById('sec-day'), dayBody = document.getElementById('day-body');
-    let shift = 0; // o ile dni przesunięto od dzisiaj
-    let all = false; // na telefonie najpierw 3 lata, jak inne listy
-    const opened = new Set(); // rozwinięte lata; strona przerysowuje się po wczytaniu zdjęć
-    const refDay = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + shift).getTime(); };
-
-    function renderOnThisDay() {
-      const ref = refDay();
-      const list = D.onThisDay(rows(), ref);
-      const val = daySec.querySelector('.stepper__val');
-      val.textContent = dayLabel(ref);
-      val.classList.toggle('is-today', !shift);
-      const first = window.matchMedia('(max-width: 900px)').matches ? 3 : 5;
-      const more = list.length > first ? `<div class="more-wrap"><button type="button" class="more-btn" data-day-all>${all ? 'Pokaż mniej' : 'Pokaż więcej'}</button></div>` : '';
-      dayBody.innerHTML = list.length ? list.slice(0, all ? undefined : first).map((e) => {
-        const t = e.tracks[0];
-        return `<details class="fold" data-year="${e.year}"${opened.has(e.year) ? ' open' : ''}><summary>
-            ${coverAvatar(`${t.name} ${t.artist}`, t.artist, t.album, 'avatar--cover')}
-            <span class="track-text"><span class="track-name">${esc(t.name)}</span><span class="track-sub">${esc(t.artist)}</span></span>
-            <span class="fold-val"><b>${e.year}</b><small>${agoLabel(e.ago)}</small></span>
-          </summary>
-          <p class="day-sum">Tego dnia: <b>${nf.format(minutes(e.ms))} min</b>, ${nf.format(e.plays)} odtw.</p>${trackList(e.tracks, 'track')}</details>`;
-      }).join('') + more : '<p class="no-data">Tego dnia w poprzednich latach nic nie grało.</p>';
-    }
-    daySec.addEventListener('click', (e) => {
-      if (e.target.closest('[data-day-all]')) { all = !all; renderOnThisDay(); return; }
-      const b = e.target.closest('[data-day-step]');
-      if (!b) { pick(e); return; }
-      const step = Number(b.dataset.dayStep);
-      shift = step ? shift + step : 0;
-      opened.clear();
-      renderOnThisDay();
-    });
-    daySec.addEventListener('keydown', (e) => { if (e.target.closest('.track-row')) pick(e); });
-    dayBody.addEventListener('toggle', (e) => {
-      const y = Number(e.target.dataset.year);
-      if (e.target.open) opened.add(y); else opened.delete(y);
-    }, true);
-
+  function create({ rows, nf, esc, coverAvatar, listenLink, stat, fmtDate, pick }) {
     // ─────────────────────────────────────────── KALENDARZ SŁUCHANIA
     const calSec = document.getElementById('sec-cal'), grid = document.getElementById('cal-grid'), dayBox = document.getElementById('cal-day');
+    const yearBox = document.getElementById('cal-years'), dateIn = document.getElementById('cal-pick');
+    const isPhone = () => window.matchMedia('(max-width: 900px)').matches;
     let year = null, picked = null, cal = null, calRows = null; // picked = numer wybranego dnia
-    const yearsOf = () => A.yearsIn(rows());
+    let calLast = null;
+    let count = 0, allYears = false; // rozwinięcie list; 0 = tyle, ile na start
+    const lastDay = () => D.dayIndex(rows()[rows().length - 1].t), firstDay = () => D.dayIndex(rows()[0].t);
+    const yearOf = (i) => new Date(D.dayStart(i)).getFullYear();
+    const isoOf = (i) => new Date(i * 86_400_000).toISOString().slice(0, 10);
 
     function renderCalendar() {
-      const all = rows(), years = yearsOf();
-      if (!years.includes(year)) { year = years[0]; picked = null; }
+      const all = rows(), years = A.yearsIn(all);
+      // Nowe dane: zostajemy przy wybranym dniu, a kto patrzył na ostatni, ten widzi nowy ostatni.
+      if (picked === null || picked > lastDay() || picked < firstDay() || (calRows !== all && picked === calLast)) picked = lastDay();
+      calLast = lastDay();
+      year = yearOf(picked);
       if (calRows !== all || cal.year !== year) { cal = D.calendarYear(all, year); calRows = all; }
-      calSec.querySelector('.stepper__val').textContent = year;
+      calSec.querySelector('.stepper__val--year').textContent = year;
       calSec.querySelector('[data-cal-step="-1"]').disabled = year === years[years.length - 1];
       calSec.querySelector('[data-cal-step="1"]').disabled = year === years[0];
       const now = year === new Date().getFullYear() ? D.currentStreak(D.dailyTotals(all), Date.now()) : 0;
@@ -73,18 +43,48 @@
         year === new Date().getFullYear() ? stat('Trwająca seria', plDays(now), now ? 'z rzędu' : 'zacznij dziś') : stat('Średnio', `${nf.format(minutes(cal.cells.flat().reduce((a, c) => a + c.ms, 0) / Math.max(1, cal.active)))} min`, 'w dniu z muzyką')
       ].join('');
       grid.innerHTML = cal.cells.map((days, m) => `<span class="cal-m">${MONTHS[m]}</span>${days.map((c, d) => `<i class="${c.level === null ? 'is-void' : `l${c.level}`}" data-i="${c.i}"${d ? '' : ' style="grid-column:2"'}></i>`).join('')}`).join('');
-      if (picked === null && cal.best) picked = cal.best.i;
       drawDay();
     }
     function drawDay() {
       grid.querySelectorAll('.is-sel').forEach((x) => x.classList.remove('is-sel'));
       const el = grid.querySelector(`[data-i="${picked}"]`);
-      if (!el) { dayBox.innerHTML = ''; return; }
-      el.classList.add('is-sel');
+      if (el) el.classList.add('is-sel');
       const from = D.dayStart(picked), slice = A.sliceRange(rows(), from, D.dayStart(picked + 1));
+      document.getElementById('cal-date').textContent = new Date(from).toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      dateIn.value = isoOf(picked);
+      dateIn.min = isoOf(firstDay());
+      dateIn.max = isoOf(lastDay());
+      calSec.querySelector('[data-day-step="-1"]').disabled = picked <= firstDay();
+      calSec.querySelector('[data-day-step="1"]').disabled = picked >= lastDay();
+      calSec.querySelector('[data-day-last]').classList.toggle('hidden', picked === lastDay());
       const s = A.summary(slice, from, from + 1);
-      const name = new Date(from).toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
-      dayBox.innerHTML = `<h3 class="cal-name">${name}</h3><p class="day-sum">${s.plays ? `<b>${nf.format(minutes(s.ms))} min</b>, ${nf.format(s.plays)} odtw.` : 'Cisza, żadnych odtworzeń.'}</p>${s.plays ? trackList(A.top(slice, 'track', { limit: 3 }), 'track') : ''}`;
+      const plays = slice.filter((r) => r.ms >= A.MIN_STREAM_MS), base = isPhone() ? 5 : 8;
+      const shown = plays.slice(0, Math.max(count, base));
+      const best = s.plays > 1 ? A.top(slice, 'artist', { limit: 1 })[0] : null;
+      dayBox.innerHTML = `<h3 class="sub-title">Odsłuchy</h3><p class="day-sum">${s.plays ? `<b>${nf.format(minutes(s.ms))} min</b>, ${nf.format(s.plays)} odtw.${best ? ` Najwięcej: ${esc(best.name)}.` : ''}` : 'Cisza, żadnych odtworzeń.'}</p>
+        ${shown.length ? `<ol class="tracklist">${shown.map((r) => `<li class="track-row track-row--time" data-artist="${esc(r.artist)}" data-item="track" data-key="${encodeURIComponent(A.keyOf('track', r))}" tabindex="0" role="button" title="Szczegóły: ${esc(r.track)}">
+          <span class="track-time">${new Date(r.t).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}</span>
+          ${coverAvatar(`${r.track} ${r.artist}`, r.artist, r.album, 'avatar--cover')}
+          <span class="track-text"><span class="track-name">${esc(r.track)}</span><span class="track-sub">${esc(r.artist)}</span></span>
+          ${listenLink('track', { name: r.track, artist: r.artist, album: r.album, uri: r.uri })}</li>`).join('')}</ol>` : ''}
+        ${plays.length > base ? `<div class="more-wrap">${plays.length > shown.length ? `<button type="button" class="more-btn" data-day-more>Pokaż więcej (${shown.length} z ${nf.format(plays.length)})</button>` : ''}${shown.length > base ? '<button type="button" class="more-btn" data-day-less>Pokaż mniej</button>' : ''}</div>` : ''}`;
+      const other = D.onThisDay(rows(), from, { limit: 1, later: true }), first = isPhone() ? 3 : 6;
+      yearBox.innerHTML = other.length ? `<h3 class="sub-title">${dayLabel(from)} w innych latach</h3>
+        <ol class="tracklist">${other.slice(0, allYears ? undefined : first).map((e) => {
+        const t = e.tracks[0];
+        return `<li><button type="button" class="day-year" data-day="${D.dayIndex(e.t)}">
+          ${coverAvatar(`${t.name} ${t.artist}`, t.artist, t.album, 'avatar--cover')}
+          <span class="track-text"><span class="track-name"><b>${e.year}</b> · ${nf.format(minutes(e.ms))} min</span><span class="track-sub">${esc(t.name)} — ${esc(t.artist)}</span></span>
+          <small>${agoLabel(e.ago)}</small><svg class="ico stepper__next" aria-hidden="true"><use href="#i-back"/></svg></button></li>`;
+      }).join('')}</ol>${other.length > first ? `<div class="more-wrap"><button type="button" class="more-btn" data-years-all>${allYears ? 'Pokaż mniej' : 'Pokaż więcej'}</button></div>` : ''}` : '';
+    }
+    /** Przejście do dnia; kalendarz przerysowuje się tylko przy zmianie roku. */
+    function goDay(i) {
+      const to = Math.max(firstDay(), Math.min(lastDay(), i));
+      if (to === picked) return;
+      picked = to;
+      count = 0;
+      if (yearOf(picked) !== year) renderCalendar(); else drawDay();
     }
     /** Dzień pod palcem. Kratki są małe, więc bierzemy najbliższą, a nie tylko trafioną. */
     function dayAt(x, y) {
@@ -95,7 +95,7 @@
       }
       return best;
     }
-    const select = (i) => { if (i !== null && i !== picked) { picked = i; drawDay(); } };
+    const select = (i) => { if (i !== null) goDay(i); };
     let dragging = false;
     grid.addEventListener('pointerdown', (e) => { dragging = true; select(dayAt(e.clientX, e.clientY)); });
     grid.addEventListener('pointermove', (e) => { if (dragging) select(dayAt(e.clientX, e.clientY)); });
@@ -104,16 +104,30 @@
       const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
       if (!step || picked === null) return;
       e.preventDefault();
-      if (grid.querySelector(`[data-i="${picked + step}"]:not(.is-void)`)) select(picked + step);
+      goDay(picked + step);
     });
     calSec.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-cal-step]');
-      if (b) { year += Number(b.dataset.calStep); picked = null; renderCalendar(); return; }
-      if (e.target.closest('#cal-day')) pick(e);
+      const b = e.target.closest('button');
+      if (b && b.dataset.calStep) {
+        const d = new Date(D.dayStart(picked)), y = year + Number(b.dataset.calStep);
+        goDay(D.dayIndex(new Date(y, d.getMonth(), Math.min(d.getDate(), new Date(y, d.getMonth() + 1, 0).getDate())).getTime()));
+      } else if (b && b.dataset.dayStep) goDay(picked + Number(b.dataset.dayStep));
+      else if (b && b.dataset.day) goDay(Number(b.dataset.day));
+      else if (b && 'dayLast' in b.dataset) goDay(lastDay());
+      else if (b && 'dayMore' in b.dataset) { count = dayBox.querySelectorAll('.track-row').length + 25; drawDay(); }
+      else if (b && 'dayLess' in b.dataset) { count = 0; drawDay(); calSec.querySelector('.cal-bar').scrollIntoView({ block: 'nearest' }); }
+      else if (b && 'yearsAll' in b.dataset) { allYears = !allYears; drawDay(); }
+      else if (e.target.closest('#cal-day')) pick(e);
     });
+    dateIn.addEventListener('change', () => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateIn.value);
+      if (m) goDay(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86_400_000);
+      dateIn.value = isoOf(picked);
+    });
+    dateIn.addEventListener('click', () => { try { dateIn.showPicker(); } catch { /* telefon sam otwiera kalendarz */ } });
     dayBox.addEventListener('keydown', (e) => { if (e.target.closest('.track-row')) pick(e); });
 
-    return { renderOnThisDay, renderCalendar };
+    return { renderCalendar };
   }
 
   root.SpotiDaysUi = { create };

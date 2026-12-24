@@ -67,7 +67,7 @@
     topSmooth: 'avg', // 'avg' = średnia ruchoma (domyślnie), 'exact' = dokładnie
     topWindow: null, // długość okna średniej w okresach; null = domyślna dla jednostki
     recentCount: 0, // 0 = tyle, ile na start (telefon 3, komputer 10)
-    recentDay: '', // 'RRRR-MM-DD' albo pusty = wszystkie dni
+    timeView: 'trend', // zakładka „W czasie”: 'trend' = ranking, 'race' = wyścig, 'compare' = dwa okresy
     raceMode: 'total', // Wyścig wykonawców: 'total' = od początku, 'year' = z ostatnich 12 miesięcy
     topMode: 'ms', // Ranking w czasie: 'ms' = minuty, 'rank' = pozycja w rankingu
     compare: [], // dodatkowi wykonawcy na wykresie w karcie wykonawcy
@@ -88,7 +88,7 @@
   function loadPrefs() {
     try {
       const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
-      for (const k of ['range', 'year', 'sortBy', 'topKind', 'artist', 'slot', 'topMode', 'topSmooth', 'topWindow', 'customFrom', 'customTo']) if (p[k] != null) state[k] = p[k];
+      for (const k of ['range', 'year', 'sortBy', 'topKind', 'artist', 'slot', 'topMode', 'topSmooth', 'topWindow', 'customFrom', 'customTo', 'timeView']) if (p[k] != null) state[k] = p[k];
       const prof = Number(localStorage.getItem(PROFILE_KEY));
       state.profile = prof >= 1 && prof <= 5 ? prof : null;
       const q = Number(new URLSearchParams(location.search).get('konto'));
@@ -98,8 +98,8 @@
   }
   function savePrefs() {
     try {
-      const { range, year, sortBy, topKind, artist, artistSpan, slot, topMode, topSmooth, topWindow, customFrom, customTo } = state;
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ range, year, sortBy, topKind, artist, artistSpan, slot, topMode, topSmooth, topWindow, customFrom, customTo }));
+      const { range, year, sortBy, topKind, artist, artistSpan, slot, topMode, topSmooth, topWindow, customFrom, customTo, timeView } = state;
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ range, year, sortBy, topKind, artist, artistSpan, slot, topMode, topSmooth, topWindow, customFrom, customTo, timeView }));
     } catch { /* ignoruj */ }
   }
 
@@ -500,6 +500,7 @@
   }
   function showWho() {
     closeMenu();
+    closeDialog('data-panel');
     if (sheetOpen()) closeSheet(true);
     document.getElementById('who').classList.remove('hidden');
     document.body.classList.add('who-open');
@@ -606,10 +607,10 @@
   // ─────────────────────────────────────────────────────── ZAKŁADKI (dolne menu / pasek boczny)
   // Rysuje się tylko otwarta zakładka: ukryte sekcje nie mają szerokości (wykresy), a telefon ma mniej do policzenia.
   const TABS = {
-    home: { name: 'Przegląd', secs: ['sec-top', 'sec-day', 'sec-records', 'sec-recent'], render: (s, f, t) => { if (recap) recap.syncMenu(); if (daysUi) daysUi.renderOnThisDay(); renderKpis(A.summary(s, f, t), s, f, t); renderTops(s); renderRecords(s, f, t); renderRecent(); } },
+    home: { name: 'Przegląd', secs: ['sec-top', 'sec-records', 'sec-recent'], render: (s, f, t) => { if (recap) recap.syncMenu(); renderKpis(A.summary(s, f, t), s, f, t); renderTops(s); renderRecords(s, f, t); renderRecent(); } },
     discover: { name: 'Odkrycia', lead: 'Co nowego wpadło Ci w ucho i co z tego zostało', secs: ['sec-discover', 'sec-kept', 'sec-gaps', 'sec-obsess'], render: (s, f, t) => { renderDiscover(s, f, t); renderKept(); renderGaps(); renderObsess(s); } },
     habits: { name: 'Nawyki', lead: 'Jak, kiedy i gdzie słuchasz', secs: ['sec-when', 'sec-cal', 'sec-habits', 'sec-albums', 'sec-trips'], render: (s) => { renderWhen(s); if (daysUi) daysUi.renderCalendar(); renderHabits(s); renderAlbums(s); renderTrips(); } },
-    time: { name: 'W czasie', lead: 'Jak zmienia się Twoja topka', secs: ['sec-trend', 'sec-race', 'sec-compare'], render: (s, f, t) => { renderTopChart(s, f, t); renderRace(); renderCompare(); } },
+    time: { name: 'W czasie', lead: 'Jak zmienia się Twoja topka', secs: ['sec-time'], render: renderTime },
     friends: { name: 'Znajomi', lead: 'Co Was łączy i co możecie sobie polecić', secs: ['sec-friend'], render: (s, f, t) => renderFriend(s, f, t) }
   };
   const tabOf = (id) => Object.keys(TABS).find((k) => TABS[k].secs.includes(id));
@@ -1103,7 +1104,7 @@
   // ─────────────────────────────────────────────────────── ŚCIEŻKI DŹWIĘKOWE WYJAZDÓW
   const flagOf = (cc) => String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0)));
   const tripsCache = new WeakMap();
-  const REUPLOAD = `<div class="habits-empty"><p><b>Wgraj ponownie pełny eksport ze Spotify.</b> Obecny zapis nie zawiera krajów. Odsłuchy się nie zdublują, dojdą tylko brakujące informacje. Potem wybierz „Zapisz na GitHubie” w menu ⋯, żeby były na każdym urządzeniu.</p>
+  const REUPLOAD = `<div class="habits-empty"><p><b>Wgraj ponownie pełny eksport ze Spotify.</b> Obecny zapis nie zawiera krajów. Odsłuchy się nie zdublują, dojdą tylko brakujące informacje. Potem wybierz „Zapisz na GitHubie” w menu ⋯ → Dane i konto, żeby były na każdym urządzeniu.</p>
     <label for="reimport-files" class="btn btn--primary btn--sm">Wybierz plik eksportu</label></div>`;
   function renderTrips() {
     const el = document.getElementById('trips-body');
@@ -1172,7 +1173,7 @@
       const any = cached(extrasCache, state.rows, () => ({ v: state.rows.some(hasExtras) })).v;
       el.innerHTML = any
         ? '<p class="no-data">W tym okresie nie ma odsłuchów z eksportu, a automat nie zapisuje przewinięć, urządzeń ani krajów. Wybierz wcześniejszy okres albo dodaj nowszy eksport.</p>'
-        : `<div class="habits-empty"><p><b>Wgraj ponownie pełny eksport ze Spotify.</b> Obecny zapis nie zawiera przewinięć, urządzeń ani krajów, więc nie widać też wyjazdów. Odsłuchy się nie zdublują, dojdą tylko brakujące informacje. Potem wybierz „Zapisz na GitHubie” w menu ⋯, żeby były na każdym urządzeniu.</p>
+        : `<div class="habits-empty"><p><b>Wgraj ponownie pełny eksport ze Spotify.</b> Obecny zapis nie zawiera przewinięć, urządzeń ani krajów, więc nie widać też wyjazdów. Odsłuchy się nie zdublują, dojdą tylko brakujące informacje. Potem wybierz „Zapisz na GitHubie” w menu ⋯ → Dane i konto, żeby były na każdym urządzeniu.</p>
           <label for="reimport-files" class="btn btn--primary btn--sm">Wybierz plik eksportu</label></div>`;
       enter(document.getElementById('sec-habits'), dataSig());
       return;
@@ -1221,38 +1222,19 @@
   function renderRecent() {
     const el = document.getElementById('recent-list');
     const more = document.getElementById('recent-more');
-    const dayIn = document.getElementById('recent-day');
-    if (dayIn.value !== state.recentDay) dayIn.value = state.recentDay;
-    dayIn.max = isoDay(Date.now());
-    // Puste pole daty na iPhonie nie pokazuje żadnego napisu, więc napis rysujemy sami, a pole leży na wierzchu.
-    document.getElementById('recent-day-text').textContent = state.recentDay ? fmtDate(parseDay(state.recentDay)) : 'Wybierz dzień';
-    dayIn.parentElement.classList.toggle('is-set', Boolean(state.recentDay));
-    document.getElementById('recent-day-clear').classList.toggle('hidden', !state.recentDay);
-    let dFrom = -Infinity;
-    let dTo = Infinity;
-    if (state.recentDay) {
-      const [y, m, d] = state.recentDay.split('-').map(Number);
-      dFrom = new Date(y, m - 1, d).getTime();
-      dTo = new Date(y, m - 1, d + 1).getTime();
-    }
     const all = [];
-    for (let i = state.rows.length - 1; i >= 0; i--) {
-      const r = state.rows[i];
-      if (r.t >= dTo) continue;
-      if (r.t < dFrom) break;
-      if (r.ms >= 30_000) all.push(r);
-    }
+    for (let i = state.rows.length - 1; i >= 0; i--) if (state.rows[i].ms >= 30_000) all.push(state.rows[i]);
+    document.querySelector('[data-open-days]').classList.toggle('hidden', getHidden().has('sec-cal'));
     const base = isPhone() ? 3 : 10;
     const count = Math.max(state.recentCount, base);
     const out = all.slice(0, count);
-    const when = (r) => (state.recentDay ? new Date(r.t).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : agoLabel(r.t));
     el.innerHTML = out.length ? `<ol class="tracklist">${out.map((r) => `<li class="track-row track-row--recent" data-artist="${esc(r.artist)}" data-item="track" data-key="${encodeURIComponent(A.keyOf('track', r))}" tabindex="0" role="button" title="Szczegóły: ${esc(r.track)}">
         ${coverAvatar(`${r.track} ${r.artist}`, r.artist, r.album, 'avatar--cover')}
         <span class="track-text"><span class="track-name">${esc(r.track)}</span><span class="track-sub">${esc(r.artist)}</span></span>
-        <span class="track-val track-val--when">${when(r)}</span></li>`).join('')}</ol>` : `<p class="no-data">${state.recentDay ? 'Brak odsłuchów tego dnia.' : 'Brak odsłuchów.'}</p>`;
+        <span class="track-val track-val--when">${agoLabel(r.t)}</span></li>`).join('')}</ol>` : '<p class="no-data">Brak odsłuchów.</p>';
     more.innerHTML = (all.length > out.length ? `<button type="button" class="more-btn" data-more-recent="more">Pokaż więcej (${out.length} z ${nf.format(all.length)})</button>` : '')
       + (count > base && out.length > base ? '<button type="button" class="more-btn" data-more-recent="less">Pokaż mniej</button>' : '');
-    enter(el, `${state.slot}|${state.recentDay}|${out.length ? out[0].t : 0}`);
+    enter(el, `${state.slot}|${out.length ? out[0].t : 0}`);
   }
 
   // ─────────────────────────────────────────────────────── LEGENDY (wspólne)
@@ -1301,6 +1283,15 @@
   function redrawTrend() {
     const { from, to } = currentBounds();
     renderTopChart(sliceOf(state.rows, from, to), from, to);
+  }
+
+  /** Ranking, wyścig i porównanie dwóch okresów w jednym miejscu; rysuje się tylko wybrany widok. */
+  function renderTime(slice, from, to) {
+    syncSeg('time-view', 'view', state.timeView);
+    document.getElementById('sec-time').dataset.view = state.timeView;
+    if (state.timeView === 'race') renderRace();
+    else if (state.timeView === 'compare') renderCompare();
+    else renderTopChart(slice, from, to);
   }
 
   function renderTopChart(slice, from, to) {
@@ -2145,7 +2136,7 @@
   // ─────────────────────────────────────────────────────── KOLEJNOŚĆ SEKCJI
   const ORDER_KEY = 'ss_section_order';
   const ORDER_DEFAULT = Object.values(TABS).flatMap((t) => t.secs);
-  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-day': 'W ten dzień', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-cal': 'Kalendarz słuchania', 'sec-discover': 'Nowe w tym okresie', 'sec-kept': 'Co zostało z odkryć', 'sec-gaps': 'Białe plamy', 'sec-albums': 'Album: całość czy single', 'sec-trips': 'Ścieżki dźwiękowe wyjazdów', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-compare': 'Okres do okresu', 'sec-trend': 'Ranking w czasie', 'sec-race': 'Wyścig wykonawców', 'sec-recent': 'Ostatnio słuchane' };
+  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-cal': 'Dzień po dniu', 'sec-discover': 'Nowe w tym okresie', 'sec-kept': 'Co zostało z odkryć', 'sec-gaps': 'Białe plamy', 'sec-albums': 'Album: całość czy single', 'sec-trips': 'Ścieżki dźwiękowe wyjazdów', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-time': 'Topka w czasie', 'sec-recent': 'Ostatnio słuchane' };
   function getOrder() {
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]'); } catch { /* ignoruj */ }
@@ -2260,9 +2251,6 @@
       const open = menu.classList.toggle('hidden') === false;
       btn.setAttribute('aria-expanded', String(open));
       if (open) { const first = menu.querySelector('.menu-item:not(.hidden)'); if (first) first.focus({ preventScroll: true }); }
-    });
-    menu.addEventListener('keydown', (e) => {
-      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('label.menu-item')) { e.preventDefault(); document.getElementById('reimport-files').click(); }
     });
     document.getElementById('btn-random-play').addEventListener('click', () => { closeMenu(); playRandomFromHistory(); });
     document.addEventListener('click', (e) => { if (!menu.contains(e.target) && e.target !== btn) closeMenu(); });
@@ -2575,12 +2563,12 @@
     dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
     dropZone.addEventListener('drop', (e) => { e.preventDefault(); dropZone.classList.remove('drag-over'); handleImport(e.dataTransfer.files); });
 
-    document.getElementById('reimport-files').addEventListener('change', (e) => { closeMenu(); handleImport(e.target.files); e.target.value = ''; });
+    document.getElementById('reimport-files').addEventListener('change', (e) => { closeDialog('data-panel'); handleImport(e.target.files); e.target.value = ''; });
 
     document.getElementById('btn-clear-data').addEventListener('click', async () => {
-      closeMenu();
       if (!confirm('Usunąć wczytaną historię z tej przeglądarki?')) return;
       try { await clearData(state.slot); } catch { /* ignoruj */ }
+      closeDialog('data-panel');
       state.meta = null;
       setData([], null);
     });
@@ -2644,22 +2632,26 @@
       savePrefs();
       redrawTrend();
     });
+    document.getElementById('time-view').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-view]');
+      if (!b || b.dataset.view === state.timeView) return;
+      if (race) race.pause();
+      state.timeView = b.dataset.view;
+      savePrefs();
+      const { from, to } = currentBounds();
+      renderTime(sliceOf(state.rows, from, to), from, to);
+    });
     const gear = document.getElementById('trend-gear');
     const pop = document.getElementById('trend-settings');
     const setPop = (open) => { pop.classList.toggle('hidden', !open); gear.setAttribute('aria-expanded', String(open)); };
     gear.addEventListener('click', (e) => { e.stopPropagation(); setPop(pop.classList.contains('hidden')); });
     document.addEventListener('click', (e) => { if (!pop.classList.contains('hidden') && !pop.contains(e.target)) setPop(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setPop(false); });
-    document.getElementById('recent-day').addEventListener('change', (e) => {
-      state.recentDay = e.target.value;
-      state.recentCount = 0;
-      renderRecent();
-    });
-    document.getElementById('recent-day').addEventListener('click', (e) => { try { e.target.showPicker(); } catch { /* telefon sam otwiera kalendarz */ } });
-    document.getElementById('recent-day-clear').addEventListener('click', () => {
-      state.recentDay = '';
-      state.recentCount = 0;
-      renderRecent();
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-open-days]')) return;
+      goTab('habits');
+      const sec = document.getElementById('sec-cal');
+      if (!sec.classList.contains('hidden')) sec.scrollIntoView({ block: 'start', behavior: 'instant' });
     });
     document.getElementById('recent-more').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-more-recent]');
@@ -3027,7 +3019,7 @@
   }
 
   // ─────────────────────────────────────────────────────── OKNA NA WIERZCHU (Spotify, GitHub)
-  const DIALOGS = ['player-panel', 'cloud-panel'];
+  const DIALOGS = ['player-panel', 'cloud-panel', 'data-panel'];
   const dialogOpen = (id) => document.getElementById(id).classList.contains('is-open');
   let dialogBack = null; // co miało fokus przed otwarciem
   function openDialog(id) {
@@ -3140,7 +3132,11 @@
   }
 
   function wireCloud() {
-    document.getElementById('btn-cloud').addEventListener('click', () => { closeMenu(); openCloud(); });
+    document.getElementById('btn-data').addEventListener('click', () => { closeMenu(); renderCloud(); openDialog('data-panel'); });
+    document.getElementById('data-panel').addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('label.set-row')) { e.preventDefault(); document.getElementById('reimport-files').click(); }
+    });
+    document.getElementById('btn-cloud').addEventListener('click', () => { closeDialog('data-panel'); openCloud(); });
     document.getElementById('cloud-send').addEventListener('click', cloudSend);
     document.getElementById('cloud-remove').addEventListener('click', cloudRemove);
     document.getElementById('cloud-forget').addEventListener('click', () => { setToken(''); setCloudMsg('Token usunięty z tej przeglądarki.'); renderCloud(); });
@@ -3528,7 +3524,7 @@
     wireRace();
     // Osobne funkcje dostają tylko to, czego potrzebują, a same nie sięgają do stanu strony.
     const kit = {
-      rows: () => state.rows, sortBy: () => state.sortBy, nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, reduceMotion, trackList, stat, fmtDate,
+      rows: () => state.rows, sortBy: () => state.sortBy, nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, reduceMotion, trackList, listenLink, stat, fmtDate,
       /** Klik albo Enter w wierszu: karta utworu, albumu lub wykonawcy. */
       pick(e) {
         if (pickItem(e) || (e.type === 'keydown' && e.key !== 'Enter')) return;

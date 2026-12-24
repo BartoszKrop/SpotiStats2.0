@@ -12,16 +12,18 @@ Statystyki słuchania Spotify w stylu stats.fm, liczone z **pełnego eksportu hi
 - **Zakresy:** 7 dni, 28 dni, pół roku, wybrany rok kalendarzowy, cały czas.
   7/28 dni i pół roku liczone są wstecz od **ostatniego odsłuchu w danych** (eksport bywa sprzed kilku tygodni, więc „od dziś” dawałoby pusto).
 - **Top 10** wykonawców, utworów i albumów — sortowanie wg czasu albo wg liczby odtworzeń.
-- **Ranking w czasie** — przełącznik Minuty / Pozycja (miejsce w rankingu w każdym okresie); wykres liniowy minut słuchania (dni / tygodnie / miesiące) dla top 10 wykonawców albo utworów z wybranego zakresu; legenda pozwala włączać i wyłączać linie.
-- **Wyścig wykonawców** — animowane słupki top 10 przez całą historię: odtwarzanie, suwak czasu, prędkość, suma od początku albo z ostatnich 12 miesięcy.
+- **W czasie** — jedna sekcja z przełącznikiem: Ranking, Wyścig i Dwa okresy (porównanie dowolnych dwóch lat, miesięcy albo dat).
+- **Ranking** — przełącznik Minuty / Pozycja (miejsce w rankingu w każdym okresie); wykres liniowy minut słuchania (dni / tygodnie / miesiące) dla top 10 wykonawców albo utworów z wybranego zakresu; legenda pozwala włączać i wyłączać linie.
+- **Wyścig** — animowane słupki top 10 przez całą historię: odtwarzanie, suwak czasu, prędkość, suma od początku albo z ostatnich 12 miesięcy.
 - **Na szczycie** — kto jest nr 1 w tym tygodniu, najdłuższa seria na nr 1, najwięcej tygodni na szczycie i największe tygodnie (wykonawcy albo utwory).
-- **Hasło do strony** — pierwsze wejście na danym urządzeniu pyta o hasło (z podpowiedzią), potem przeglądarka je pamięta. Wszystkie pliki na gałęzi `dane` są zaszyfrowane tym hasłem (AES-256-GCM, klucz z PBKDF2), więc bez niego nie da się ich odczytać ani ze strony, ani z repo. „Zapomnij hasło” w menu „⋯” blokuje urządzenie z powrotem.
-- **Logowanie na konto** — po haśle ekran „Kto słucha?”: wybierasz osobę i widzisz tylko jej statystyki; „Zmień konto” (w menu „⋯” albo klik w awatar) wraca do wyboru.
+- **Hasło do strony** — pierwsze wejście na danym urządzeniu pyta o hasło (z podpowiedzią), potem przeglądarka je pamięta. Wszystkie pliki na gałęzi `dane` są zaszyfrowane tym hasłem (AES-256-GCM, klucz z PBKDF2), więc bez niego nie da się ich odczytać ani ze strony, ani z repo. „Zapomnij hasło” w menu „⋯” → „Dane i konto” blokuje urządzenie z powrotem.
+- **Logowanie na konto** — po haśle ekran „Kto słucha?”: wybierasz osobę i widzisz tylko jej statystyki; „Zmień konto” (w menu „⋯” → „Dane i konto” albo klik w awatar) wraca do wyboru.
 - **5 kont** — Ty + 4 znajomych (limit Spotify dla prywatnych aplikacji). Każde konto ma osobny eksport w przeglądarce i osobny automat.
 - **Wykonawca w czasie** — wykres dowolnego wykonawcy (wyszukiwarka albo klik w topce), cały czas lub wybrany zakres, do tego jego najczęściej słuchane utwory.
 - **Karta wykonawcy** — klik w dowolnego wykonawcę (topka, utwór, rekord) otwiera jego kartę na wierzchu; gest/przycisk „wstecz” ją zamyka.
-- Na telefonie: wybór okresu przypięty u góry, zakładki na dole pod kciukiem, opcje konta (zapis na GitHubie, nowszy eksport, automat) w menu „⋯”.
+- Na telefonie: wybór okresu przypięty u góry, zakładki na dole pod kciukiem, eksport, zapis na GitHubie, automat i hasło w oknie „Dane i konto” (menu „⋯”).
 - **Interaktywne wykresy** — na każdym wykresie klik w nazwę w legendzie włącza/wyłącza serię, a najechanie (lub fokus) wyróżnia ją i przygasza resztę. W karcie wykonawcy można dodać do 4 innych wykonawców do porównania. Słupki „Kiedy słuchasz” po dotknięciu pokazują minuty i udział.
+- **Dzień po dniu** (Nawyki) — kalendarz roku, pełna lista odsłuchów wybranego dnia i ten sam dzień w innych latach.
 - **Co zostało z odkryć** — ilu nowych wykonawców słuchasz nadal po 3 miesiącach, rok po roku.
 - **Białe plamy** — utwory z ulubionych albumów, których nie ma w Twojej historii (listy utworów z Deezera, wysyłana jest tylko nazwa wykonawcy i albumu).
 - **Krzywa życia utworu** — w karcie utworu: kiedy się rozkręcił, kiedy miał szczyt i kiedy się znudził.

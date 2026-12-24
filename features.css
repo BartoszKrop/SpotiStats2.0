@@ -83,7 +83,7 @@ body.recap-on { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .recap, .recap__slide.is-in * { animation: none !important; } }
 
-/* ══ W ten dzień (days-ui.js) ══ */
+/* ══ Strzałki z wartością w środku ══ */
 .stepper { display: inline-flex; align-items: center; background: #212121; border-radius: 999px; padding: 2px; }
 .stepper .icon-btn { width: 36px; height: 36px; background: transparent; color: var(--text-2); }
 @media (hover: hover) { .stepper .icon-btn:hover { background: var(--elev); color: var(--text); } }
@@ -120,6 +120,39 @@ body.recap-on { overflow: hidden; }
 .cal-name { font-size: 1rem; font-weight: 700; }
 .cal-name::first-letter { text-transform: uppercase; }
 @media (min-width: 901px) { .cal { --gap: 3px; max-width: 760px; } .cal-key { max-width: 760px; } .cal i { border-radius: 3px; } }
+
+/* Wybrany dzień: pasek z datą, odsłuchy i ten sam dzień w innych latach */
+.cal-bar { display: flex; align-items: center; gap: 0.6rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.stepper__date { position: relative; display: inline-grid; place-items: center; min-width: 9.2rem; min-height: 36px; font-size: 0.88rem; }
+.stepper__date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.stepper__date:focus-within { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 999px; }
+#cal-day .day-sum { padding-top: 0; }
+.track-row.track-row--time { grid-template-columns: 2.9rem 44px minmax(0, 1fr) auto; }
+.track-time { font-size: 0.8rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.day-year { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 1rem; align-items: center; gap: 0.85rem; border: none; background: transparent; color: inherit; text-align: left; padding: 0.45rem 0.25rem; border-radius: var(--radius-s); cursor: pointer; }
+.day-year .avatar--cover { width: 44px; height: 44px; }
+.day-year small { font-size: 0.76rem; color: var(--text-2); white-space: nowrap; }
+.day-year .ico { width: 0.9rem; height: 0.9rem; color: var(--text-3); }
+@media (hover: hover) { .day-year:hover { background: var(--elev); } }
+
+/* ══ „W czasie”: trzy widoki pod jednym przełącznikiem ══ */
+.seg--wide { display: flex; }
+.seg--wide button { flex: 1; min-height: 2.5rem; font-size: 0.88rem; }
+@media (min-width: 901px) { .seg--wide { align-self: flex-start; } .seg--wide button { min-width: 8rem; } }
+.time-pane { display: none; flex-direction: column; gap: 1.1rem; min-width: 0; }
+#sec-time[data-view='trend'] #sec-trend, #sec-time[data-view='race'] #sec-race, #sec-time[data-view='compare'] #sec-compare { display: flex; }
+
+/* ══ Okno „Dane i konto” ══ */
+.set-list { display: flex; flex-direction: column; background: var(--elev); border-radius: var(--radius); overflow: hidden; }
+.set-row { display: flex; align-items: center; gap: 0.9rem; min-height: 3.6rem; padding: 0.6rem 1rem; border: none; background: transparent; color: var(--text); font: inherit; font-size: 0.95rem; font-weight: 700; text-align: left; text-decoration: none; cursor: pointer; }
+.set-row:not(.hidden) ~ .set-row { box-shadow: 0 -1px 0 var(--line); }
+.set-row .ico { width: 1.25rem; height: 1.25rem; flex: none; color: var(--text-2); }
+.set-row span { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.set-row small { font-size: 0.8rem; font-weight: 500; color: var(--text-2); }
+.set-row:focus-visible { outline-offset: -3px; }
+.set-row:active { background: var(--elev-hover); }
+@media (hover: hover) { .set-row:hover { background: var(--elev-hover); } }
+.link-btn.set-danger { align-self: center; color: #f3727f; padding: 0.6rem 1rem; }
 
 /* ══ Wyszukiwarka (search.js) ══ */
 body.search-on { overflow: hidden; }
