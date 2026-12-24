@@ -351,7 +351,6 @@ button { font: inherit; color: inherit; }
 .delta { display: inline-block; margin-left: 0.4rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0; vertical-align: middle; }
 .delta--up { color: var(--green); }
 .delta--down { color: #f15e6c; }
-.delta--same { color: var(--text-3); }
 .delta--new { color: #4cb3ff; text-transform: uppercase; font-size: 0.62rem; }
 .track-rank { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
 .track-rank .delta { margin: 0.1rem 0 0; }
@@ -948,10 +947,6 @@ i.fr-b, .fr-bar--b { background: #338ced; }
 .pop-row output { font-size: 0.78rem; color: var(--text-2); min-width: 4.5rem; text-align: right; }
 
 /* „Najwięcej tygodni na nr 1” — drobniejszy druk */
-.rec-list--compact .rec-row { padding: 0.3rem 0.5rem; gap: 0.55rem; }
-.rec-list--compact .track-name { font-size: 0.82rem; }
-.rec-list--compact .rec-val b { font-size: 0.78rem; }
-.rec-list--compact .rec-val small { font-size: 0.68rem; }
 
 /* Ostatnio słuchane (na dole) */
 #recent-more { gap: 0.6rem; margin-top: 0.8rem; flex-wrap: wrap; }
@@ -1292,3 +1287,31 @@ body.dialog-open { overflow: hidden; }
 .dot { display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.45rem; border-radius: 50%; background: var(--green); }
 .dot--warn { background: var(--warn); }
 .dot--bad { background: var(--error); }
+
+/* ══ Wspólny układ list: okładki i miejsca równo z nagłówkiem, wartości równo z prawą krawędzią ══ */
+.tracklist, .rec-list, .fr-list { margin-inline: -0.5rem; }
+.track-row, .rec-row, .fr-row { padding: 0.45rem 0.5rem; }
+.track-row { gap: 0.8rem; }
+.track-row:not(.track-row--recent):not(.track-row--time):not(.search-row):not(:has(.listen-btn)) { grid-template-columns: 1.3rem 44px minmax(0, 1fr) auto; }
+.track-row:not(.track-row--recent):not(.track-row--time):not(.search-row):has(.listen-btn) { grid-template-columns: 1.3rem 44px minmax(0, 1fr) auto auto; }
+.track-row--recent { grid-template-columns: 44px minmax(0, 1fr) auto; }
+.rec-row { grid-template-columns: 1.3rem 44px minmax(0, 1fr) auto; gap: 0.8rem; }
+.track-row .avatar--cover, .rec-row .avatar--cover, .fr-row .avatar--cover { width: 44px; height: 44px; }
+.track-rank { align-items: flex-start; }
+.track-val small, .rec-val small, .fold-val small { color: var(--text-2); }
+.rec-val b { font-size: 0.88rem; font-weight: 700; }
+.rec-val small { font-size: 0.74rem; }
+.fold > summary { padding-inline: 0; }
+.fold > .tracklist .track-row { padding-left: 0.5rem; }
+.more-wrap { margin-top: 0.7rem; }
+.more-wrap .more-btn { margin-top: 0; }
+.more-wrap:empty { display: none; }
+#recent-more { margin-top: -0.4rem; }
+.subbar { align-items: center; }
+.artist-card__sub { min-height: 1.1rem; }
+@media (max-width: 900px) { .track-row, .rec-row { gap: 0.7rem; } }
+@media (min-width: 901px) {
+  .records { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rec-heroes { grid-column: 1 / -1; flex-direction: row; }
+  .rec-heroes > * { flex: 1; }
+}

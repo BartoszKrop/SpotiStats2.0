@@ -732,7 +732,7 @@
     const before = prev.get(it.key);
     if (before == null) return '<span class="delta delta--new" title="Nie było w poprzednim okresie">nowy</span>';
     const d = before - (i + 1);
-    if (!d) return '<span class="delta delta--same" title="Bez zmian">–</span>';
+    if (!d) return ''; // bez zmian: kreska przy każdej pozycji byłaby szumem
     return `<span class="delta ${d > 0 ? 'delta--up' : 'delta--down'}" title="Poprzednio miejsce ${before}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>`;
   }
 
@@ -855,12 +855,13 @@
       : now.week === lastWeek ? `Nr 1 w ostatnim tygodniu ${periodName}` : `Ostatni nr 1 ${state.range === 'year' ? `w ${state.year}` : 'w tym okresie'}`;
     const nowSub = now ? `${now.run > 1 ? `${plWeeks(now.run)} z rzędu · ` : ''}${state.sortBy === 'plays' ? `${nf.format(now.plays)} odtw.` : `${nf.format(minutes(now.ms))} min`} w tygodniu od ${fmtDate(now.week)}` : '';
     const same = now && now.key === hero.key && now.run === hero.weeks; // trwa właśnie najdłuższa seria
+    const pic = (x) => (kind === 'track' ? coverAvatar(`${x.name} ${x.artist}`, x.artist, x.album || '', 'avatar--cover') : artistAvatar(x.name, 'avatar--cover avatar--round'));
     const leaders = r.leaders.slice(0, listLimit('records')).map((l, i) => `<li class="rec-row" data-artist="${esc(l.artist)}"${itm(l)} tabindex="0" role="button">
-        <span class="track-rank">${i + 1}</span>
-        <span class="track-text"><span class="track-name">${esc(l.name)}</span>${sub(l)}</span>
-        <span class="rec-val"><b>${plWeeks(l.weeks)}</b><small>najdłużej z rzędu: ${l.longest}</small></span></li>`).join('');
+        <span class="track-rank">${i + 1}</span>${pic(l)}
+        <span class="track-text"><span class="track-name">${esc(l.name)}</span><span class="track-sub">${kind === 'track' ? `${esc(l.artist)} · ` : ''}najdłużej ${l.longest} z rzędu</span></span>
+        <span class="rec-val"><b>${plWeeks(l.weeks)}</b></span></li>`).join('');
     const peaks = r.peaks.slice(0, listLimit('records')).map((p, i) => `<li class="rec-row" data-artist="${esc(p.artist)}"${itm(p)} tabindex="0" role="button">
-        <span class="track-rank">${i + 1}</span>
+        <span class="track-rank">${i + 1}</span>${pic(p)}
         <span class="track-text"><span class="track-name">${esc(p.name)}</span><span class="track-sub">${kind === 'track' ? `${esc(p.artist)} · ` : ''}${fmtWeek(p.week)}</span></span>
         <span class="rec-val"><b>${state.sortBy === 'plays' ? `${nf.format(p.plays)} odtw.` : `${nf.format(minutes(p.ms))} min`}</b><small>${state.sortBy === 'plays' ? `${nf.format(minutes(p.ms))} min` : `${nf.format(p.plays)} odtw.`}</small></span></li>`).join('');
     el.innerHTML = `
@@ -878,7 +879,7 @@
           <span class="rec-hero__sub">od ${fmtDate(hero.from)}</span></span></span>
       </button>`}
       </div>
-      <div class="rec-col"><h3 class="sub-title">Najwięcej tygodni na nr 1</h3><ol class="rec-list rec-list--compact">${leaders}</ol></div>
+      <div class="rec-col"><h3 class="sub-title">Najwięcej tygodni na nr 1</h3><ol class="rec-list">${leaders}</ol></div>
       <div class="rec-col"><h3 class="sub-title">Największe tygodnie</h3><ol class="rec-list">${peaks}</ol></div>
       ${moreButtons('records', Math.max(r.leaders.length, r.peaks.length))}`;
     enter(el, `${dataSig()}|${kind}`);
@@ -1217,7 +1218,8 @@
     const h = Math.floor(min / 60);
     if (h < 24) return `${h} godz. temu`;
     const d = new Date(ms);
-    const days = Math.floor(h / 24);
+    const midnight = (t) => { const x = new Date(t); return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+    const days = Math.round((midnight(Date.now()) - midnight(ms)) / 86_400_000); // dni kalendarzowe, nie doby
     if (days === 1) return `wczoraj ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     if (days < 7) return `${days} dni temu`;
     return fmtDate(ms);
