@@ -17,6 +17,7 @@
  *   konta/<n>/odsluchy/<rok>.json  — odsłuchy w formacie rozszerzonego eksportu Spotify
  *   wykonawcy.json                 — zdjęcia wykonawców (nazwa małymi literami → { name, img, at })
  *   okladki.json                   — okładki albumów („wykonawca|album” małymi literami → { img, at })
+ *   muzyka.json                    — lata wydania i gatunki (muzyka.mjs)
  *
  * Szyfrowanie: gdy w repo jest szyfr.json, a w sekrecie SPOTISTATS_HASLO hasło do strony, każdy plik
  * jest zapisywany zaszyfrowany (crypt.js), a jawne pliki z dawnych zapisów są szyfrowane przy okazji.
@@ -26,6 +27,7 @@ import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/p
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { accountRows, rankMusic, updateMusicInfo } from './muzyka.mjs';
 
 const SpotiCrypt = createRequire(import.meta.url)('../crypt.js');
 
@@ -452,16 +454,31 @@ export async function connectSlot(root, env = process.env) {
   console.log(`Konto nr ${slot} połączone.`);
 }
 
+/** muzyka.json: lata wydania i gatunki dla muzyki ze wszystkich kont, po kawałku w każdym przebiegu. */
+export async function musicInfo(root, accessToken, opts) {
+  const sets = [];
+  for (let slot = 1; slot <= SLOTS; slot++) sets.push(await accountRows((f) => readJson(join(slotDir(root, slot), f), null)));
+  const path = join(root, 'muzyka.json');
+  const info = await readJson(path, {});
+  const before = JSON.stringify(info);
+  const n = await updateMusicInfo(info, rankMusic(sets), accessToken, opts);
+  if (JSON.stringify(info) !== before) await writeJson(path, info);
+  if (n.albums || n.artists || n.error) console.log(`Lata wydania: sprawdzono ${n.albums} albumów, znaleziono ${n.years}. Gatunki ze Spotify: ${n.genres} z ${n.artists} wykonawców.${n.error ? ` Przerwane: ${n.error}` : ''}`);
+  return n;
+}
+
 export async function syncAll(root, env = process.env) {
   await migrateLegacy(root);
   const failures = [];
   let connected = 0;
+  let anyToken = null;
   for (let slot = 1; slot <= SLOTS; slot++) {
     const dir = slotDir(root, slot);
     if (!(await exists(join(dir, 'token.json')))) continue;
     connected++;
     try {
       const { accessToken, items = [] } = await sync(dir, env);
+      anyToken ||= accessToken;
       try {
         await recordFreshImages(root, accessToken, items);
         const heard = await listened(dir);
@@ -474,6 +491,13 @@ export async function syncAll(root, env = process.env) {
       console.error(`Konto ${slot}: ${err.message}`);
       // Wygasłe logowanie jednej osoby to nie awaria całego automatu — strona pokaże baner.
       if (err.code !== 'invalid_grant') failures.push(`konto ${slot}: ${err.message}`);
+    }
+  }
+  if (anyToken) {
+    try {
+      await musicInfo(root, anyToken);
+    } catch (err) {
+      console.error(`Gatunki i lata wydania: ${err.message}`); // nie psuje synchronizacji
     }
   }
   if (!connected) console.log('Jeszcze nikt nie jest połączony — instrukcja na stronie spotify.html. Pomijam.');
