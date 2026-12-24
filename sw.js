@@ -11,7 +11,7 @@ const MAX_IMAGES = 600;
 
 /** Wszystko, czego potrzebuje strona. Nowy plik w index.html trzeba dopisać tutaj (pilnuje tego sw.test.js). */
 const FILES = [
-  './', './index.html', './spotify.html', './styles.css', './manifest.webmanifest',
+  './', './index.html', './spotify.html', './styles.css', './features.css', './manifest.webmanifest',
   './jszip.min.js', './analytics.js', './insights.js', './charts.js', './art.js', './crypt.js', './cloud.js', './live.js', './player.js', './race.js', './days.js', './recap.js', './app.js',
   './ikony/icon.svg', './ikony/favicon-32.png', './ikony/apple-touch-icon.png', './ikony/icon-192.png', './ikony/icon-512.png'
 ];
