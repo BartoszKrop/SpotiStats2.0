@@ -1057,7 +1057,7 @@ i.fr-b, .fr-bar--b { background: #338ced; }
 .race-stage { position: relative; height: calc(var(--row) * 10); overflow: hidden; contain: strict; }
 .race-row {
   position: absolute; inset: 0 0 auto; height: var(--row); width: 100%; border: none; background: transparent; text-align: left; cursor: pointer; padding: 0 0.25rem;
-  display: grid; grid-template-columns: 36px minmax(0, 1fr) 7.5rem; grid-template-rows: 20px 8px; align-content: center; gap: 3px 0.7rem; will-change: transform; contain: strict;
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; grid-template-rows: 20px 8px; align-content: center; gap: 3px 0.7rem; will-change: transform; contain: strict;
 }
 .race-row:focus-visible { outline-offset: -2px; border-radius: 6px; }
 .race-pic { grid-row: 1 / -1; align-self: center; height: 36px; }
@@ -1315,3 +1315,9 @@ body.dialog-open { overflow: hidden; }
   .rec-heroes { grid-column: 1 / -1; flex-direction: row; }
   .rec-heroes > * { flex: 1; }
 }
+
+.race-name small { font-size: 0.8rem; font-weight: 500; color: var(--text-2); }
+.race-modes { align-self: flex-start; }
+.race-modes button { white-space: nowrap; }
+#sec-race .card-controls { width: auto; }
+.race-pic .avatar--square { border-radius: 4px; }

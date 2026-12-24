@@ -287,7 +287,7 @@
     const leader = [];
     for (let i = 0; i < n; i++) {
       let best = null, v = 0;
-      for (const a of data.artists) if (a.values[i] > v) { v = a.values[i]; best = a.name; }
+      for (const a of data.artists) if (a.values[i] > v) { v = a.values[i]; best = a; }
       leader.push(best);
     }
     const out = [];
@@ -296,7 +296,7 @@
       if (!leader[i] || leader[i] === cur) continue;
       let k = i;
       while (k < n && leader[k] === leader[i]) k++;
-      if (k - i >= hold || k === n) { out.push({ i, t: data.times[i], name: leader[i], prev: cur }); cur = leader[i]; }
+      if (k - i >= hold || k === n) { out.push({ i, t: data.times[i], name: leader[i].name, prev: cur.name }); cur = leader[i]; }
       i = k - 1;
     }
     return out;

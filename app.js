@@ -68,7 +68,8 @@
     topWindow: null, // długość okna średniej w okresach; null = domyślna dla jednostki
     recentCount: 0, // 0 = tyle, ile na start (telefon 3, komputer 10)
     timeView: 'trend', // zakładka „W czasie”: 'trend' = ranking, 'compare' = dwa okresy
-    raceMode: 'total', // Wyścig wykonawców: 'total' = od początku, 'year' = z ostatnich 12 miesięcy
+    raceMode: 'total', // Wyścig: 'total' = od początku, 'year' i 'half' = z ostatnich 12 i 6 miesięcy
+    raceKind: 'artist', // kto się ściga: 'artist', 'track' albo 'album'
     topMode: 'ms', // Ranking w czasie: 'ms' = minuty, 'rank' = pozycja w rankingu
     compare: [], // dodatkowi wykonawcy na wykresie w karcie wykonawcy
     compareHidden: new Set(), // null = automatycznie (tygodnie do roku, dłużej miesiące)
@@ -1400,15 +1401,18 @@
   let raceFor = {};
   function renderRace() {
     if (!race) return;
-    const { rows, sortBy, raceMode } = state;
+    const { rows, sortBy, raceMode, raceKind } = state;
     syncSeg('race-mode', 'mode', raceMode);
-    // Przy historii krótszej niż rok oba widoki pokazują to samo.
-    document.getElementById('race-mode').classList.toggle('hidden', !rows.length || rows[rows.length - 1].t - rows[0].t < 366 * 86_400_000);
+    syncSeg('race-kind', 'kind', raceKind);
+    // Przy historii krótszej niż okno widok pokazałby to samo co „Od początku”.
+    const days = rows.length ? (rows[rows.length - 1].t - rows[0].t) / 86_400_000 : 0;
+    document.getElementById('race-mode').classList.toggle('hidden', days < 184);
+    document.querySelector('#race-mode [data-mode=year]').classList.toggle('hidden', days < 366);
     if (!raceNear || !rows.length) return;
-    if (raceFor.rows === rows && raceFor.sortBy === sortBy && raceFor.raceMode === raceMode) { race.refreshImages(); return; }
+    if (raceFor.rows === rows && raceFor.sortBy === sortBy && raceFor.raceMode === raceMode && raceFor.raceKind === raceKind) { race.refreshImages(); return; }
     const keepPosition = raceFor.slot === state.slot;
-    raceFor = { rows, sortBy, raceMode, slot: state.slot };
-    const frames = A.raceFrames(rows, { sortBy, mode: raceMode });
+    raceFor = { rows, sortBy, raceMode, raceKind, slot: state.slot };
+    const frames = A.raceFrames(rows, { sortBy, mode: raceMode, kind: raceKind });
     race.setData({ ...frames, turns: frames.times.length ? I.raceTurns(frames) : [] }, { keepPosition });
   }
   function wireRace() {
@@ -1418,7 +1422,9 @@
       colors: SERIES_COLORS,
       esc,
       reduceMotion,
-      avatar: (name) => artistAvatar(name, 'avatar--sm'),
+      avatar: (it) => (state.raceKind === 'artist' ? artistAvatar(it.name, 'avatar--sm') : coverAvatar(state.raceKind === 'album' ? it.name : `${it.name} ${it.artist}`, it.artist, it.album, 'avatar--sm avatar--square')),
+      attrs: (it) => (state.raceKind === 'artist' ? { artist: it.name } : { artist: it.artist, item: state.raceKind, key: encodeURIComponent(it.key) }),
+      sub: (it) => (state.raceKind === 'artist' ? '' : it.artist),
       format: (v) => (state.sortBy === 'plays' ? `${nf.format(Math.round(v))} odtw.` : `${nf.format(minutes(v))} min`),
       onStop: () => { if (renderAfterRace) { renderAfterRace = false; scheduleRender(); } }
     });
@@ -1428,9 +1434,17 @@
       state.raceMode = b.dataset.mode;
       renderRace();
     });
+    document.getElementById('race-kind').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-kind]');
+      if (!b || b.dataset.kind === state.raceKind) return;
+      state.raceKind = b.dataset.kind;
+      renderRace();
+    });
     el.querySelector('.race-stage').addEventListener('click', (e) => {
       const row = e.target.closest('[data-artist]');
-      if (row) { race.pause(); selectArtist(row.dataset.artist, true); }
+      if (!row) return;
+      race.pause();
+      if (!pickItem(e)) selectArtist(row.dataset.artist, true);
     });
     if (!('IntersectionObserver' in window)) { raceNear = true; return; }
     const io = new IntersectionObserver((es) => {
@@ -2186,7 +2200,7 @@
   // ─────────────────────────────────────────────────────── KOLEJNOŚĆ SEKCJI
   const ORDER_KEY = 'ss_section_order';
   const ORDER_DEFAULT = Object.values(TABS).flatMap((t) => t.secs);
-  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-cal': 'Dzień po dniu', 'sec-discover': 'Nowe w tym okresie', 'sec-kept': 'Co zostało z odkryć', 'sec-gaps': 'Białe plamy', 'sec-albums': 'Album: całość czy single', 'sec-trips': 'Ścieżki dźwiękowe wyjazdów', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-race': 'Wyścig wykonawców', 'sec-time': 'Ranking i dwa okresy', 'sec-recent': 'Ostatnio słuchane' };
+  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-cal': 'Dzień po dniu', 'sec-discover': 'Nowe w tym okresie', 'sec-kept': 'Co zostało z odkryć', 'sec-gaps': 'Białe plamy', 'sec-albums': 'Album: całość czy single', 'sec-trips': 'Ścieżki dźwiękowe wyjazdów', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-race': 'Wyścig', 'sec-time': 'Ranking i dwa okresy', 'sec-recent': 'Ostatnio słuchane' };
   function getOrder() {
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]'); } catch { /* ignoruj */ }
