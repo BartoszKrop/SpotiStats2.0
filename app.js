@@ -3308,6 +3308,90 @@
     });
   }
 
+  // ─── Pamięć znalezionych URI utworów (klucz: wykonawca+tytuł → spotify:track:…) ───────────
+  // Gdy jesteś połączony, wyszukujemy z góry adresy widocznych utworów bez znanego URI (z eksportu),
+  // żeby link/odtwarzanie było gotowe w chwili kliknięcia, a nie dopiero po wyszukaniu na klik.
+  // Zapamiętane w localStorage (działa między wizytami), plus w pamięci sesji pilnujemy, czego już
+  // próbowaliśmy (także przy porażce), żeby nie bić bez końca w limity zapytań Spotify.
+  const URI_CACHE_KEY = 'ss_track_uri_cache';
+  const uriCacheKey = (track, artist) => `${artist || ''}\u241F${track || ''}`;
+  let uriCache = null;
+  let uriCacheDirty = false;
+  function loadUriCache() {
+    if (uriCache) return uriCache;
+    try { uriCache = JSON.parse(localStorage.getItem(URI_CACHE_KEY) || '{}'); } catch { uriCache = {}; }
+    return uriCache;
+  }
+  function saveUriCacheSoon() {
+    if (uriCacheDirty) return;
+    uriCacheDirty = true;
+    setTimeout(() => {
+      uriCacheDirty = false;
+      try { localStorage.setItem(URI_CACHE_KEY, JSON.stringify(uriCache)); } catch { /* np. tryb prywatny — trudno */ }
+    }, 500);
+  }
+  const triedThisSession = new Set(); // klucze, które już próbowaliśmy (sukces lub nie) — nie ponawiamy w tej sesji
+  function applyUriToEl(el, uri) {
+    el.dataset.listenUri = uri;
+    const direct = spotifyTrackUrl(uri);
+    if (direct) el.href = direct;
+  }
+  async function resolveTrackUri(track, artist) {
+    const P = window.SpotiPlayer;
+    const key = uriCacheKey(track, artist);
+    const cache = loadUriCache();
+    if (cache[key]) return cache[key];
+    if (!P) return null;
+    const uri = await P.searchTrackUri(track, artist).catch(() => null);
+    if (uri) { cache[key] = uri; saveUriCacheSoon(); }
+    return uri;
+  }
+  /** Wyszukuje z góry (sekwencyjnie, z przerwą) adresy widocznych na stronie przycisków „Posłuchaj”
+   *  bez znanego URI, żeby klik od razu miał gotowy, konkretny link zamiast wyszukiwarki. */
+  let prefetchRunning = false;
+  async function prefetchListenUris() {
+    const P = window.SpotiPlayer;
+    if (!P || !P.isConnected() || prefetchRunning) return;
+    const cache = loadUriCache();
+    const todo = [];
+    document.querySelectorAll('a.listen-btn[data-kind="track"]').forEach((el) => {
+      if (/^spotify:track:/.test(el.dataset.listenUri || '')) return; // już ma konkretny URI
+      const key = uriCacheKey(el.dataset.listenTrack, el.dataset.listenArtist);
+      if (cache[key]) { applyUriToEl(el, cache[key]); return; } // znany od wcześniej — zastosuj od razu
+      if (triedThisSession.has(key)) return;
+      todo.push(el);
+    });
+    if (!todo.length) return;
+    prefetchRunning = true;
+    try {
+      for (const el of todo.slice(0, 40)) { // ostrożny limit na jedno skanowanie, żeby nie bić w limity Spotify
+        const track = el.dataset.listenTrack, artist = el.dataset.listenArtist;
+        const key = uriCacheKey(track, artist);
+        if (triedThisSession.has(key)) continue;
+        triedThisSession.add(key);
+        const uri = await resolveTrackUri(track, artist);
+        if (uri) {
+          document.querySelectorAll(`a.listen-btn[data-kind="track"][data-listen-track="${cssEsc(track)}"][data-listen-artist="${cssEsc(artist)}"]`)
+            .forEach((e) => applyUriToEl(e, uri));
+        }
+        await new Promise((r) => setTimeout(r, 120)); // nie od razu, odrobina odstępu między zapytaniami
+      }
+    } finally {
+      prefetchRunning = false;
+    }
+  }
+  function cssEsc(s) {
+    return window.CSS && CSS.escape ? CSS.escape(s || '') : String(s || '').replace(/["\\]/g, '\\$&');
+  }
+  /** Odśwież listę co jakiś czas, gdy strona się zmienia (nowa zakładka, zakres, dane) — bez podpinania
+   *  się pod każdą funkcję renderującą z osobna. */
+  function wirePrefetchListenUris() {
+    let timer = null;
+    const schedule = () => { clearTimeout(timer); timer = setTimeout(prefetchListenUris, 400); };
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+    schedule();
+  }
+
   /** Klik w „Posłuchaj” przy utworze, gdy jesteś połączony: od razu gra na Twoim aktywnym urządzeniu
    *  Spotify Connect, zamiast tylko otwierać link. Bez aktywnego urządzenia (albo przy innym błędzie)
    *  i tak ląduje na otwarciu TEGO utworu (nie samej wyszukiwarki, nawet jeśli URI znaleziono dopiero
@@ -3316,6 +3400,13 @@
    *  telefonie blokuje window.open wywołane poza bezpośrednią reakcją na klik. */
   async function playTrackNow(el) {
     const P = window.SpotiPlayer;
+    // Jeśli adres już znamy (z eksportu albo z wcześniejszego wyszukania — patrz prefetchListenUris),
+    // el.href prowadzi od razu do utworu, nie do wyszukiwarki.
+    const uriAttr = el.dataset.listenUri;
+    if (!(uriAttr && /^spotify:track:/.test(uriAttr))) {
+      const cached = loadUriCache()[uriCacheKey(el.dataset.listenTrack, el.dataset.listenArtist)];
+      if (cached) applyUriToEl(el, cached);
+    }
     // Otwieramy OD RAZU, w tej samej, synchronicznej reakcji na klik, pod już znanym linkiem
     // (el.href — dokładnie to, co i tak otworzyłby zwykły link) — identycznie niezawodne jak zwykłe
     // kliknięcie, bez czekania na jakikolwiek await (Safari na telefonie blokuje window.open, gdy
@@ -3327,8 +3418,9 @@
     const popup = window.open(el.href, '_blank');
     if (popup) popup.opener = null;
     try {
-      const uriAttr = el.dataset.listenUri;
-      const uri = uriAttr && /^spotify:track:/.test(uriAttr) ? uriAttr : await P.searchTrackUri(el.dataset.listenTrack, el.dataset.listenArtist);
+      const uri = (el.dataset.listenUri && /^spotify:track:/.test(el.dataset.listenUri))
+        ? el.dataset.listenUri
+        : await resolveTrackUri(el.dataset.listenTrack, el.dataset.listenArtist);
       if (!uri) throw new Error('nie znaleziono utworu');
       await P.playUris([uri]);
       if (popup) popup.close(); // zagrało na urządzeniu — otwarta karta niepotrzebna
@@ -3348,6 +3440,7 @@
       e.preventDefault();
       playTrackNow(el);
     }, true);
+    wirePrefetchListenUris();
   }
 
   /** Podświetla w menu sekcję, którą akurat czytasz. */

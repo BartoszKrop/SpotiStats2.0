@@ -318,6 +318,22 @@ test('mergeRows: ponowny eksport uzupełnia brakujące pola i liczy je w enriche
   assert.equal(A.mergeRows(out, fresh).enriched, 0);
 });
 
+test('mergeRows: ponowny eksport dopisuje uri do starych odsłuchów bez niego (np. zapis z GitHuba, zob. cloud.js)', () => {
+  // Stary stan, taki jak po odczycie przez cloud.js (decodeRows) sprzed URI w zapisie: zawsze uri: ''.
+  const fromCloud = [{ t: 1000, artist: 'A', track: 'x', album: '', uri: '', ms: 100000 }];
+  const fullExport = [{ t: 1000, artist: 'A', track: 'x', album: '', uri: 'spotify:track:ABC', ms: 100000 }];
+  const merged = A.mergeRows(fromCloud, fullExport);
+  assert.equal(merged.length, 1);
+  assert.equal(merged.enriched, 1);
+  assert.equal(merged[0].uri, 'spotify:track:ABC');
+  // I przeżywa kolejny zapis/odczyt przez cloud.js (gałąź „dane”).
+  const C = require('./cloud.js');
+  const enc = C.encodeRows(merged);
+  const year = new Date(1000).getUTCFullYear();
+  const back = C.decodeRows([enc[year]]);
+  assert.equal(back[0].uri, 'spotify:track:ABC');
+});
+
 test('listenerType: nocny marek, weekendowiec, za mało danych', () => {
   const hours = new Array(24).fill(0);
   hours[23] = 50 * 60_000; hours[1] = 30 * 60_000; hours[12] = 10 * 60_000;
