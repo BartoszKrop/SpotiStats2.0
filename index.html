@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
-    <link rel="stylesheet" href="./styles.css?v=36" />
+    <link rel="stylesheet" href="./styles.css?v=37" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -39,6 +39,11 @@
         <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
         <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
         <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.2 12 4l8 7.2V20h-5.5v-5.5h-5V20H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+        <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l2.1 5.9 5.9 2.1-5.9 2.1L12 19.5l-2.1-5.9L4 11.5l5.9-2.1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+        <symbol id="i-friends" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19.5c.7-3.6 3.1-5.2 6.2-5.2s5.5 1.6 6.2 5.2M15.5 5.3a3.5 3.5 0 0 1 0 6.4M17.8 14.8c1.9.7 3 2.3 3.4 4.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+        <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM4 20 20 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
         <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       </defs>
     </svg>
@@ -75,17 +80,13 @@
           <span class="brand-name">SpotiStats</span>
         </a>
 
-        <nav class="side-nav" aria-label="Sekcje">
-          <a href="#sec-top" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-top"/></svg>Topki</a>
-          <a href="#sec-records" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-crown"/></svg>Na szczycie</a>
-          <a href="#sec-when" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>Kiedy słuchasz</a>
-          <a href="#sec-obsess" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-sync"/></svg>Obsesje i zapomniane hity</a>
-          <a href="#sec-habits" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Przewijanie i urządzenia</a>
-          <a href="#sec-friend" class="side-link hidden" id="side-friend"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Ty i znajomy</a>
-          <a href="#sec-compare" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>Okres do okresu</a>
-          <a href="#sec-trend" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg>Ranking w czasie</a>
-          <a href="#sec-race" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-race"/></svg>Wyścig wykonawców</a>
-          <a href="./spotify.html" class="side-link"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg>Automat</a>
+        <nav class="side-nav" aria-label="Zakładki">
+          <button type="button" class="side-link" data-go="home"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span>Przegląd</span></button>
+          <button type="button" class="side-link" data-go="discover"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span>Odkrycia</span></button>
+          <button type="button" class="side-link" data-go="habits"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>Nawyki</span></button>
+          <button type="button" class="side-link" data-go="time"><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg><span>W czasie</span></button>
+          <button type="button" class="side-link" data-go="friends"><svg class="ico" aria-hidden="true"><use href="#i-friends"/></svg><span>Znajomi</span></button>
+          <a href="./spotify.html" class="side-link side-link--minor"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg><span>Automat</span></a>
         </nav>
 
         <div class="side-section">
@@ -108,7 +109,7 @@
             <button id="btn-menu" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="hero-menu" title="Więcej opcji"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg><span class="sr-only">Więcej opcji</span></button>
             <div id="hero-menu" class="menu hidden" role="menu" aria-label="Opcje konta">
               <button class="menu-item" type="button" role="menuitem" data-edit-profile><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>Edytuj profil<small>nazwa, zdjęcie profilowe, tło</small></span></button>
-              <button class="menu-item" type="button" role="menuitem" data-edit-order><svg class="ico" aria-hidden="true"><use href="#i-reorder"/></svg><span>Edytuj kolejność<small>ustaw, w jakiej kolejności są sekcje</small></span></button>
+              <button class="menu-item" type="button" role="menuitem" data-edit-order><svg class="ico" aria-hidden="true"><use href="#i-reorder"/></svg><span>Ułóż sekcje<small>kolejność i ukrywanie w każdej zakładce</small></span></button>
               <button id="btn-random-play" class="menu-item" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span>Odtwórz losowy utwór<small>z Twojej historii, na Spotify</small></span></button>
               <button id="btn-cloud" class="menu-item" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg><span>Zapisz na GitHubie<small>żeby eksport był na każdym urządzeniu</small></span></button>
               <label class="menu-item" role="menuitem" tabindex="0"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg><span>Dodaj nowszy eksport<small>dołoży się bez dublowania</small></span>
@@ -129,7 +130,7 @@
             <button id="cloud-close" class="btn btn--ghost btn--sm" type="button">Zamknij</button>
           </div>
           <p class="cloud-panel__lead">Eksport zapisze się w repozytorium (gałąź <code>dane</code>) i będzie wczytywał się sam na każdym urządzeniu, bez ponownego wgrywania.
-            <strong>Uwaga: dane (utwór, wykonawca, album, godzina) będą publiczne</strong> — tak samo jak odsłuchy z automatu.</p>
+            Pliki leżą w publicznym repozytorium, ale są <strong>zaszyfrowane hasłem strony</strong>: bez niego nikt ich nie odczyta. Im dłuższe hasło, tym trudniej je zgadnąć.</p>
           <div id="cloud-token-box">
             <ol class="cloud-steps">
               <li>Otwórz <a id="cloud-token-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">tworzenie tokenu na GitHubie</a>.</li>
@@ -183,6 +184,7 @@
 
         <!-- ─── PANEL ────────────────────────────────────────── -->
         <div id="state-data" class="state-data hidden">
+          <header id="page-head" class="page-head hidden"><h1 id="page-title" class="page-title"></h1><p id="page-lead" class="page-lead"></p></header>
           <div class="toolbar" role="group" aria-label="Zakres i sortowanie">
             <div class="chips" id="range-pills">
               <button class="chip" data-range="7d" type="button">7 dni</button>
@@ -285,13 +287,13 @@
             <div id="habits-body"></div>
           </section>
 
-          <section id="sec-friend" class="section card hidden">
+          <section id="sec-friend" class="section card">
             <div class="section-head">
               <h2 class="section-title">Ty i znajomy</h2>
               <div class="card-controls"><div class="seg" id="friend-pick" role="group" aria-label="Z kim porównać"></div></div>
             </div>
             <div id="friend-body" class="friend"></div>
-            <p class="hint">Zgodność to wspólna część Waszego czasu słuchania u tych samych wykonawców (100% = dokładnie te same proporcje) w wybranym okresie.</p>
+            <p class="hint" id="friend-hint">Zgodność to wspólna część Waszego czasu słuchania u tych samych wykonawców (100% = dokładnie te same proporcje) w wybranym okresie.</p>
           </section>
 
           <section id="sec-compare" class="section card">
@@ -397,10 +399,20 @@
             <div id="recent-more" class="more-wrap"></div>
           </section>
 
+          <p id="tab-empty" class="no-data hidden">Wszystkie sekcje tej zakładki są ukryte. <button type="button" class="link-btn" data-edit-order>Pokaż je z powrotem</button></p>
           <p id="data-info" class="data-info"></p>
         </div>
       </main>
     </div>
+
+    <!-- ─── DOLNE MENU (telefon) ─────────────────────────── -->
+    <nav id="tabbar" class="tabbar" aria-label="Zakładki">
+      <button type="button" class="tab-btn" data-go="home"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span>Przegląd</span></button>
+      <button type="button" class="tab-btn" data-go="discover"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span>Odkrycia</span></button>
+      <button type="button" class="tab-btn" data-go="habits"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>Nawyki</span></button>
+      <button type="button" class="tab-btn" data-go="time"><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg><span>W czasie</span></button>
+      <button type="button" class="tab-btn" data-go="friends"><svg class="ico" aria-hidden="true"><use href="#i-friends"/></svg><span>Znajomi</span></button>
+    </nav>
 
     <!-- ─── WŁASNY ZAKRES CZASU ──────────────────────────── -->
     <div id="range-dialog" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="rd-title">
@@ -441,11 +453,11 @@
       <div class="sheet__panel pd">
         <div class="sheet__bar">
           <button type="button" class="icon-btn" data-od-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Zamknij</span></button>
-          <span class="sheet__title" id="od-title">Kolejność sekcji</span>
+          <span class="sheet__title" id="od-title">Ułóż sekcje</span>
         </div>
         <div class="sheet__body pd-body">
-          <p class="rd-h">Przeciągnij albo użyj strzałek. Zapamiętuje się na tym urządzeniu.</p>
-          <ul id="od-list" class="od-list"></ul>
+          <p class="pd-note">Strzałki zmieniają kolejność, oko ukrywa sekcję. Ustawienie zostaje na tym urządzeniu.</p>
+          <div id="od-list"></div>
           <div class="pd-actions">
             <button type="button" class="btn btn--ghost btn--sm" id="od-reset">Przywróć domyślną</button>
             <button type="button" class="btn btn--primary btn--sm" data-od-close>Gotowe</button>
@@ -477,7 +489,7 @@
           </div>
           <label class="pd-label" for="pd-name">Nazwa</label>
           <input id="pd-name" class="field-input pd-name" type="text" maxlength="40" placeholder="np. Bartek" autocomplete="off" />
-          <p class="pd-note">Bez tła w profilu pokazuje się rozmyte zdjęcie Twojego nr 1 wykonawcy. Profil zapisuje się na GitHubie razem z danymi (widać go na każdym urządzeniu i jest publiczny jak reszta statystyk).</p>
+          <p class="pd-note">Bez tła w profilu pokazuje się rozmyte zdjęcie Twojego nr 1 wykonawcy. Profil zapisuje się na GitHubie razem z danymi (widać go na każdym urządzeniu, a plik jest zaszyfrowany hasłem strony).</p>
           <p id="pd-status" class="cloud-status" role="status" aria-live="polite"></p>
           <div class="pd-actions">
             <button type="button" class="btn btn--ghost btn--sm" data-pd-close>Anuluj</button>
@@ -524,13 +536,14 @@
     </div>
 
     <script src="./jszip.min.js"></script>
-    <script src="./analytics.js?v=36"></script>
-    <script src="./charts.js?v=36"></script>
-    <script src="./art.js?v=36"></script>
+    <script src="./analytics.js?v=37"></script>
+    <script src="./insights.js?v=37"></script>
+    <script src="./charts.js?v=37"></script>
+    <script src="./art.js?v=37"></script>
     <script src="./crypt.js?v=1"></script>
     <script src="./cloud.js?v=30"></script>
     <script src="./live.js?v=31"></script>
     <script src="./race.js?v=1"></script>
-    <script src="./app.js?v=36"></script>
+    <script src="./app.js?v=37"></script>
   </body>
 </html>

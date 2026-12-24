@@ -8,6 +8,7 @@ Statystyki słuchania Spotify w stylu stats.fm, liczone z **pełnego eksportu hi
 
 ## Co potrafi
 
+- **Zakładki:** Przegląd, Odkrycia, Nawyki, W czasie, Znajomi (dolne menu na telefonie, pasek boczny na komputerze). „Ułóż sekcje” w menu „⋯” zmienia kolejność i ukrywa sekcje.
 - **Zakresy:** 7 dni, 28 dni, pół roku, wybrany rok kalendarzowy, cały czas.
   7/28 dni i pół roku liczone są wstecz od **ostatniego odsłuchu w danych** (eksport bywa sprzed kilku tygodni, więc „od dziś” dawałoby pusto).
 - **Top 10** wykonawców, utworów i albumów — sortowanie wg czasu albo wg liczby odtworzeń.
@@ -19,7 +20,7 @@ Statystyki słuchania Spotify w stylu stats.fm, liczone z **pełnego eksportu hi
 - **5 kont** — Ty + 4 znajomych (limit Spotify dla prywatnych aplikacji). Każde konto ma osobny eksport w przeglądarce i osobny automat.
 - **Wykonawca w czasie** — wykres dowolnego wykonawcy (wyszukiwarka albo klik w topce), cały czas lub wybrany zakres, do tego jego najczęściej słuchane utwory.
 - **Karta wykonawcy** — klik w dowolnego wykonawcę (topka, utwór, rekord) otwiera jego kartę na wierzchu; gest/przycisk „wstecz” ją zamyka.
-- Na telefonie: okresy w dolnym pasku pod kciukiem, top wykonawcy jako przesuwana karuzela, utwory/albumy w zakładkach, opcje konta (zapis na GitHubie, nowszy eksport, automat) w menu „⋯”.
+- Na telefonie: wybór okresu przypięty u góry, zakładki na dole pod kciukiem, opcje konta (zapis na GitHubie, nowszy eksport, automat) w menu „⋯”.
 - **Interaktywne wykresy** — na każdym wykresie klik w nazwę w legendzie włącza/wyłącza serię, a najechanie (lub fokus) wyróżnia ją i przygasza resztę. W karcie wykonawcy można dodać do 4 innych wykonawców do porównania. Słupki „Kiedy słuchasz” po dotknięciu pokazują minuty i udział.
 - Podcasty, audiobooki i wpisy bez wykonawcy są **pomijane**. Duplikaty z nakładających się plików są usuwane.
 - „Odtworzenie” liczy się od 30 s słuchania (jak w stats.fm); minuty liczą się zawsze.
@@ -28,11 +29,11 @@ Statystyki słuchania Spotify w stylu stats.fm, liczone z **pełnego eksportu hi
 
 Jak w stats.fm: eksport wczytujesz raz, a nowe odsłuchy dociągają się same.
 
-- Workflow `.github/workflows/spotify-sync.yml` co godzinę pyta Spotify o 50 ostatnich utworów każdego podłączonego konta (`/me/player/recently-played`) i dopisuje nowe do `konta/<n>/odsluchy/<rok>.json` na gałęzi **`dane`** (publicznej, jak profil stats.fm). Spis kont: `konta.json`.
+- Workflow `.github/workflows/spotify-sync.yml` co godzinę pyta Spotify o 50 ostatnich utworów każdego podłączonego konta (`/me/player/recently-played`) i dopisuje nowe do `konta/<n>/odsluchy/<rok>.json` na gałęzi **`dane`** (publicznej, ale z zaszyfrowanymi plikami). Spis kont: `konta.json`.
 - Znajomego dodajesz: developer.spotify.com → Twoja aplikacja → User Management, potem wysyłasz mu link `spotify.html?konto=<n>`, a kod, który odeśle, wklejasz w **Run workflow** z wybranym kontem.
 - Strona przy otwarciu pobiera te pliki i dokłada odsłuchy **nowsze niż koniec eksportu**, więc nic się nie dubluje. Świeży eksport zawsze ma pierwszeństwo.
 - Refresh token leży na gałęzi `dane` zaszyfrowany (AES-256-GCM) kluczem z sekretu `SPOTIFY_CLIENT_SECRET`.
-- API nie mówi, ile utworu faktycznie słuchano (zwraca tylko te grane ≥30 s), więc przyjmowana jest jego pełna długość.
+- API nie mówi, ile utworu faktycznie słuchano (zwraca tylko te grane ≥30 s). Automat zapisuje pełną długość, a strona skraca ją do Twojej typowej długości odsłuchu z eksportu (`calibrateLive` w `insights.js`) i oznacza takie minuty znakiem „≈”.
 - Spotify unieważnia logowanie po ok. 6 miesiącach — strona pokaże baner i trzeba zalogować się ponownie.
 
 Konfiguracja krok po kroku jest na podstronie **`spotify.html`** (link „⟳ Automat” w górnym pasku). W skrócie: aplikacja na developer.spotify.com (wymaga Premium), dwa sekrety w repo (`SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`), logowanie na `spotify.html` i przekazanie kodu do workflow przez **Run workflow**.
@@ -78,6 +79,7 @@ node --test
 | `index.html`, `styles.css` | strona |
 | `app.js` | import, zapis w IndexedDB, renderowanie |
 | `analytics.js` | czyste funkcje: normalizacja, zakresy, topki, osie czasu |
+| `insights.js` | czyste funkcje: szacowanie minut z automatu i wnioski z historii |
 | `charts.js` | wykres liniowy w SVG |
 | `sw.js` | service worker: otwieranie z pamięci urządzenia i działanie offline |
 | `race.js` | animacja „Wyścigu wykonawców” |
