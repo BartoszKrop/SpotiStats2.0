@@ -14,7 +14,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
-    <link rel="stylesheet" href="./styles.css?v=40" />
+    <link rel="stylesheet" href="./styles.css?v=45" />
+    <link rel="stylesheet" href="./features.css?v=45" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -168,6 +169,7 @@
               <button class="chip" data-range="custom" type="button" aria-haspopup="dialog"><span class="lbl-long">Zakres</span><span class="lbl-short">Zakres</span></button>
               <button class="chip" data-range="all" type="button"><span class="lbl-long">Cały czas</span><span class="lbl-short">Całość</span></button>
             </div>
+            <button type="button" id="btn-search" class="search-btn" aria-haspopup="dialog" title="Szukaj"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span>Szukaj</span></button>
             <div class="seg sort-group only-desktop" aria-label="Sortuj według" role="group">
               <button data-sort="ms" type="button">Minuty</button>
               <button data-sort="plays" type="button">Odtworzenia</button>
@@ -187,6 +189,8 @@
 
           <section id="kpi-row" class="kpi-row" aria-label="Podsumowanie"></section>
 
+          <section id="sec-recap" class="section card recap-card" aria-label="Podsumowanie roku"></section>
+
           <section id="sec-top" class="section card" data-tab="artists">
             <div class="section-head">
               <h2 class="section-title">Top</h2>
@@ -202,6 +206,18 @@
             </div>
             <div class="top-pane pane-tracks"><div id="top-tracks"></div></div>
             <div class="top-pane pane-albums"><div id="top-albums"></div></div>
+          </section>
+
+          <section id="sec-day" class="section card">
+            <div class="section-head">
+              <h2 class="section-title">W ten dzień</h2>
+              <div class="stepper" role="group" aria-label="Dzień">
+                <button type="button" class="icon-btn" data-day-step="-1" aria-label="Poprzedni dzień" title="Poprzedni dzień"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
+                <button type="button" class="stepper__val" data-day-step="0" title="Wróć do dzisiaj"></button>
+                <button type="button" class="icon-btn" data-day-step="1" aria-label="Następny dzień" title="Następny dzień"><svg class="ico stepper__next" aria-hidden="true"><use href="#i-back"/></svg></button>
+              </div>
+            </div>
+            <div id="day-body" class="folds"></div>
           </section>
 
           <section id="sec-records" class="section card">
@@ -269,6 +285,21 @@
                 <div id="forgot-list"></div>
               </div>
             </div>
+          </section>
+
+          <section id="sec-cal" class="section card">
+            <div class="section-head">
+              <h2 class="section-title">Kalendarz słuchania</h2>
+              <div class="stepper" role="group" aria-label="Rok">
+                <button type="button" class="icon-btn" data-cal-step="-1" aria-label="Poprzedni rok" title="Poprzedni rok"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
+                <span class="stepper__val stepper__val--year"></span>
+                <button type="button" class="icon-btn" data-cal-step="1" aria-label="Następny rok" title="Następny rok"><svg class="ico stepper__next" aria-hidden="true"><use href="#i-back"/></svg></button>
+              </div>
+            </div>
+            <dl id="cal-stats" class="stats"></dl>
+            <div id="cal-grid" class="cal" role="group" tabindex="0" aria-label="Dni roku. Strzałki zmieniają dzień."></div>
+            <div class="cal-key" aria-hidden="true"><span>Mniej</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>Więcej</span></div>
+            <div id="cal-day"></div>
           </section>
 
           <section id="sec-habits" class="section card">
@@ -580,6 +611,18 @@
       </div>
     </div>
 
+    <!-- ─── WYSZUKIWARKA ─────────────────────────────────── -->
+    <div id="search" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Szukaj w historii">
+      <div class="sheet__backdrop" data-search-close></div>
+      <div class="sheet__panel search-panel">
+        <div class="sheet__bar">
+          <button type="button" class="icon-btn" data-search-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span class="sr-only">Zamknij</span></button>
+          <input id="search-input" class="field-input search-input" type="search" placeholder="Wykonawca, utwór lub album" aria-label="Szukaj wykonawcy, utworu lub albumu" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+        </div>
+        <div id="search-body" class="sheet__body search-body" aria-live="polite"></div>
+      </div>
+    </div>
+
     <!-- ─── KARTA WYKONAWCY (na wierzchu) ─────────────────── -->
     <div id="artist-sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Wykonawca">
       <div class="sheet__backdrop" data-sheet-close></div>
@@ -615,16 +658,31 @@
       </div>
     </div>
 
+    <!-- ─── PODSUMOWANIE ROKU (na cały ekran) ─────────────── -->
+    <div id="recap" class="recap hidden" role="dialog" aria-modal="true" aria-label="Podsumowanie roku">
+      <div class="recap__stage">
+        <div class="recap__bars" aria-hidden="true"></div>
+        <button type="button" class="icon-btn recap__close" title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Zamknij</span></button>
+        <div class="recap__slide" aria-live="polite"></div>
+        <button type="button" class="recap__nav recap__nav--prev" aria-label="Poprzedni ekran"></button>
+        <button type="button" class="recap__nav recap__nav--next" aria-label="Następny ekran"></button>
+      </div>
+    </div>
+
     <script src="./jszip.min.js"></script>
-    <script src="./analytics.js?v=40"></script>
-    <script src="./insights.js?v=40"></script>
-    <script src="./charts.js?v=40"></script>
-    <script src="./art.js?v=40"></script>
+    <script src="./analytics.js?v=45"></script>
+    <script src="./insights.js?v=45"></script>
+    <script src="./charts.js?v=45"></script>
+    <script src="./art.js?v=45"></script>
     <script src="./crypt.js?v=1"></script>
     <script src="./cloud.js?v=30"></script>
     <script src="./live.js?v=31"></script>
     <script src="./player.js?v=1"></script>
-    <script src="./race.js?v=40"></script>
-    <script src="./app.js?v=40"></script>
+    <script src="./race.js?v=45"></script>
+    <script src="./days.js?v=45"></script>
+    <script src="./recap.js?v=45"></script>
+    <script src="./days-ui.js?v=45"></script>
+    <script src="./search.js?v=45"></script>
+    <script src="./app.js?v=45"></script>
   </body>
 </html>

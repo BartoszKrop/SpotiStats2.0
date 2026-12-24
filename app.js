@@ -344,6 +344,9 @@
   let renderTimer = 0;
   let race = null; // odtwarzacz „Wyścigu wykonawców”
   let renderAfterRace = false;
+  let recap = null; // „Podsumowanie roku” (recap.js)
+  let daysUi = null; // „W ten dzień” i kalendarz (days-ui.js)
+  let searchUi = null; // wyszukiwarka (search.js)
   const warming = new Set();
   function scheduleRender() {
     clearTimeout(renderTimer);
@@ -591,14 +594,15 @@
     TABS[state.tab].render(slice, from, to);
     renderArtist(from, to);
     if (state.item && sheetOpen() && state.sheetMode === 'item') renderItem();
+    if (searchUi) searchUi.refresh(); // doczytane zdjęcia
   }
 
   // ─────────────────────────────────────────────────────── ZAKŁADKI (dolne menu / pasek boczny)
   // Rysuje się tylko otwarta zakładka: ukryte sekcje nie mają szerokości (wykresy), a telefon ma mniej do policzenia.
   const TABS = {
-    home: { name: 'Przegląd', secs: ['sec-top', 'sec-records', 'sec-recent'], render: (s, f, t) => { renderKpis(A.summary(s, f, t), s, f, t); renderTops(s); renderRecords(s, f, t); renderRecent(); } },
+    home: { name: 'Przegląd', secs: ['sec-recap', 'sec-top', 'sec-day', 'sec-records', 'sec-recent'], render: (s, f, t) => { if (recap) recap.renderCard(document.getElementById('sec-recap')); if (daysUi) daysUi.renderOnThisDay(); renderKpis(A.summary(s, f, t), s, f, t); renderTops(s); renderRecords(s, f, t); renderRecent(); } },
     discover: { name: 'Odkrycia', lead: 'Co nowego wpadło Ci w ucho i co z tego zostało', secs: ['sec-discover', 'sec-kept', 'sec-gaps', 'sec-obsess'], render: (s, f, t) => { renderDiscover(s, f, t); renderKept(); renderGaps(); renderObsess(s); } },
-    habits: { name: 'Nawyki', lead: 'Jak, kiedy i gdzie słuchasz', secs: ['sec-when', 'sec-habits', 'sec-albums', 'sec-trips'], render: (s) => { renderWhen(s); renderHabits(s); renderAlbums(s); renderTrips(); } },
+    habits: { name: 'Nawyki', lead: 'Jak, kiedy i gdzie słuchasz', secs: ['sec-when', 'sec-cal', 'sec-habits', 'sec-albums', 'sec-trips'], render: (s) => { renderWhen(s); if (daysUi) daysUi.renderCalendar(); renderHabits(s); renderAlbums(s); renderTrips(); } },
     time: { name: 'W czasie', lead: 'Jak zmienia się Twoja topka', secs: ['sec-trend', 'sec-race', 'sec-compare'], render: (s, f, t) => { renderTopChart(s, f, t); renderRace(); renderCompare(); } },
     friends: { name: 'Znajomi', lead: 'Co Was łączy i co możecie sobie polecić', secs: ['sec-friend'], render: (s, f, t) => renderFriend(s, f, t) }
   };
@@ -673,8 +677,17 @@
   }
 
   function renderKpis(s, slice, from, to) {
+    // Zmiana względem poprzedniego okresu; bez niej, gdy historia tak daleko nie sięga.
+    const pb = window.SpotiDays.previousBounds(state.rows, state.range, from, to);
+    const prev = pb ? A.summary(sliceOf(state.rows, pb.from, pb.to), pb.from, pb.to) : null;
+    const change = (n, before) => {
+      if (!before) return '';
+      const pct = Math.round(((n - before) / before) * 100);
+      const text = pct > 999 ? '>999%' : `${nf.format(Math.abs(pct))}%`;
+      return `<div class="kpi-delta ${pct > 0 ? 'is-up' : pct < 0 ? 'is-down' : ''}" title="Poprzednio: ${nf.format(before)}">${pct > 0 ? '▲ ' : pct < 0 ? '▼ ' : ''}${esc(text)}</div>`;
+    };
     const num = (label, n) => `<div class="kpi-value" data-count="${n}" data-key="${label}">${nf.format(kpiPrev.has(label) ? kpiPrev.get(label) : n)}</div>`;
-    const kpi = (label, n) => `<div class="kpi-card"><div class="kpi-label">${label}</div>${num(label, n)}</div>`;
+    const kpi = (label, n, key) => `<div class="kpi-card"><div class="kpi-label">${label}</div>${num(label, n)}${prev ? change(n, prev[key]) : ''}</div>`;
     const days = (to - from) / 86_400_000;
     const unit = days <= 62 ? 'day' : days <= 500 ? 'week' : 'month';
     const line = A.timeline(slice, from, to, unit, [{ key: 'ms', match: () => true }]).series[0].values;
@@ -683,10 +696,10 @@
     const est = slice.some((r) => r.est);
     const row = document.getElementById('kpi-row');
     row.innerHTML = `<div class="kpi-card kpi-lead${est ? ' is-est' : ''}"${est ? ' title="Świeże odsłuchy z automatu nie mówią, ile utworu poleciało. Ich minuty szacujemy z Twojej typowej długości odsłuchu."' : ''}>
-        <div><div class="kpi-label">Minuty</div>${num('Minuty', minutes(s.ms))}<div class="kpi-sub">śr. ${nf.format(Math.round(s.minutesPerDay))} min dziennie</div></div>
+        <div><div class="kpi-label">Minuty</div>${num('Minuty', minutes(s.ms))}<div class="kpi-sub">śr. ${nf.format(Math.round(s.minutesPerDay))} min dziennie</div>${prev ? change(minutes(s.ms), minutes(prev.ms)) : ''}</div>
         <div class="kpi-spark" aria-hidden="true">${line.map((v) => `<i style="height:${Math.max(v ? 4 : 1.5, (v / max) * 100).toFixed(1)}%"></i>`).join('')}</div>
-      </div>${kpi('Odtworzenia', s.plays)}${kpi('Wykonawcy', s.artists)}${kpi('Utwory', s.tracks)}${kpi('Albumy', s.albums)}
-      ${est ? '<p class="kpi-note">≈ minuty świeżych odsłuchów są szacowane</p>' : ''}`;
+      </div>${kpi('Odtworzenia', s.plays, 'plays')}${kpi('Wykonawcy', s.artists, 'artists')}${kpi('Utwory', s.tracks, 'tracks')}${kpi('Albumy', s.albums, 'albums')}
+      ${prev || est ? `<p class="kpi-note">${[prev ? `Zmiana względem okresu ${fmtSpan(pb.from, pb.to)}` : '', est ? '≈ minuty świeżych odsłuchów są szacowane' : ''].filter(Boolean).join(' · ')}</p>` : ''}`;
     countUp(row);
   }
 
@@ -694,9 +707,10 @@
 
   /** Pozycje z poprzedniego, równie długiego okresu (do strzałek ▲▼). Dla „cały czas” brak porównania. */
   function previousRanks(kind) {
-    if (state.range === 'all') return null;
     const { from, to } = currentBounds();
-    const prev = sliceOf(state.rows, from - (to - from), from);
+    const pb = window.SpotiDays.previousBounds(state.rows, state.range, from, to);
+    if (!pb) return null;
+    const prev = sliceOf(state.rows, pb.from, pb.to);
     if (!prev.length) return null;
     const map = new Map();
     A.top(prev, kind, { sortBy: state.sortBy, limit: 0 }).forEach((it, i) => map.set(it.key, i + 1));
@@ -2125,7 +2139,7 @@
   // ─────────────────────────────────────────────────────── KOLEJNOŚĆ SEKCJI
   const ORDER_KEY = 'ss_section_order';
   const ORDER_DEFAULT = Object.values(TABS).flatMap((t) => t.secs);
-  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-discover': 'Nowe w tym okresie', 'sec-kept': 'Co zostało z odkryć', 'sec-gaps': 'Białe plamy', 'sec-albums': 'Album: całość czy single', 'sec-trips': 'Ścieżki dźwiękowe wyjazdów', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-compare': 'Okres do okresu', 'sec-trend': 'Ranking w czasie', 'sec-race': 'Wyścig wykonawców', 'sec-recent': 'Ostatnio słuchane' };
+  const ORDER_NAMES = { 'sec-recap': 'Podsumowanie roku', 'sec-top': 'Topki', 'sec-day': 'W ten dzień', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-cal': 'Kalendarz słuchania', 'sec-discover': 'Nowe w tym okresie', 'sec-kept': 'Co zostało z odkryć', 'sec-gaps': 'Białe plamy', 'sec-albums': 'Album: całość czy single', 'sec-trips': 'Ścieżki dźwiękowe wyjazdów', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-compare': 'Okres do okresu', 'sec-trend': 'Ranking w czasie', 'sec-race': 'Wyścig wykonawców', 'sec-recent': 'Ostatnio słuchane' };
   function getOrder() {
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]'); } catch { /* ignoruj */ }
@@ -3371,6 +3385,19 @@
     state.booting = Boolean(window.SpotiLive) && location.protocol !== 'file:';
     wire();
     wireRace();
+    // Osobne funkcje dostają tylko to, czego potrzebują, a same nie sięgają do stanu strony.
+    const kit = {
+      rows: () => state.rows, sortBy: () => state.sortBy, nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, reduceMotion, trackList, stat, fmtDate,
+      /** Klik albo Enter w wierszu: karta utworu, albumu lub wykonawcy. */
+      pick(e) {
+        if (pickItem(e) || (e.type === 'keydown' && e.key !== 'Enter')) return;
+        const el = e.target.closest('[data-artist]');
+        if (el) selectArtist(el.dataset.artist, true);
+      }
+    };
+    recap = window.SpotiRecap.create(kit);
+    daysUi = window.SpotiDaysUi.create(kit);
+    searchUi = window.SpotiSearch.create(kit);
     wireTabs();
     wireCloud();
     wireDialogs();
