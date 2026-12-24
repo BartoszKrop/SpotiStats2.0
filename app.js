@@ -3316,22 +3316,24 @@
    *  telefonie blokuje window.open wywołane poza bezpośrednią reakcją na klik. */
   async function playTrackNow(el) {
     const P = window.SpotiPlayer;
+    // Otwieramy OD RAZU, w tej samej, synchronicznej reakcji na klik, pod już znanym linkiem
+    // (el.href — dokładnie to, co i tak otworzyłby zwykły link) — identycznie niezawodne jak zwykłe
+    // kliknięcie, bez czekania na jakikolwiek await (Safari na telefonie blokuje window.open, gdy
+    // wywołasz je poza bezpośrednią, synchroniczną reakcją na gest użytkownika). Dopiero potem w tle
+    // próbujemy odtworzyć utwór na Spotify Connect; jeśli się uda, zamykamy już niepotrzebne okno.
     // Uwaga: window.open(..., 'noopener') zawsze zwraca null (to sens „noopener” — brak referencji),
-    // więc nie dałoby się go później zamknąć/przekierować. Zamiast tego otwieramy normalnie i od razu
-    // zrywamy opiekuna (popup.opener = null) — ten sam efekt bezpieczeństwa, ale z referencją w ręku.
-    const popup = window.open('', '_blank');
+    // więc nie dałoby się go potem zamknąć. Zamiast tego otwieramy normalnie i od razu zrywamy
+    // opiekuna (popup.opener = null) — ten sam efekt bezpieczeństwa, ale z referencją w ręku.
+    const popup = window.open(el.href, '_blank');
     if (popup) popup.opener = null;
-    const uriAttr = el.dataset.listenUri;
-    let uri = uriAttr && /^spotify:track:/.test(uriAttr) ? uriAttr : null;
     try {
-      if (!uri) uri = await P.searchTrackUri(el.dataset.listenTrack, el.dataset.listenArtist);
+      const uriAttr = el.dataset.listenUri;
+      const uri = uriAttr && /^spotify:track:/.test(uriAttr) ? uriAttr : await P.searchTrackUri(el.dataset.listenTrack, el.dataset.listenArtist);
       if (!uri) throw new Error('nie znaleziono utworu');
       await P.playUris([uri]);
-      if (popup) popup.close(); // zagrało na urządzeniu — puste okno niepotrzebne
+      if (popup) popup.close(); // zagrało na urządzeniu — otwarta karta niepotrzebna
     } catch {
-      const url = spotifyTrackUrl(uri) || el.href; // znaleziony przed chwilą uri (np. przez wyszukiwanie) ma pierwszeństwo nad linkiem z wyszukiwarki
-      if (popup) popup.location = url;
-      else window.open(url, '_blank', 'noopener');
+      // Nic do zrobienia — popup już pokazuje utwór (el.href), to wystarczający efekt kliknięcia.
     }
   }
   function wireListenButtons() {
