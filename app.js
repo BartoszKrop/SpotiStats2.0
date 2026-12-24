@@ -67,7 +67,7 @@
     topSmooth: 'avg', // 'avg' = średnia ruchoma (domyślnie), 'exact' = dokładnie
     topWindow: null, // długość okna średniej w okresach; null = domyślna dla jednostki
     recentCount: 0, // 0 = tyle, ile na start (telefon 3, komputer 10)
-    timeView: 'trend', // zakładka „W czasie”: 'trend' = ranking, 'race' = wyścig, 'compare' = dwa okresy
+    timeView: 'trend', // zakładka „W czasie”: 'trend' = ranking, 'compare' = dwa okresy
     raceMode: 'total', // Wyścig wykonawców: 'total' = od początku, 'year' = z ostatnich 12 miesięcy
     topMode: 'ms', // Ranking w czasie: 'ms' = minuty, 'rank' = pozycja w rankingu
     compare: [], // dodatkowi wykonawcy na wykresie w karcie wykonawcy
@@ -612,7 +612,7 @@
     home: { name: 'Przegląd', secs: ['sec-top', 'sec-records', 'sec-recent'], render: (s, f, t) => { if (recap) recap.syncMenu(); if (nowUi) nowUi.sync(); renderKpis(A.summary(s, f, t), s, f, t); renderTops(s); renderRecords(s, f, t); renderRecent(); } },
     discover: { name: 'Odkrycia', lead: 'Co nowego wpadło Ci w ucho i co z tego zostało', secs: ['sec-discover', 'sec-kept', 'sec-gaps', 'sec-obsess'], render: (s, f, t) => { renderDiscover(s, f, t); renderKept(); renderGaps(); renderObsess(s); } },
     habits: { name: 'Nawyki', lead: 'Jak, kiedy i gdzie słuchasz', secs: ['sec-when', 'sec-cal', 'sec-habits', 'sec-albums', 'sec-trips'], render: (s) => { renderWhen(s); if (daysUi) daysUi.renderCalendar(); renderHabits(s); renderAlbums(s); renderTrips(); } },
-    time: { name: 'W czasie', lead: 'Jak zmienia się Twoja topka', secs: ['sec-time'], render: renderTime },
+    time: { name: 'W czasie', lead: 'Jak zmienia się Twoja topka', secs: ['sec-race', 'sec-time'], render: (s, f, t) => { renderRace(); renderTime(s, f, t); } },
     friends: { name: 'Znajomi', lead: 'Co Was łączy i co możecie sobie polecić', secs: ['sec-friend'], render: (s, f, t) => renderFriend(s, f, t) }
   };
   const tabOf = (id) => Object.keys(TABS).find((k) => TABS[k].secs.includes(id));
@@ -1290,12 +1290,12 @@
     renderTopChart(sliceOf(state.rows, from, to), from, to);
   }
 
-  /** Ranking, wyścig i porównanie dwóch okresów w jednym miejscu; rysuje się tylko wybrany widok. */
+  /** Ranking i porównanie dwóch okresów w jednym miejscu; rysuje się tylko wybrany widok. */
   function renderTime(slice, from, to) {
+    if (state.timeView !== 'compare') state.timeView = 'trend';
     syncSeg('time-view', 'view', state.timeView);
     document.getElementById('sec-time').dataset.view = state.timeView;
-    if (state.timeView === 'race') renderRace();
-    else if (state.timeView === 'compare') renderCompare();
+    if (state.timeView === 'compare') renderCompare();
     else renderTopChart(slice, from, to);
   }
 
@@ -2186,7 +2186,7 @@
   // ─────────────────────────────────────────────────────── KOLEJNOŚĆ SEKCJI
   const ORDER_KEY = 'ss_section_order';
   const ORDER_DEFAULT = Object.values(TABS).flatMap((t) => t.secs);
-  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-cal': 'Dzień po dniu', 'sec-discover': 'Nowe w tym okresie', 'sec-kept': 'Co zostało z odkryć', 'sec-gaps': 'Białe plamy', 'sec-albums': 'Album: całość czy single', 'sec-trips': 'Ścieżki dźwiękowe wyjazdów', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-time': 'Topka w czasie', 'sec-recent': 'Ostatnio słuchane' };
+  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-cal': 'Dzień po dniu', 'sec-discover': 'Nowe w tym okresie', 'sec-kept': 'Co zostało z odkryć', 'sec-gaps': 'Białe plamy', 'sec-albums': 'Album: całość czy single', 'sec-trips': 'Ścieżki dźwiękowe wyjazdów', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-race': 'Wyścig wykonawców', 'sec-time': 'Ranking i dwa okresy', 'sec-recent': 'Ostatnio słuchane' };
   function getOrder() {
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]'); } catch { /* ignoruj */ }
@@ -2686,7 +2686,6 @@
     document.getElementById('time-view').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-view]');
       if (!b || b.dataset.view === state.timeView) return;
-      if (race) race.pause();
       state.timeView = b.dataset.view;
       savePrefs();
       const { from, to } = currentBounds();
