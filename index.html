@@ -15,7 +15,7 @@
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
     <link rel="stylesheet" href="./styles.css?v=39" />
-    <link rel="stylesheet" href="./features.css?v=40" />
+    <link rel="stylesheet" href="./features.css?v=41" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -205,6 +205,18 @@
             </div>
             <div class="top-pane pane-tracks"><div id="top-tracks"></div></div>
             <div class="top-pane pane-albums"><div id="top-albums"></div></div>
+          </section>
+
+          <section id="sec-day" class="section card">
+            <div class="section-head">
+              <h2 class="section-title">W ten dzień</h2>
+              <div class="stepper" role="group" aria-label="Dzień">
+                <button type="button" class="icon-btn" data-day-step="-1" aria-label="Poprzedni dzień" title="Poprzedni dzień"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
+                <button type="button" class="stepper__val" data-day-step="0" title="Wróć do dzisiaj"></button>
+                <button type="button" class="icon-btn" data-day-step="1" aria-label="Następny dzień" title="Następny dzień"><svg class="ico stepper__next" aria-hidden="true"><use href="#i-back"/></svg></button>
+              </div>
+            </div>
+            <div id="day-body" class="folds"></div>
           </section>
 
           <section id="sec-records" class="section card">
@@ -640,8 +652,9 @@
     <script src="./live.js?v=31"></script>
     <script src="./player.js?v=1"></script>
     <script src="./race.js?v=39"></script>
-    <script src="./days.js?v=40"></script>
-    <script src="./recap.js?v=40"></script>
-    <script src="./app.js?v=40"></script>
+    <script src="./days.js?v=41"></script>
+    <script src="./recap.js?v=41"></script>
+    <script src="./days-ui.js?v=41"></script>
+    <script src="./app.js?v=41"></script>
   </body>
 </html>

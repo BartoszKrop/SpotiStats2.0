@@ -44,3 +44,16 @@ test('yearRecap: niepełny rok porównuje te same dni, a odkrycia pomijają pier
   assert.equal(first.to, at(2026, 1, 1, 0));
   assert.equal(D.yearRecap(rows, 2020), null);
 });
+
+test('onThisDay: ten sam dzień w poprzednich latach, bez pustych i bez samych przewinięć', () => {
+  const rows = sorted([
+    row(at(2022, 12, 24), 'A', 'stary'), row(at(2023, 12, 24), 'A', 'x', 5000), row(at(2024, 12, 23)),
+    row(at(2025, 12, 24, 0), 'B', 'hit'), row(at(2025, 12, 24, 23), 'B', 'hit'), row(at(2025, 12, 24), 'A'), row(at(2026, 12, 24))
+  ]);
+  const list = D.onThisDay(rows, at(2026, 12, 24));
+  assert.deepEqual(list.map((e) => [e.year, e.ago, e.plays]), [[2025, 1, 3], [2022, 4, 1]]);
+  assert.equal(list[0].tracks[0].name, 'hit');
+  const leap = sorted([row(at(2024, 2, 29)), row(at(2025, 3, 1)), row(at(2028, 2, 29))]);
+  assert.deepEqual(D.onThisDay(leap, at(2028, 2, 29)).map((e) => e.year), [2024]);
+  assert.deepEqual(D.onThisDay([], 0), []);
+});

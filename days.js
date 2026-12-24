@@ -108,7 +108,28 @@
     };
   }
 
-  const API = { dayIndex, dayStart, dailyTotals, longestStreak, recapYears, featuredYear, yearRecap };
+  /**
+   * „W ten dzień”: ten sam dzień i miesiąc we wcześniejszych latach, od najnowszego. ref = dzień, od którego
+   * patrzymy wstecz (ms). Lata bez odtworzeń tego dnia pomijamy; 29 lutego wypada tylko w latach przestępnych.
+   */
+  function onThisDay(rows, ref, { limit = 5 } = {}) {
+    const out = [];
+    if (!rows.length) return out;
+    const d = new Date(ref), month = d.getMonth(), day = d.getDate();
+    for (let y = d.getFullYear() - 1; y >= new Date(rows[0].t).getFullYear(); y--) {
+      const from = new Date(y, month, day);
+      if (from.getDate() !== day) continue;
+      const slice = A.sliceRange(rows, from.getTime(), new Date(y, month, day + 1).getTime()).filter((r) => r.ms >= A.MIN_STREAM_MS);
+      if (!slice.length) continue;
+      out.push({
+        year: y, ago: d.getFullYear() - y, t: from.getTime(), plays: slice.length, ms: slice.reduce((a, r) => a + r.ms, 0),
+        tracks: A.top(slice, 'track', { sortBy: 'plays', limit })
+      });
+    }
+    return out;
+  }
+
+  const API = { onThisDay, dayIndex, dayStart, dailyTotals, longestStreak, recapYears, featuredYear, yearRecap };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiDays = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

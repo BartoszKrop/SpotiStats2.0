@@ -345,6 +345,7 @@
   let race = null; // odtwarzacz „Wyścigu wykonawców”
   let renderAfterRace = false;
   let recap = null; // „Podsumowanie roku” (recap.js)
+  let daysUi = null; // „W ten dzień” (days-ui.js)
   const warming = new Set();
   function scheduleRender() {
     clearTimeout(renderTimer);
@@ -597,7 +598,7 @@
   // ─────────────────────────────────────────────────────── ZAKŁADKI (dolne menu / pasek boczny)
   // Rysuje się tylko otwarta zakładka: ukryte sekcje nie mają szerokości (wykresy), a telefon ma mniej do policzenia.
   const TABS = {
-    home: { name: 'Przegląd', secs: ['sec-recap', 'sec-top', 'sec-records', 'sec-recent'], render: (s, f, t) => { if (recap) recap.renderCard(document.getElementById('sec-recap')); renderKpis(A.summary(s, f, t), s, f, t); renderTops(s); renderRecords(s, f, t); renderRecent(); } },
+    home: { name: 'Przegląd', secs: ['sec-recap', 'sec-top', 'sec-day', 'sec-records', 'sec-recent'], render: (s, f, t) => { if (recap) recap.renderCard(document.getElementById('sec-recap')); if (daysUi) daysUi.renderOnThisDay(); renderKpis(A.summary(s, f, t), s, f, t); renderTops(s); renderRecords(s, f, t); renderRecent(); } },
     discover: { name: 'Odkrycia', lead: 'Co nowego wpadło Ci w ucho i co z tego zostało', secs: ['sec-discover', 'sec-kept', 'sec-gaps', 'sec-obsess'], render: (s, f, t) => { renderDiscover(s, f, t); renderKept(); renderGaps(); renderObsess(s); } },
     habits: { name: 'Nawyki', lead: 'Jak, kiedy i gdzie słuchasz', secs: ['sec-when', 'sec-habits', 'sec-albums', 'sec-trips'], render: (s) => { renderWhen(s); renderHabits(s); renderAlbums(s); renderTrips(); } },
     time: { name: 'W czasie', lead: 'Jak zmienia się Twoja topka', secs: ['sec-trend', 'sec-race', 'sec-compare'], render: (s, f, t) => { renderTopChart(s, f, t); renderRace(); renderCompare(); } },
@@ -2093,7 +2094,7 @@
   // ─────────────────────────────────────────────────────── KOLEJNOŚĆ SEKCJI
   const ORDER_KEY = 'ss_section_order';
   const ORDER_DEFAULT = Object.values(TABS).flatMap((t) => t.secs);
-  const ORDER_NAMES = { 'sec-recap': 'Podsumowanie roku', 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-discover': 'Nowe w tym okresie', 'sec-kept': 'Co zostało z odkryć', 'sec-gaps': 'Białe plamy', 'sec-albums': 'Album: całość czy single', 'sec-trips': 'Ścieżki dźwiękowe wyjazdów', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-compare': 'Okres do okresu', 'sec-trend': 'Ranking w czasie', 'sec-race': 'Wyścig wykonawców', 'sec-recent': 'Ostatnio słuchane' };
+  const ORDER_NAMES = { 'sec-recap': 'Podsumowanie roku', 'sec-top': 'Topki', 'sec-day': 'W ten dzień', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-discover': 'Nowe w tym okresie', 'sec-kept': 'Co zostało z odkryć', 'sec-gaps': 'Białe plamy', 'sec-albums': 'Album: całość czy single', 'sec-trips': 'Ścieżki dźwiękowe wyjazdów', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-compare': 'Okres do okresu', 'sec-trend': 'Ranking w czasie', 'sec-race': 'Wyścig wykonawców', 'sec-recent': 'Ostatnio słuchane' };
   function getOrder() {
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]'); } catch { /* ignoruj */ }
@@ -3339,7 +3340,18 @@
     state.booting = Boolean(window.SpotiLive) && location.protocol !== 'file:';
     wire();
     wireRace();
-    recap = window.SpotiRecap.create({ rows: () => state.rows, sortBy: () => state.sortBy, nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, reduceMotion });
+    // Osobne funkcje dostają tylko to, czego potrzebują, a same nie sięgają do stanu strony.
+    const kit = {
+      rows: () => state.rows, sortBy: () => state.sortBy, nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, reduceMotion, trackList,
+      /** Klik albo Enter w wierszu: karta utworu, albumu lub wykonawcy. */
+      pick(e) {
+        if (pickItem(e) || (e.type === 'keydown' && e.key !== 'Enter')) return;
+        const el = e.target.closest('[data-artist]');
+        if (el) selectArtist(el.dataset.artist, true);
+      }
+    };
+    recap = window.SpotiRecap.create(kit);
+    daysUi = window.SpotiDaysUi.create(kit);
     wireTabs();
     wireCloud();
     wireDialogs();
