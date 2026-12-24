@@ -376,6 +376,25 @@
     if (!img) return avatar(title, cls);
     return imgAvatar(img, title, cls);
   }
+  /** Link do Spotify: po URI utworu, jeśli go znamy z eksportu — w innym razie wyszukiwarka Spotify. */
+  function spotifySearchUrl(q) {
+    return `https://open.spotify.com/search/${encodeURIComponent(q)}`;
+  }
+  function spotifyTrackUrl(uri) {
+    const m = typeof uri === 'string' && uri.match(/^spotify:track:([A-Za-z0-9]+)$/);
+    return m ? `https://open.spotify.com/track/${m[1]}` : null;
+  }
+  function spotifyUrlFor(kind, { name = '', artist = '', album = '', uri } = {}) {
+    if (kind === 'track') return spotifyTrackUrl(uri) || spotifySearchUrl(`${name} ${artist}`);
+    if (kind === 'album') return spotifySearchUrl(`${album || name} ${artist}`);
+    return spotifySearchUrl(name); // wykonawca
+  }
+  /** Przycisk „Posłuchaj” — otwiera utwór/album/wykonawcę w appce Spotify (telefon) albo na open.spotify.com. */
+  function listenLink(kind, data, { text = false, cls = '' } = {}) {
+    const label = data.name || data.artist || '';
+    return `<a class="listen-btn${text ? ' listen-btn--text' : ''} ${cls}" href="${esc(spotifyUrlFor(kind, data))}" target="_blank" rel="noopener noreferrer" title="Posłuchaj na Spotify" aria-label="Posłuchaj na Spotify: ${esc(label)}" onclick="event.stopPropagation()">
+      <svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>${text ? '<span>Posłuchaj</span>' : ''}</a>`;
+  }
   /** Wczytuje zdjęcia w tle; strona przerysowuje się raz, gdy są gotowe (nie co zdjęcie). */
   function preloadImages(urls, limit = 200, timeoutMs = 6000) {
     const jobs = [...new Set(urls)].slice(0, limit).map((url) => new Promise((resolve) => {
@@ -694,17 +713,19 @@
         ${coverAvatar(kind === 'album' ? it.name : `${it.name} ${it.artist}`, it.artist, kind === 'album' ? it.name : it.album, 'avatar--cover')}
         <span class="track-text"><span class="track-name">${esc(it.name)}</span><span class="track-sub">${esc(subOf(it))}</span></span>
         <span class="track-val" title="${other}">${valueOf(it)}</span>
+        ${listenLink(kind, { name: it.name, artist: it.artist, album: it.album, uri: it.uri })}
       </li>`;
     }).join('')}</ol>`;
   }
 
   function artistGrid(items, prev) {
     if (!items.length) return '<p class="no-data">Brak odsłuchów w tym zakresie.</p>';
-    return items.map((it, i) => `<button type="button" class="artist-card" data-artist="${esc(it.name)}" title="Pokaż wykres: ${esc(it.name)}">
+    return items.map((it, i) => `<div class="artist-card" data-artist="${esc(it.name)}" tabindex="0" role="button" title="Pokaż wykres: ${esc(it.name)}">
         ${artistAvatar(it.name, 'avatar--lg')}
         <span class="artist-card__name"><span class="artist-card__rank">${i + 1}.</span> ${esc(it.name)}</span>
         <span class="artist-card__sub">${valueOf(it)} ${delta(prev, it, i)}</span>
-      </button>`).join('');
+        ${listenLink('artist', { name: it.name }, { cls: 'listen-btn--corner' })}
+      </div>`).join('');
   }
 
   function renderTops(slice) {
@@ -1246,6 +1267,7 @@
           <span class="item-kicker">Wykonawca</span>
           <h3 class="artist-name">${esc(details.artist)}</h3>
           <span class="item-lead">${pos ? `<b>#${pos}</b> w Twojej topce ${periodName()}` : `Nie słuchany ${periodName()}`}</span>
+          ${listenLink('artist', { name: details.artist }, { text: true })}
         </div>
       </div>
       <dl class="stats">
@@ -1374,6 +1396,7 @@
           <span class="item-links"><button type="button" class="link-chip" data-goto-artist="${esc(d.artist)}">${artistAvatar(d.artist, 'avatar--xs')}<span class="lc-t">${esc(d.artist)}</span></button>
           ${kind === 'track' && d.album ? `<button type="button" class="link-chip" data-item="album" data-key="${encodeURIComponent(A.keyOf('album', d.rows[0]))}"><span class="lc-t">${esc(d.album)}</span></button>` : ''}</span>
           <span class="item-lead">${pos ? `<b>#${pos}</b> w Twojej topce ${periodName()}` : `Nie słuchany ${periodName()}`}</span>
+          ${listenLink(kind, { name: d.name, artist: d.artist, album: d.album, uri: d.rows[0].uri }, { text: true })}
         </div>
       </div>
       <dl class="stats stats--3">
@@ -1468,7 +1491,8 @@
         ${kind === 'artist' ? artistAvatar(it.name, 'avatar--cover avatar--round') : coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, 'avatar--cover')}
         <span class="track-text"><span class="track-name">${esc(it.name)}</span>${kind === 'track' ? `<span class="track-sub">${esc(it.artist)}</span>` : ''}
           <span class="fr-bars"><span class="fr-bar fr-bar--a" style="--w:${(it.a.share / (kind === 'artist' ? scaleA : scaleT)) * 100}%"></span><span class="fr-bar fr-bar--b" style="--w:${(it.b.share / (kind === 'artist' ? scaleA : scaleT)) * 100}%"></span></span></span>
-        <span class="fr-vals"><span class="fr-a">${minFmt(it.a.ms)}</span><span class="fr-b">${minFmt(it.b.ms)}</span></span></li>`;
+        <span class="fr-vals"><span class="fr-a">${minFmt(it.a.ms)}</span><span class="fr-b">${minFmt(it.b.ms)}</span></span>
+        ${listenLink(kind, kind === 'artist' ? { name: it.name } : { name: it.name, artist: it.artist, album: it.album, uri: it.uri })}</li>`;
     const verdict = c.score >= 60 ? 'Bardzo podobny gust' : c.score >= 35 ? 'Sporo wspólnego' : c.score >= 15 ? 'Trochę wspólnego' : 'Zupełnie inne klimaty';
     body.innerHTML = `
       <div class="fr-top">
@@ -1894,6 +1918,13 @@
     });
   }
 
+  /** Losowy utwór z całej historii (nie tylko z bieżącego zakresu) — otwiera go na Spotify. */
+  function playRandomFromHistory() {
+    if (!state.rows.length) return;
+    const r = state.rows[Math.floor(Math.random() * state.rows.length)];
+    window.open(spotifyUrlFor('track', { name: r.track, artist: r.artist, uri: r.uri }), '_blank', 'noopener');
+  }
+
   // ─────────────────────────────────────────────────────── MENU „⋯”
   function closeMenu() {
     const menu = document.getElementById('hero-menu');
@@ -1913,6 +1944,7 @@
     menu.addEventListener('keydown', (e) => {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('label.menu-item')) { e.preventDefault(); document.getElementById('reimport-files').click(); }
     });
+    document.getElementById('btn-random-play').addEventListener('click', () => { closeMenu(); playRandomFromHistory(); });
     document.addEventListener('click', (e) => { if (!menu.contains(e.target) && e.target !== btn) closeMenu(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!document.getElementById('order-dialog').classList.contains('hidden')) closeOrder(); else if (!menu.classList.contains('hidden')) { closeMenu(); btn.focus(); } else if (sheetOpen()) closeSheet(); } });
   }

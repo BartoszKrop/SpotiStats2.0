@@ -199,7 +199,7 @@ button { font: inherit; color: inherit; }
 /* Tracklista */
 .tracklist { list-style: none; display: flex; flex-direction: column; }
 .track-row {
-  display: grid; grid-template-columns: 1.6rem 40px minmax(0, 1fr) auto; align-items: center; gap: 0.85rem;
+  display: grid; grid-template-columns: 1.6rem 40px minmax(0, 1fr) auto auto; align-items: center; gap: 0.85rem;
   padding: 0.45rem 0.6rem; border-radius: var(--radius-s); cursor: pointer;
 }
 .track-row:hover, .track-row:focus-visible { background: var(--card-hover); outline: none; }
@@ -208,6 +208,27 @@ button { font: inherit; color: inherit; }
 .track-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .track-sub { font-size: 0.85rem; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .track-val { font-size: 0.85rem; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Przycisk „Posłuchaj” na Spotify */
+.listen-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; flex-shrink: 0;
+  width: 2rem; height: 2rem; border-radius: 50%; background: var(--green); color: #000; text-decoration: none;
+  opacity: 0; transform: scale(0.85); transition: opacity 0.15s, transform 0.15s, background 0.15s;
+}
+.track-row:hover .listen-btn, .track-row:focus-within .listen-btn,
+.fr-row:hover .listen-btn, .fr-row:focus-within .listen-btn,
+.artist-card:hover .listen-btn, .artist-card:focus-within .listen-btn,
+.listen-btn:focus-visible { opacity: 1; transform: scale(1); }
+.listen-btn:hover { background: #fff; outline: none; }
+.listen-btn .ico { width: 0.85rem; height: 0.85rem; }
+@media (hover: none) { .listen-btn { opacity: 1; transform: none; } }
+.listen-btn--text {
+  width: auto; height: auto; border-radius: 999px; padding: 0.5rem 1.1rem; margin-top: 0.3rem; opacity: 1; transform: none;
+  font-size: 0.88rem; font-weight: 700; align-self: flex-start;
+}
+.listen-btn--text .ico { width: 1rem; height: 1rem; }
+.listen-btn--corner { position: absolute; top: 0.5rem; right: 0.5rem; }
+.artist-card { position: relative; }
 
 /* Przełączniki segmentowe */
 .seg { display: inline-flex; background: var(--elev); border-radius: 999px; padding: 3px; gap: 2px; }
