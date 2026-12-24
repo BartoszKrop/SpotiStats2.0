@@ -5,7 +5,8 @@
 (function (root) {
   'use strict';
 
-  const D = root.SpotiDays;
+  const D = root.SpotiDays, P = root.SpotiPoster;
+  const { bigUrl, loadImage, canShare } = P;
   const MONTHS = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
   const MONTHS_OF = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
   const dayName = (ms) => { const d = new Date(ms); return `${d.getDate()} ${MONTHS_OF[d.getMonth()]}`; };
@@ -14,62 +15,13 @@
   /** Odmiana przez liczby: plural(3, 'dzień', 'dni', 'dni'). */
   const plural = (n, one, few, many) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
 
-  /** Ten sam obrazek w większym rozmiarze (Deezer i Spotify mają kilka wersji pod przewidywalnym adresem). */
-  const bigUrl = (url) => String(url)
-    .replace(/(dzcdn\.net\/.*\/)\d+x\d+(-)/, '$11000x1000$2')
-    .replace(/ab6761610000(?:f178|5174)/, 'ab6761610000e5eb')
-    .replace(/ab67616d0000(?:1e02|4851)/, 'ab67616d0000b273');
-
-  function loadImage(url) {
-    return new Promise((resolve) => {
-      if (!url) { resolve(null); return; }
-      const im = new Image();
-      im.crossOrigin = 'anonymous'; // bez tego nie dałoby się zapisać obrazka
-      im.referrerPolicy = 'no-referrer';
-      const timer = setTimeout(() => resolve(null), 8000);
-      im.onload = () => { clearTimeout(timer); resolve(im); };
-      im.onerror = () => { clearTimeout(timer); resolve(null); };
-      im.src = url;
-    });
-  }
-
   /**
    * Obrazek 1080×1920 do relacji. Ważne rzeczy są z dala od góry i dołu, które zasłaniają przyciski Instagrama.
    * photo: Image albo null (wtedy zielone tło).
    */
   function drawPoster(r, photo, { nf }) {
-    const W = 1080, H = 1920, L = 84;
-    const cv = document.createElement('canvas');
-    cv.width = W; cv.height = H;
-    const c = cv.getContext('2d');
-    const font = (size, weight = 800) => { c.font = `${weight} ${size}px -apple-system, 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif`; };
-    const text = (t, x, y, size, color = '#fff', weight = 800) => { font(size, weight); c.fillStyle = color; c.fillText(t, x, y); };
-    const fit = (t, width) => {
-      if (c.measureText(t).width <= width) return t;
-      const chars = [...t];
-      while (chars.length > 1 && c.measureText(`${chars.join('').trimEnd()}…`).width > width) chars.pop();
-      return `${chars.join('').trimEnd()}…`;
-    };
-    /** Zmniejsza krój, aż napis zmieści się na szerokość. */
-    const shrink = (t, width, size, min) => { for (font(size); size > min && c.measureText(t).width > width; size -= 4) font(size - 4); return size; };
-
-    c.fillStyle = '#121212';
-    c.fillRect(0, 0, W, H);
-    const top = 960;
-    if (photo) {
-      const k = Math.max(W / photo.naturalWidth, top / photo.naturalHeight);
-      const w = photo.naturalWidth * k, h = photo.naturalHeight * k;
-      c.save(); c.beginPath(); c.rect(0, 0, W, top); c.clip();
-      c.drawImage(photo, (W - w) / 2, (top - h) * 0.3, w, h);
-      c.restore();
-      const g = c.createLinearGradient(0, 0, 0, top);
-      g.addColorStop(0, 'rgba(18,18,18,0.3)'); g.addColorStop(0.4, 'rgba(18,18,18,0.1)'); g.addColorStop(1, '#121212');
-      c.fillStyle = g;
-      c.fillRect(0, 0, W, top + 1);
-    } else {
-      c.fillStyle = '#1ed760';
-      c.fillRect(0, 0, W, 860);
-    }
+    const { L } = P, { canvas, c, text, font, fit, shrink, ...b } = P.brush();
+    if (photo) b.photo(photo, 960); else b.block(P.GREEN, 860);
     const ink = photo ? '#fff' : '#000';
     text('Mój rok', L, photo ? 615 : 520, 84, ink);
     text(String(r.year), L - 8, photo ? 850 : 760, 250, ink, 900);
@@ -100,7 +52,7 @@
       text(l, x, 1684, 32, '#b3b3b3', 600);
     });
     text(`SpotiStats${r.partial ? ` · stan na ${dayName(r.to - 1)}` : ''}`, L, 1790, 32, '#8a8a8a', 600);
-    return cv;
+    return canvas;
   }
 
   function create({ rows, sortBy, nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, reduceMotion }) {
@@ -165,31 +117,20 @@
     }
 
     // ─────────────────────────────────────────── OBRAZEK
-    const canShare = () => {
-      try { return Boolean(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.png', { type: 'image/png' })] })); } catch { return false; }
-    };
     async function makePoster(r) {
       const mine = ++job;
       if (poster) URL.revokeObjectURL(poster.url);
       poster = null;
-      const url = artistUrl(r.topArtists[0].name);
-      const photo = url ? (await loadImage(bigUrl(url))) || (await loadImage(url)) : null;
-      const blob = await new Promise((resolve) => drawPoster(r, photo, { nf }).toBlob(resolve, 'image/png'));
-      if (mine !== job || !blob) return;
-      poster = { file: new File([blob], `moj-rok-${r.year}.png`, { type: 'image/png' }), url: URL.createObjectURL(blob) };
+      const photo = await P.loadPhoto(artistUrl(r.topArtists[0].name));
+      const made = await P.toFile(drawPoster(r, photo, { nf }), `moj-rok-${r.year}.png`);
+      if (mine !== job || !made) return;
+      poster = made;
       if (isOpen() && slides[at].last) show(at);
     }
     async function share() {
       if (!poster) return;
       const status = slideEl.querySelector('.recap-status');
-      if (canShare()) {
-        try { await navigator.share({ files: [poster.file] }); return; } catch (err) { if (err && err.name === 'AbortError') return; }
-      }
-      const a = document.createElement('a');
-      a.href = poster.url;
-      a.download = poster.file.name;
-      a.click();
-      if (status) status.textContent = 'Obrazek zapisany w pobranych.';
+      if (await P.send(poster) && status) status.textContent = 'Obrazek zapisany w pobranych.';
     }
 
     // ─────────────────────────────────────────── NAWIGACJA
@@ -268,5 +209,5 @@
     return { syncMenu, open };
   }
 
-  root.SpotiRecap = { create, bigUrl };
+  root.SpotiRecap = { create };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

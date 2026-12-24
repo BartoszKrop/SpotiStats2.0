@@ -111,3 +111,14 @@ test('baseTitle i missingTracks: wersje i goście to nadal ten sam utwór', () =
   assert.deepEqual(I.missingTracks(rows, 'A', ['Hit (feat. B)', 'Drugi', 'Trzeci', 'Trzeci - Bonus Track']), { total: 3, missing: ['Trzeci'] });
   assert.equal(I.favouriteAlbums(many(8, (i) => row(i, 'A', `u${i}`))).length, 1);
 });
+
+test('playedAfter: co leci zaraz po utworze, bez przewinięć i długich przerw', () => {
+  const at = (min, track, ms = 180_000) => ({ t: T0 + min * 60_000, artist: 'A', track, album: '', uri: '', ms });
+  const rows = [
+    at(0, 'x'), at(3, 'y'), at(100, 'x'), at(101, 'skip', 5_000), at(104, 'y'), at(200, 'x'), at(203, 'x'), at(206, 'z'),
+    at(300, 'x'), at(400, 'y')
+  ];
+  const a = I.playedAfter(rows, require('./analytics.js').keyOf('track', rows[0]));
+  assert.deepEqual([a.total, a.again], [4, 1]);
+  assert.deepEqual(a.list.map((e) => [e.name, e.times]), [['y', 2]]);
+});

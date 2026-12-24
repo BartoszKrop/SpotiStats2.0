@@ -14,8 +14,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
-    <link rel="stylesheet" href="./styles.css?v=52" />
-    <link rel="stylesheet" href="./features.css?v=52" />
+    <link rel="stylesheet" href="./styles.css?v=53" />
+    <link rel="stylesheet" href="./features.css?v=53" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -184,6 +184,8 @@
             </div>
           </div>
           <p id="live-banner" class="live-banner hidden" role="status"></p>
+
+          <button type="button" id="now-strip" class="now hidden" title="Pokaż historię tego utworu"></button>
 
           <section id="kpi-row" class="kpi-row" aria-label="Podsumowanie"></section>
 
@@ -503,7 +505,7 @@
             <div class="panel-intro">
               <span class="panel-ico" aria-hidden="true"><svg class="ico"><use href="#i-play"/></svg></span>
               <h3>Połącz konto Spotify</h3>
-              <p>Zrobisz playlistę ze swojej topki i wybierzesz, na którym urządzeniu ma grać muzyka.</p>
+              <p>Na Przeglądzie zobaczysz, co teraz gra i który to raz. Wybierzesz też, na którym urządzeniu ma lecieć muzyka.</p>
             </div>
             <button id="player-login" class="btn btn--primary btn--wide" type="button">Połącz ze Spotify</button>
             <details class="how" id="player-redirect-hint">
@@ -675,6 +677,22 @@
     </div>
 
     <!-- ─── PODSUMOWANIE ROKU (na cały ekran) ─────────────── -->
+    <!-- ─── OBRAZEK WYKONAWCY ────────────────────────────── -->
+    <div id="share-panel" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="share-title">
+      <div class="sheet__backdrop" data-dlg-close></div>
+      <div class="sheet__panel pd">
+        <div class="sheet__bar">
+          <button type="button" class="icon-btn" data-dlg-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Zamknij</span></button>
+          <span class="sheet__title" id="share-title">Obrazek do wysłania</span>
+        </div>
+        <div class="sheet__body pd-body panel">
+          <div id="share-poster" class="share-poster"></div>
+          <button id="share-send" class="btn btn--primary btn--wide" type="button" disabled>Wyślij obrazek</button>
+          <p id="share-status" class="panel-status" role="status"></p>
+        </div>
+      </div>
+    </div>
+
     <div id="recap" class="recap hidden" role="dialog" aria-modal="true" aria-label="Podsumowanie roku">
       <div class="recap__stage">
         <div class="recap__bars" aria-hidden="true"></div>
@@ -686,19 +704,21 @@
     </div>
 
     <script src="./jszip.min.js"></script>
-    <script src="./analytics.js?v=52"></script>
-    <script src="./insights.js?v=52"></script>
-    <script src="./charts.js?v=52"></script>
-    <script src="./art.js?v=52"></script>
+    <script src="./analytics.js?v=53"></script>
+    <script src="./insights.js?v=53"></script>
+    <script src="./charts.js?v=53"></script>
+    <script src="./art.js?v=53"></script>
     <script src="./crypt.js?v=1"></script>
     <script src="./cloud.js?v=30"></script>
     <script src="./live.js?v=31"></script>
     <script src="./player.js?v=1"></script>
-    <script src="./race.js?v=52"></script>
-    <script src="./days.js?v=52"></script>
-    <script src="./recap.js?v=52"></script>
-    <script src="./days-ui.js?v=52"></script>
-    <script src="./search.js?v=52"></script>
-    <script src="./app.js?v=52"></script>
+    <script src="./race.js?v=53"></script>
+    <script src="./days.js?v=53"></script>
+    <script src="./poster.js?v=53"></script>
+    <script src="./recap.js?v=53"></script>
+    <script src="./now.js?v=53"></script>
+    <script src="./days-ui.js?v=53"></script>
+    <script src="./search.js?v=53"></script>
+    <script src="./app.js?v=53"></script>
   </body>
 </html>

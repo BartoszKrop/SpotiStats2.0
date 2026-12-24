@@ -20,6 +20,9 @@ Statystyki słuchania Spotify w stylu stats.fm, liczone z **pełnego eksportu hi
 - **Logowanie na konto** — po haśle ekran „Kto słucha?”: wybierasz osobę i widzisz tylko jej statystyki; „Zmień konto” (w menu „⋯” → „Dane i konto” albo klik w awatar) wraca do wyboru.
 - **5 kont** — Ty + 4 znajomych (limit Spotify dla prywatnych aplikacji). Każde konto ma osobny eksport w przeglądarce i osobny automat.
 - **Wykonawca w czasie** — wykres dowolnego wykonawcy (wyszukiwarka albo klik w topce), cały czas lub wybrany zakres, do tego jego najczęściej słuchane utwory.
+- **Teraz gra** — po połączeniu Spotify na Przeglądzie widać utwór, który właśnie leci, który to odsłuch i od którego roku go znasz.
+- **Co po nim włączasz** — w karcie utworu: co zwykle leci zaraz potem.
+- **Obrazek wykonawcy** — w karcie wykonawcy: grafika 9:16 do wysłania (minuty, najlepsze miejsce w topce, ulubione utwory).
 - **Karta wykonawcy** — klik w dowolnego wykonawcę (topka, utwór, rekord) otwiera jego kartę na wierzchu; gest/przycisk „wstecz” ją zamyka.
 - Na telefonie: wybór okresu przypięty u góry, zakładki na dole pod kciukiem, eksport, zapis na GitHubie, automat i hasło w oknie „Dane i konto” (menu „⋯”).
 - **Interaktywne wykresy** — na każdym wykresie klik w nazwę w legendzie włącza/wyłącza serię, a najechanie (lub fokus) wyróżnia ją i przygasza resztę. W karcie wykonawcy można dodać do 4 innych wykonawców do porównania. Słupki „Kiedy słuchasz” po dotknięciu pokazują minuty i udział.
