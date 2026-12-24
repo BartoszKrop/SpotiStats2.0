@@ -1,21 +1,5 @@
 /* SpotiStats — wygląd osobnych funkcji: podsumowanie roku (recap.js), dni (days-ui.js), wyszukiwarka (search.js). Zmienne i przyciski są w styles.css. */
 
-.recap-card { gap: 0.9rem; }
-.recap-open { display: flex; align-items: center; gap: 1rem; width: 100%; border: none; background: transparent; padding: 0; text-align: left; cursor: pointer; }
-.recap-open__pics { display: flex; flex: none; }
-.recap-open__pics .avatar { width: 52px; height: 52px; font-size: 1rem; border-radius: 50%; box-shadow: 0 0 0 3px var(--card); }
-.recap-open__pics .avatar + .avatar { margin-left: -22px; }
-.recap-open__pics .avatar:nth-child(1) { z-index: 3; } .recap-open__pics .avatar:nth-child(2) { z-index: 2; }
-.recap-open__pics .avatar { position: relative; }
-.recap-open__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
-.recap-open__text b { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
-.recap-open__text small { font-size: 0.82rem; color: var(--text-2); }
-.recap-open__go { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--green); color: #000; display: flex; align-items: center; justify-content: center; transition: transform 0.15s; }
-.recap-open:active .recap-open__go { transform: scale(0.94); }
-.recap-years { display: flex; align-items: center; gap: 0.45rem; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); font-size: 0.82rem; color: var(--text-2); }
-.recap-years::-webkit-scrollbar { display: none; }
-.recap-years span { flex: none; margin-right: 0.2rem; }
-
 body.recap-on { overflow: hidden; }
 .recap { position: fixed; inset: 0; z-index: 120; background: #000; display: flex; align-items: center; justify-content: center; animation: recap-in 0.25s ease-out; }
 @keyframes recap-in { from { opacity: 0; transform: scale(0.97); } }
@@ -47,6 +31,10 @@ body.recap-on { overflow: hidden; }
 .recap-h { font-size: 1.9rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 1.6rem; text-wrap: balance; }
 .recap-year { font-size: clamp(6rem, 35vw, 10rem); font-weight: 900; letter-spacing: -0.06em; line-height: 0.95; margin-left: -0.04em; }
 .recap-note { margin-top: 1rem; font-weight: 600; }
+.recap-years { position: relative; z-index: 4; display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin-inline: -1.6rem; padding-inline: 1.6rem; }
+.recap-years::-webkit-scrollbar { display: none; }
+.recap-years button { flex: none; border: none; border-radius: 999px; min-height: 44px; padding: 0 1.1rem; background: rgba(0, 0, 0, 0.12); color: #000; font-weight: 700; cursor: pointer; }
+.recap-years button[aria-pressed='true'] { background: #000; color: #fff; }
 .recap-big { font-size: clamp(4rem, 21vw, 6rem); font-weight: 900; letter-spacing: -0.05em; line-height: 1.05; color: var(--green); font-variant-numeric: tabular-nums; }
 .recap-name { font-size: clamp(2.6rem, 13vw, 4rem); font-weight: 900; letter-spacing: -0.04em; line-height: 1.02; overflow-wrap: anywhere; margin: 0.3rem 0 0.7rem; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: 0.08em; }
 .recap-name--sm { font-size: clamp(1.8rem, 8.5vw, 2.6rem); margin-top: 1.2rem; }
