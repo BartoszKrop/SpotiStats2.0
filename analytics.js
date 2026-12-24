@@ -638,10 +638,13 @@
       const at = seen.get(k);
       if (at !== undefined) {
         // Ten sam odsłuch: jeśli nowy eksport ma pola (skip, urządzenie…), których stary nie miał, dopisujemy je.
+        // uri traktujemy osobno: '' (np. ze starego zapisu na GitHubie, zob. cloud.js) znaczy „nieznane”,
+        // tak samo jak undefined — żeby ponowne wgranie pełnego eksportu zawsze dopisywało adresy Spotify.
         const old = out[at];
-        if (EXTRA_KEYS.some((e) => r[e] !== undefined && old[e] === undefined)) {
-          const add = {};
-          for (const e of EXTRA_KEYS) if (r[e] !== undefined && old[e] === undefined) add[e] = r[e];
+        const add = {};
+        for (const e of EXTRA_KEYS) if (r[e] !== undefined && old[e] === undefined) add[e] = r[e];
+        if (r.uri && !old.uri) add.uri = r.uri;
+        if (Object.keys(add).length) {
           out[at] = { ...old, ...add };
           enriched++;
         }
