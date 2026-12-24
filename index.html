@@ -14,8 +14,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
-    <link rel="stylesheet" href="./styles.css?v=56" />
-    <link rel="stylesheet" href="./features.css?v=56" />
+    <link rel="stylesheet" href="./styles.css?v=57" />
+    <link rel="stylesheet" href="./features.css?v=57" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -203,7 +203,11 @@
               <div id="top-artists-more" class="more-wrap"></div>
             </div>
             <div class="top-pane pane-tracks"><div id="top-tracks"></div></div>
-            <div class="top-pane pane-albums"><div id="top-albums"></div></div>
+            <div class="top-pane pane-albums">
+              <div class="seg seg--sm" role="group" aria-label="Widok albumów"><button type="button" data-albums-view="shelf">Półka</button><button type="button" data-albums-view="list">Lista</button></div>
+              <div id="album-shelf" class="shelves"></div>
+              <div id="top-albums"></div>
+            </div>
           </section>
 
           <section id="sec-records" class="section card">
@@ -227,6 +231,24 @@
               <div><h3 class="sub-title">Godziny</h3><div id="when-hours" class="bars bars--hours"></div><p id="when-hours-out" class="bars-readout" aria-live="polite"></p></div>
               <div><h3 class="sub-title">Dni tygodnia</h3><div id="when-days" class="bars bars--days"></div><p id="when-days-out" class="bars-readout" aria-live="polite"></p></div>
             </div>
+          </section>
+
+          <section id="sec-sessions" class="section card">
+            <div class="section-head"><h2 class="section-title">Sesje słuchania</h2></div>
+            <div id="sessions-body"></div>
+            <details class="hint how"><summary>Jak to liczymy?</summary><p>Sesja to co najmniej 2 odtworzenia bez przerwy dłuższej niż 20 minut. Długość to sam czas muzyki, bez przerw.</p></details>
+          </section>
+
+          <section id="sec-genres" class="section card">
+            <div class="section-head"><h2 class="section-title">Gatunki</h2></div>
+            <div id="genres-body"></div>
+            <details class="hint how"><summary>Skąd to wiemy?</summary><p>Gatunki podaje Deezer dla albumu albo Spotify dla wykonawcy. Nazwy bywają ogólne. Stuknij gatunek, żeby zobaczyć, kto się na niego składa.</p></details>
+          </section>
+
+          <section id="sec-decades" class="section card">
+            <div class="section-head"><h2 class="section-title">Z jakich lat jest Twoja muzyka</h2></div>
+            <div id="decades-body"></div>
+            <details class="hint how"><summary>Skąd to wiemy?</summary><p>Liczy się rok wydania albumu, który podaje Deezer. Wznowienia, składanki i koncerty mogą mieć rok późniejszy niż sama piosenka.</p></details>
           </section>
 
           <section id="sec-discover" class="section card">
@@ -711,21 +733,23 @@
     </div>
 
     <script src="./jszip.min.js"></script>
-    <script src="./analytics.js?v=56"></script>
-    <script src="./insights.js?v=56"></script>
-    <script src="./charts.js?v=56"></script>
-    <script src="./art.js?v=56"></script>
+    <script src="./analytics.js?v=57"></script>
+    <script src="./insights.js?v=57"></script>
+    <script src="./music.js?v=57"></script>
+    <script src="./charts.js?v=57"></script>
+    <script src="./art.js?v=57"></script>
     <script src="./crypt.js?v=1"></script>
     <script src="./cloud.js?v=30"></script>
     <script src="./live.js?v=31"></script>
     <script src="./player.js?v=1"></script>
-    <script src="./race.js?v=56"></script>
-    <script src="./days.js?v=56"></script>
-    <script src="./poster.js?v=56"></script>
-    <script src="./recap.js?v=56"></script>
-    <script src="./now.js?v=56"></script>
-    <script src="./days-ui.js?v=56"></script>
-    <script src="./search.js?v=56"></script>
-    <script src="./app.js?v=56"></script>
+    <script src="./race.js?v=57"></script>
+    <script src="./days.js?v=57"></script>
+    <script src="./poster.js?v=57"></script>
+    <script src="./recap.js?v=57"></script>
+    <script src="./now.js?v=57"></script>
+    <script src="./days-ui.js?v=57"></script>
+    <script src="./music-ui.js?v=57"></script>
+    <script src="./search.js?v=57"></script>
+    <script src="./app.js?v=57"></script>
   </body>
 </html>

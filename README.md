@@ -32,6 +32,10 @@ Statystyki słuchania Spotify w stylu stats.fm, liczone z **pełnego eksportu hi
 - **Krzywa życia utworu** — w karcie utworu: kiedy się rozkręcił, kiedy miał szczyt i kiedy się znudził.
 - **Kiedy odpuszczasz**, **Album: całość czy single**, **Ścieżki dźwiękowe wyjazdów** — w zakładce Nawyki.
 - **Zwroty akcji** — wyścig zwalnia przy zmianie lidera, a listą pod spodem można wrócić do tych momentów.
+- **Półka z albumami** — w Topkach: grubość grzbietu to minuty, stuknięcie wysuwa płytę, a okładka otwiera kartę albumu (przełącznik Półka / Lista).
+- **Gatunki** i **Z jakich lat jest Twoja muzyka** — w Odkryciach, z danych `muzyka.json`, które automat zbiera z Deezera (`scripts/muzyka.mjs`; wysyłane są tylko nazwy wykonawców i albumów).
+- **Sesje słuchania** — w Nawykach: najdłuższe ciągi i utwory, od których zaczynasz.
+- **Wspólne pole ze znajomym** — kto Was łączy, a kto jest bliższy jednej osobie.
 - **Muzyczny swat** i **Kto był pierwszy** — w zakładce Znajomi: co możecie sobie polecić i kto wcześniej odkrył wspólnego wykonawcę.
 - Podcasty, audiobooki i wpisy bez wykonawcy są **pomijane**. Duplikaty z nakładających się plików są usuwane.
 - „Odtworzenie” liczy się od 30 s słuchania (jak w stats.fm); minuty liczą się zawsze.

@@ -191,10 +191,16 @@
     return map;
   }
 
+  /** Lata wydania i gatunki zebrane przez automat: { albumy, wykonawcy }. */
+  async function loadMusicInfo(opts) {
+    const d = (await getJson('muzyka.json', opts)) || {};
+    return { albumy: d.albumy || {}, wykonawcy: d.wykonawcy || {} };
+  }
+
   function tokenAgeDays(account) {
     if (!account || !account.connectedAt) return null;
     return (Date.now() - Date.parse(account.connectedAt)) / 86_400_000;
   }
 
-  root.SpotiLive = { isOffline: () => offline, cachedConfig, key, loadConfig, restoreKey, tryPassword, forgetKey, CLIENT_ID, SLOTS, repo, rawUrl, actionsUrl, loadAccounts, loadRows, loadExportRows, loadArtistImages, loadAlbumCovers, tokenAgeDays, TOKEN_LIFETIME_DAYS };
+  root.SpotiLive = { isOffline: () => offline, cachedConfig, key, loadConfig, restoreKey, tryPassword, forgetKey, CLIENT_ID, SLOTS, repo, rawUrl, actionsUrl, loadAccounts, loadRows, loadExportRows, loadArtistImages, loadAlbumCovers, loadMusicInfo, tokenAgeDays, TOKEN_LIFETIME_DAYS };
 })(globalThis);

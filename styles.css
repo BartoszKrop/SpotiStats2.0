@@ -843,16 +843,9 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adj
 /* ══ Ty i znajomy ══ */
 .friend { display: flex; flex-direction: column; gap: 1.5rem; }
 .fr-top { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
-.fr-people { display: flex; align-items: center; justify-content: center; gap: clamp(1rem, 5vw, 3rem); }
-.fr-person { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; font-weight: 700; font-size: 0.9rem; max-width: 110px; text-align: center; }
-.fr-person > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-.fr-score {
-  --p: 0; width: 112px; height: 112px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: radial-gradient(closest-side, var(--card) 80%, transparent 81%), conic-gradient(var(--green) calc(var(--p) * 1%), var(--elev) 0);
-}
-.fr-score b { font-size: 1.7rem; font-weight: 900; letter-spacing: -0.03em; }
-.fr-score small { font-size: 0.7rem; color: var(--text-2); font-weight: 700; }
-.fr-verdict { color: var(--text-2); font-size: 0.85rem; font-weight: 600; text-align: center; }
+.fr-verdict { color: var(--text-2); font-size: 0.95rem; text-align: center; }
+.fr-verdict b { color: var(--text); font-size: 2rem; font-weight: 900; letter-spacing: -0.03em; }
+.fr-verdict small { display: block; font-size: 0.85rem; }
 .duels { width: min(560px, 100%); display: flex; flex-direction: column; gap: 0.75rem; }
 .duel__label { font-size: 0.72rem; color: var(--text-2); font-weight: 700; text-align: center; margin-bottom: 0.2rem; }
 .duel__vals { display: flex; justify-content: space-between; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
@@ -879,8 +872,6 @@ i.fr-b, .fr-bar--b { background: #338ced; }
 .fr-vals .fr-b { color: #6aaef5; background: none; }
 @media (max-width: 760px) {
   .fr-lists { grid-template-columns: 1fr; }
-  .fr-score { width: 96px; height: 96px; }
-  .fr-score b { font-size: 1.45rem; }
 }
 
 /* Własny zakres czasu */
