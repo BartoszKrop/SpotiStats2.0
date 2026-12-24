@@ -1,4 +1,4 @@
-/* SpotiStats — wygląd osobnych funkcji: podsumowanie roku (recap.js). Zmienne i przyciski są w styles.css. */
+/* SpotiStats — wygląd osobnych funkcji: podsumowanie roku (recap.js), dni (days-ui.js). Zmienne i przyciski są w styles.css. */
 
 .recap-card { gap: 0.9rem; }
 .recap-open { display: flex; align-items: center; gap: 1rem; width: 100%; border: none; background: transparent; padding: 0; text-align: left; cursor: pointer; }
@@ -94,3 +94,14 @@ body.recap-on { overflow: hidden; }
   .recap-gap { margin-top: 1.5rem; } .recap-months { height: 120px; }
 }
 @media (prefers-reduced-motion: reduce) { .recap, .recap__slide.is-in * { animation: none !important; } }
+
+/* ══ W ten dzień (days-ui.js) ══ */
+.stepper { display: inline-flex; align-items: center; background: #212121; border-radius: 999px; padding: 2px; }
+.stepper .icon-btn { width: 36px; height: 36px; background: transparent; color: var(--text-2); }
+.stepper .icon-btn:hover { background: var(--elev); color: var(--text); }
+.stepper .ico { width: 1.1rem; height: 1.1rem; }
+.stepper__next { transform: scaleX(-1); }
+.stepper__val { border: none; background: transparent; min-width: 7rem; font-size: 0.82rem; font-weight: 700; text-align: center; cursor: pointer; font-variant-numeric: tabular-nums; }
+.stepper__val.is-today { cursor: default; }
+.day-sum { font-size: 0.88rem; color: var(--text-2); padding: 0.2rem 0.25rem 0.5rem; }
+.day-sum b { color: var(--text); }
