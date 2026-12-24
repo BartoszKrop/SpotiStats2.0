@@ -181,7 +181,9 @@
     method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ device_ids: [deviceId], play })
   });
 
-  const playUris = (deviceId, uris) => apiFetch(`/me/player/play?device_id=${encodeURIComponent(deviceId)}`, {
+  /** Odtwarza od razu (np. z przycisku „Posłuchaj”). Bez deviceId gra na aktualnie aktywnym urządzeniu —
+   *  a gdy żadne nie jest aktywne, Spotify odpowiada błędem (NO_ACTIVE_DEVICE), który woła strona. */
+  const playUris = (uris, deviceId) => apiFetch(`/me/player/play${deviceId ? `?device_id=${encodeURIComponent(deviceId)}` : ''}`, {
     method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uris })
   });
 
