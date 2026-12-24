@@ -1170,6 +1170,10 @@
     const more = document.getElementById('recent-more');
     const dayIn = document.getElementById('recent-day');
     if (dayIn.value !== state.recentDay) dayIn.value = state.recentDay;
+    dayIn.max = isoDay(Date.now());
+    // Puste pole daty na iPhonie nie pokazuje żadnego napisu, więc napis rysujemy sami, a pole leży na wierzchu.
+    document.getElementById('recent-day-text').textContent = state.recentDay ? fmtDate(parseDay(state.recentDay)) : 'Wybierz dzień';
+    dayIn.parentElement.classList.toggle('is-set', Boolean(state.recentDay));
     document.getElementById('recent-day-clear').classList.toggle('hidden', !state.recentDay);
     let dFrom = -Infinity;
     let dTo = Infinity;
@@ -2598,6 +2602,7 @@
       state.recentCount = 0;
       renderRecent();
     });
+    document.getElementById('recent-day').addEventListener('click', (e) => { try { e.target.showPicker(); } catch { /* telefon sam otwiera kalendarz */ } });
     document.getElementById('recent-day-clear').addEventListener('click', () => {
       state.recentDay = '';
       state.recentCount = 0;
@@ -2949,7 +2954,7 @@
   function setCloudMsg(text, warn = false) {
     state.cloudMsg = text ? { text, warn } : null;
     const st = document.getElementById('cloud-status');
-    if (st) { st.textContent = text || ''; st.classList.toggle('cloud-status--error', Boolean(text && warn)); }
+    if (st) { st.textContent = text || ''; st.classList.toggle('is-error', Boolean(text && warn)); }
     renderLiveBanner();
   }
 
@@ -2968,12 +2973,37 @@
     document.getElementById('cloud-send').disabled = state.cloudBusy || !hasExport();
   }
 
+  // ─────────────────────────────────────────────────────── OKNA NA WIERZCHU (Spotify, GitHub)
+  const DIALOGS = ['player-panel', 'cloud-panel'];
+  const dialogOpen = (id) => document.getElementById(id).classList.contains('is-open');
+  let dialogBack = null; // co miało fokus przed otwarciem
+  function openDialog(id) {
+    const dlg = document.getElementById(id);
+    clearTimeout(dlg._closeTimer);
+    dialogBack = document.activeElement;
+    dlg.classList.remove('hidden');
+    void dlg.offsetWidth;
+    dlg.classList.add('is-open');
+    dlg.querySelector('.sheet__body').scrollTop = 0;
+    document.body.classList.add('dialog-open');
+    dlg.querySelector('.sheet__bar .icon-btn').focus({ preventScroll: true });
+  }
+  function closeDialog(id) {
+    const dlg = document.getElementById(id);
+    if (!dlg.classList.contains('is-open')) return;
+    dlg.classList.remove('is-open');
+    document.body.classList.remove('dialog-open');
+    dlg._closeTimer = setTimeout(() => dlg.classList.add('hidden'), reduceMotion() ? 0 : 200);
+    if (dialogBack && dialogBack.isConnected) dialogBack.focus({ preventScroll: true });
+  }
+  function wireDialogs() {
+    for (const id of DIALOGS) document.getElementById(id).addEventListener('click', (e) => { if (e.target.closest('[data-dlg-close]')) closeDialog(id); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') DIALOGS.forEach(closeDialog); });
+  }
+
   function openCloud() {
-    const panel = document.getElementById('cloud-panel');
-    panel.classList.remove('hidden');
     renderCloud();
-    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (!getToken()) document.getElementById('cloud-token').focus({ preventScroll: true });
+    openDialog('cloud-panel');
   }
 
   async function reloadAccounts() {
@@ -3058,7 +3088,6 @@
 
   function wireCloud() {
     document.getElementById('btn-cloud').addEventListener('click', () => { closeMenu(); openCloud(); });
-    document.getElementById('cloud-close').addEventListener('click', () => document.getElementById('cloud-panel').classList.add('hidden'));
     document.getElementById('cloud-send').addEventListener('click', cloudSend);
     document.getElementById('cloud-remove').addEventListener('click', cloudRemove);
     document.getElementById('cloud-forget').addEventListener('click', () => { setToken(''); setCloudMsg('Token usunięty z tej przeglądarki.'); renderCloud(); });
@@ -3073,33 +3102,48 @@
   function setPlayerMsg(text, warn = false) {
     state.playerMsg = text ? { text, warn } : null;
     const st = document.getElementById('player-status');
-    if (st) { st.textContent = text || ''; st.classList.toggle('cloud-status--error', Boolean(text && warn)); }
+    if (!st) return;
+    // Adres na końcu komunikatu (gotowa playlista) zamieniamy na przycisk.
+    const m = /^(.*?)\s*(?:Otwórz:\s*)?(https:\/\/open\.spotify\.com\/\S+)$/s.exec(text || '');
+    st.innerHTML = m ? `<span>${esc(m[1])}</span><a class="btn btn--outline btn--sm" href="${esc(m[2])}" target="_blank" rel="noopener">Otwórz playlistę</a>` : esc(text || '');
+    st.classList.toggle('is-error', Boolean(text && warn));
   }
 
+  const DEVICE_ICONS = { smartphone: 'i-phone', tablet: 'i-phone', computer: 'i-laptop' };
+  const DEVICE_NAMES = { smartphone: 'Telefon', tablet: 'Tablet', computer: 'Komputer', speaker: 'Głośnik', tv: 'Telewizor', automobile: 'Samochód' };
   function renderPlayer() {
     const P = window.SpotiPlayer;
     const connected = Boolean(P && P.isConnected());
     document.getElementById('player-connect-box').classList.toggle('hidden', connected);
     document.getElementById('player-connected-box').classList.toggle('hidden', !connected);
-    if (connected && state.playerWho) document.getElementById('player-who').textContent = `Połączono jako ${state.playerWho.display_name || state.playerWho.id}.`;
+    document.getElementById('player-account').classList.toggle('hidden', !connected);
+    const who = state.playerWho && (state.playerWho.display_name || state.playerWho.id);
+    document.getElementById('player-who').textContent = who ? `Konto: ${who}` : 'Konto połączone';
     document.getElementById('player-make-playlist').disabled = state.playerBusy;
-    document.getElementById('player-refresh-devices').disabled = state.playerBusy;
+    const refresh = document.getElementById('player-refresh-devices');
+    refresh.disabled = state.playerBusy;
+    refresh.classList.toggle('is-busy', Boolean(state.playerBusy));
+    if (state.rows.length) document.getElementById('player-playlist-info').textContent = `Najczęściej słuchane utwory ${periodName()}, najwyżej 50. Prywatna playlista na Twoim koncie.`;
     const list = document.getElementById('player-devices');
-    if (!state.playerDevices) { list.innerHTML = ''; }
-    else if (!state.playerDevices.length) { list.innerHTML = '<li>Brak urządzeń — otwórz Spotify na telefonie albo komputerze i odśwież listę.</li>'; }
+    const devices = state.playerDevices;
+    if (!devices) list.innerHTML = state.playerBusy ? '<li class="dev-empty">Szukam urządzeń…</li>' : '<li class="dev-empty">Odśwież, żeby zobaczyć urządzenia.</li>';
+    else if (!devices.length) list.innerHTML = '<li class="dev-empty"><span>Nie widać żadnego urządzenia. Włącz coś w Spotify i wróć tutaj, lista odświeży się sama.</span><a class="btn btn--outline btn--sm" href="https://open.spotify.com/" target="_blank" rel="noopener">Otwórz Spotify</a></li>';
     else {
-      list.innerHTML = state.playerDevices.map((d) => `<li>${d.is_active ? '🟢' : '⚪'} ${esc(d.name)}${d.is_active ? ' (gra teraz)' : ''}
-        <button type="button" class="btn btn--outline btn--sm" data-play-device="${esc(d.id)}" ${state.playerBusy ? 'disabled' : ''}>Graj tu</button></li>`).join('');
+      list.innerHTML = devices.map((d) => {
+        const type = String(d.type || '').toLowerCase();
+        return `<li class="dev${d.is_active ? ' is-active' : ''}"><svg class="ico" aria-hidden="true"><use href="#${DEVICE_ICONS[type] || 'i-speaker'}"/></svg>
+          <span class="dev-text"><b>${esc(d.name)}</b><small>${d.is_active ? 'Wybrane teraz' : DEVICE_NAMES[type] || 'Urządzenie'}</small></span>
+          ${d.is_active || !d.id ? '' : `<button type="button" class="btn btn--outline btn--sm" data-play-device="${esc(d.id)}" ${state.playerBusy ? 'disabled' : ''}>Graj tu</button>`}</li>`;
+      }).join('');
     }
   }
 
   function openPlayer() {
-    const panel = document.getElementById('player-panel');
-    panel.classList.remove('hidden');
     const P = window.SpotiPlayer;
     document.getElementById('player-redirect-uri').value = P ? P.redirectUri() : '';
     renderPlayer();
-    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    openDialog('player-panel');
+    if (P && P.isConnected()) playerRefreshDevices({ quiet: true });
   }
 
   async function playerLogin() {
@@ -3156,14 +3200,14 @@
     }
   }
 
-  async function playerRefreshDevices() {
+  async function playerRefreshDevices({ quiet = false } = {}) {
     const P = window.SpotiPlayer;
     if (!P || state.playerBusy) return;
     state.playerBusy = true;
     renderPlayer();
     try {
       state.playerDevices = await P.getDevices();
-      setPlayerMsg(state.playerDevices.length ? '' : 'Brak urządzeń — otwórz appkę Spotify i spróbuj znowu.');
+      if (!quiet) setPlayerMsg(''); // pusta lista sama mówi, co zrobić
     } catch (err) {
       setPlayerMsg(err.message || 'Nie udało się pobrać urządzeń.', true);
     } finally {
@@ -3191,11 +3235,14 @@
 
   function wirePlayer() {
     document.getElementById('btn-player').addEventListener('click', () => { closeMenu(); openPlayer(); });
-    document.getElementById('player-close').addEventListener('click', () => document.getElementById('player-panel').classList.add('hidden'));
     document.getElementById('player-login').addEventListener('click', playerLogin);
     document.getElementById('player-logout').addEventListener('click', playerLogout);
     document.getElementById('player-make-playlist').addEventListener('click', playerMakePlaylist);
-    document.getElementById('player-refresh-devices').addEventListener('click', playerRefreshDevices);
+    document.getElementById('player-refresh-devices').addEventListener('click', () => playerRefreshDevices());
+    // Powrót z aplikacji Spotify: lista urządzeń odświeża się sama.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && dialogOpen('player-panel') && window.SpotiPlayer && window.SpotiPlayer.isConnected()) playerRefreshDevices({ quiet: true });
+    });
     document.getElementById('player-devices').addEventListener('click', (e) => {
       const b = e.target.closest('[data-play-device]');
       if (b) playerPlayOnDevice(b.dataset.playDevice);
@@ -3293,8 +3340,10 @@
     wireRace();
     wireTabs();
     wireCloud();
+    wireDialogs();
     wirePlayer();
     if (window.SpotiPlayer && window.SpotiPlayer.isConnected()) playerAfterConnect();
+    if (state.playerMsg) openPlayer(); // powrót z logowania: pokaż wynik tam, gdzie się zaczęło
     wireRefresh();
     renderAccounts();
     if (!state.profile) showWho();

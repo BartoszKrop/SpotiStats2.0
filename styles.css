@@ -394,19 +394,10 @@ button { font: inherit; color: inherit; }
 @media (max-width: 900px) { .records { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } }
 
 /* Zapis na GitHubie */
-.cloud-panel { margin: 1rem 2rem 0; padding: 1.2rem 1.4rem 1.3rem; background: var(--card); border-radius: var(--radius); display: flex; flex-direction: column; gap: 0.8rem; }
-.cloud-panel__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.cloud-panel__lead { color: var(--text-2); font-size: 0.9rem; }
-.cloud-panel__lead strong { color: var(--text); }
 .cloud-steps { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.9rem; color: var(--text-2); margin-bottom: 0.7rem; }
 .cloud-steps a { color: var(--green); }
 .cloud-steps b { color: var(--text); font-weight: 700; }
 .cloud-name label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-2); margin-bottom: 0.3rem; }
-.cloud-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.cloud-status { font-size: 0.85rem; color: var(--text-2); min-height: 1.2em; }
-.cloud-status--error { color: #f15e6c; }
-.cloud-panel code { background: var(--elev); padding: 0.05rem 0.35rem; border-radius: 4px; font-size: 0.85em; }
-@media (max-width: 900px) { .cloud-panel { margin: 1rem 1rem 0; padding: 1rem; } }
 
 /* Ikony (SVG zamiast znaków) */
 .ico { width: 1.35rem; height: 1.35rem; flex-shrink: 0; }
@@ -950,7 +941,6 @@ i.fr-b, .fr-bar--b { background: #338ced; }
 .rec-list--compact .rec-val small { font-size: 0.68rem; }
 
 /* Ostatnio słuchane (na dole) */
-.recent-day { width: auto; font-size: 0.8rem; padding: 0.35rem 0.6rem; color-scheme: dark; }
 #recent-more { gap: 0.6rem; margin-top: 0.8rem; flex-wrap: wrap; }
 
 /* Edytuj kolejność */
@@ -1226,3 +1216,50 @@ b.fr-a { color: var(--green); } b.fr-b { color: #6aaef5; }
 @media (max-width: 900px) { .fold-val { max-width: 7.5rem; } .fold > .tracklist .track-row { padding-left: 0; } }
 .fold .track-sub { white-space: normal; }
 .race-lead { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Okna na wierzchu: Spotify, GitHub (v39) ─────────────── */
+body.dialog-open { overflow: hidden; }
+.sheet--dialog .sheet__title { font-size: 1.05rem; opacity: 1; }
+.panel { gap: 0.75rem; }
+.panel-group { display: flex; flex-direction: column; gap: 0.75rem; }
+.panel-box { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem; background: var(--elev); border-radius: var(--radius); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: -0.35rem -0.35rem -0.35rem 0; }
+.panel-head .icon-btn { background: transparent; }
+.panel-title { font-size: 1rem; font-weight: 700; }
+.panel-text { font-size: 0.9rem; line-height: 1.45; color: var(--text-2); }
+.panel-text strong { color: var(--text); }
+.panel-title + .panel-text { margin-top: -0.45rem; }
+.btn--wide { width: 100%; justify-content: center; padding-block: 0.85rem; font-size: 0.95rem; }
+.btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+.panel-intro { text-align: center; padding: 1rem 0.5rem 0.5rem; }
+.panel-intro h3 { font-size: 1.25rem; margin-bottom: 0.35rem; }
+.panel-intro p { font-size: 0.95rem; line-height: 1.45; color: var(--text-2); max-width: 34ch; margin-inline: auto; }
+.panel-ico { display: inline-grid; place-items: center; width: 3.5rem; height: 3.5rem; margin-bottom: 0.9rem; border-radius: 50%; background: var(--green); color: #000; }
+.panel-ico .ico { width: 1.6rem; height: 1.6rem; color: inherit; }
+.panel-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; font-size: 0.9rem; line-height: 1.45; padding: 0.8rem 1rem; border-radius: var(--radius); background: rgba(30, 215, 96, 0.12); color: var(--text); overflow-wrap: anywhere; }
+.panel-status:empty { display: none; }
+.panel-status.is-error { background: rgba(243, 114, 127, 0.14); }
+.panel-account { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.25rem 0.25rem 0; font-size: 0.85rem; color: var(--text-2); }
+.panel-account:not(:has(> :not(.hidden))) { display: none; }
+.panel-account .link-btn { padding: 0.5rem 0; }
+.dev-list { list-style: none; display: flex; flex-direction: column; }
+.dev { display: flex; align-items: center; gap: 0.8rem; min-height: 3.25rem; }
+.dev + .dev { border-top: 1px solid var(--line); }
+.dev .ico { width: 1.4rem; height: 1.4rem; flex: none; color: var(--text-2); }
+.dev-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.dev-text b { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dev-text small { font-size: 0.8rem; color: var(--text-2); }
+.dev.is-active b, .dev.is-active small, .dev.is-active .ico { color: var(--green); }
+.dev-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; font-size: 0.9rem; line-height: 1.45; color: var(--text-2); }
+.is-busy .ico { animation: spin 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .is-busy .ico { animation: none; } }
+@media (max-width: 900px) { .sheet--dialog { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); } }
+.panel-box .field-input { background: rgba(0, 0, 0, 0.3); }
+.day-pill { position: relative; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.25rem; padding: 0 0.95rem 0 0.8rem; border-radius: 999px; background: var(--elev); font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.day-pill .ico { width: 1.05rem; height: 1.05rem; color: var(--text-2); }
+.day-pill.is-set, .day-pill.is-set .ico { color: var(--green); }
+.day-pill input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.day-pill:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (hover: hover) { .day-pill:hover { background: var(--elev-hover); } }
+#sec-recent .card-controls { width: auto; }
+#sec-recent .icon-btn { width: 2.25rem; height: 2.25rem; }
