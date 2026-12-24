@@ -72,3 +72,19 @@ test('previousBounds: równy okres wstecz, rok do roku i brak porównania bez pe
   assert.equal(p('custom', day(2024, 1, 1), day(2025, 1, 1)), null);
   assert.equal(p('all', day(2024, 1, 1), day(2026, 12, 25)), null);
 });
+
+test('calendarYear i currentStreak', () => {
+  const rows = sorted([row(at(2025, 12, 31)), ...[1, 2, 3, 4, 5, 6, 7, 8].map((d) => row(at(2026, 2, d), 'A', 'x', d * 60_000)), row(at(2026, 2, 10), 'A', 'x', 5000)]);
+  const c = D.calendarYear(rows, 2026);
+  assert.equal(c.cells[1].length, 28);
+  assert.equal(c.cells[0][0].level, 0);
+  assert.deepEqual(c.cells[1].slice(0, 10).map((x) => x.level), [1, 1, 2, 2, 3, 3, 4, 4, 0, 0]);
+  assert.equal(c.cells[1][10].level, null); // po ostatnim odsłuchu
+  assert.equal(c.active, 8);
+  assert.equal(c.streak.days, 8);
+  assert.equal(D.dayStart(c.best.i), at(2026, 2, 8, 0));
+  const t = D.dailyTotals(rows);
+  assert.equal(D.currentStreak(t, at(2026, 2, 8)), 8);
+  assert.equal(D.currentStreak(t, at(2026, 2, 9)), 8);
+  assert.equal(D.currentStreak(t, at(2026, 2, 10)), 0);
+});

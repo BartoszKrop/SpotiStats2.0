@@ -111,3 +111,24 @@ body.recap-on { overflow: hidden; }
 .kpi-delta.is-up { color: var(--green); }
 .kpi-delta.is-down { color: #f15e6c; }
 .kpi-lead .kpi-delta { font-size: 0.88rem; margin-top: 0.35rem; }
+
+/* ══ Kalendarz słuchania (days-ui.js): miesiąc w wierszu, dzień w kolumnie — mieści się na telefonie bez przewijania ══ */
+.stepper__val--year { min-width: 3.4rem; cursor: default; }
+.stepper .icon-btn:disabled { opacity: 0.3; cursor: default; background: transparent; }
+.cal { --gap: 2px; display: grid; grid-template-columns: 1.9rem repeat(31, minmax(0, 1fr)); gap: var(--gap); align-items: center; cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; border-radius: 4px; }
+.cal-m { grid-column: 1; font-size: 0.7rem; color: var(--text-2); line-height: 1; }
+.cal i, .cal-key i { display: block; border-radius: 2px; background: #2a2a2a; }
+.cal i { aspect-ratio: 1; }
+.cal i.is-void { background: transparent; box-shadow: inset 0 0 0 1px #242424; cursor: default; }
+.cal i.l1, .cal-key .l1 { background: #14532b; }
+.cal i.l2, .cal-key .l2 { background: #168040; }
+.cal i.l3, .cal-key .l3 { background: #1bb152; }
+.cal i.l4, .cal-key .l4 { background: #5cf08f; }
+.cal i.is-sel { outline: 2px solid #fff; outline-offset: 1px; position: relative; z-index: 1; }
+.cal-key { display: flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 0.72rem; color: var(--text-2); margin-top: -0.4rem; }
+.cal-key i { width: 10px; height: 10px; }
+.cal-key span:first-child { margin-right: 0.3rem; } .cal-key span:last-child { margin-left: 0.3rem; }
+#cal-day .day-sum { padding-left: 0; }
+.cal-name { font-size: 1rem; font-weight: 700; }
+.cal-name::first-letter { text-transform: uppercase; }
+@media (min-width: 901px) { .cal { --gap: 3px; max-width: 760px; } .cal-key { max-width: 760px; } .cal i { border-radius: 3px; } }
