@@ -60,6 +60,10 @@
     importNote: '',
     cloudMsg: null, // { text, warn } — komunikat o zapisie na GitHubie
     cloudBusy: false,
+    playerMsg: null, // { text, warn } — komunikat w panelu „Odtwarzanie Spotify”
+    playerBusy: false,
+    playerWho: null, // { display_name } konta zalogowanego do odtwarzania
+    playerDevices: null, // z /me/player/devices, null = jeszcze nie pobrano
     topSmooth: 'avg', // 'avg' = średnia ruchoma (domyślnie), 'exact' = dokładnie
     topWindow: null, // długość okna średniej w okresach; null = domyślna dla jednostki
     recentCount: 0, // 0 = tyle, ile na start (telefon 3, komputer 10)
@@ -3061,6 +3065,150 @@
     document.getElementById('cloud-token').addEventListener('keydown', (e) => { if (e.key === 'Enter') cloudSend(); });
   }
 
+  // ─────────────────────────────────────────────────────── ODTWARZANIE SPOTIFY (playlisty, urządzenia)
+  /**
+   * Logowanie osobne od automatu (live.js): to tutaj prosi o uprawnienia do tworzenia playlist
+   * i sterowania odtwarzaczem (player.js, PKCE, bez sekretu — wszystko w tej przeglądarce).
+   */
+  function setPlayerMsg(text, warn = false) {
+    state.playerMsg = text ? { text, warn } : null;
+    const st = document.getElementById('player-status');
+    if (st) { st.textContent = text || ''; st.classList.toggle('cloud-status--error', Boolean(text && warn)); }
+  }
+
+  function renderPlayer() {
+    const P = window.SpotiPlayer;
+    const connected = Boolean(P && P.isConnected());
+    document.getElementById('player-connect-box').classList.toggle('hidden', connected);
+    document.getElementById('player-connected-box').classList.toggle('hidden', !connected);
+    if (connected && state.playerWho) document.getElementById('player-who').textContent = `Połączono jako ${state.playerWho.display_name || state.playerWho.id}.`;
+    document.getElementById('player-make-playlist').disabled = state.playerBusy;
+    document.getElementById('player-refresh-devices').disabled = state.playerBusy;
+    const list = document.getElementById('player-devices');
+    if (!state.playerDevices) { list.innerHTML = ''; }
+    else if (!state.playerDevices.length) { list.innerHTML = '<li>Brak urządzeń — otwórz Spotify na telefonie albo komputerze i odśwież listę.</li>'; }
+    else {
+      list.innerHTML = state.playerDevices.map((d) => `<li>${d.is_active ? '🟢' : '⚪'} ${esc(d.name)}${d.is_active ? ' (gra teraz)' : ''}
+        <button type="button" class="btn btn--outline btn--sm" data-play-device="${esc(d.id)}" ${state.playerBusy ? 'disabled' : ''}>Graj tu</button></li>`).join('');
+    }
+  }
+
+  function openPlayer() {
+    const panel = document.getElementById('player-panel');
+    panel.classList.remove('hidden');
+    const P = window.SpotiPlayer;
+    document.getElementById('player-redirect-uri').value = P ? P.redirectUri() : '';
+    renderPlayer();
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function playerLogin() {
+    const P = window.SpotiPlayer;
+    if (!P) return;
+    setPlayerMsg('Przekierowuję do Spotify…');
+    try { await P.login(); } catch (err) { setPlayerMsg(err.message || 'Nie udało się rozpocząć logowania.', true); }
+  }
+
+  async function playerAfterConnect() {
+    const P = window.SpotiPlayer;
+    if (!P || !P.isConnected()) return;
+    try { state.playerWho = await P.me(); } catch { /* pokażemy bez imienia */ }
+    renderPlayer();
+  }
+
+  function playerLogout() {
+    window.SpotiPlayer && window.SpotiPlayer.disconnect();
+    state.playerWho = null;
+    state.playerDevices = null;
+    setPlayerMsg('Rozłączono.');
+    renderPlayer();
+  }
+
+  /** Playlista z aktualnej topki utworów (ten sam zakres i sortowanie co na stronie). */
+  async function playerMakePlaylist() {
+    const P = window.SpotiPlayer;
+    if (!P || state.playerBusy) return;
+    state.playerBusy = true;
+    renderPlayer();
+    try {
+      const { from, to } = currentBounds();
+      const tracks = A.top(sliceOf(state.rows, from, to), 'track', { sortBy: state.sortBy, limit: 50 });
+      if (!tracks.length) throw new Error('Brak utworów w tym zakresie.');
+      setPlayerMsg(`Szukam ${tracks.length} utworów na Spotify…`);
+      const uris = [];
+      for (const t of tracks) {
+        if (t.uri && /^spotify:track:/.test(t.uri)) { uris.push(t.uri); continue; }
+        const found = await P.searchTrackUri(t.name, t.artist).catch(() => null);
+        if (found) uris.push(found);
+      }
+      if (!uris.length) throw new Error('Nie znaleziono żadnego z tych utworów na Spotify.');
+      setPlayerMsg('Tworzę playlistę…');
+      const name = `Top ${uris.length} ${periodName()} (SpotiStats)`;
+      const playlist = await P.createPlaylist(name, `Wygenerowano w SpotiStats, ${fmtDate(Date.now())}.`);
+      await P.addTracks(playlist.id, uris);
+      const skipped = tracks.length - uris.length;
+      setPlayerMsg(`Gotowe: „${name}”, ${uris.length} utworów${skipped ? ` (${skipped} nie znaleziono)` : ''}. Otwórz: ${playlist.external_urls.spotify}`);
+    } catch (err) {
+      setPlayerMsg(err.message || 'Nie udało się zrobić playlisty.', true);
+    } finally {
+      state.playerBusy = false;
+      renderPlayer();
+    }
+  }
+
+  async function playerRefreshDevices() {
+    const P = window.SpotiPlayer;
+    if (!P || state.playerBusy) return;
+    state.playerBusy = true;
+    renderPlayer();
+    try {
+      state.playerDevices = await P.getDevices();
+      setPlayerMsg(state.playerDevices.length ? '' : 'Brak urządzeń — otwórz appkę Spotify i spróbuj znowu.');
+    } catch (err) {
+      setPlayerMsg(err.message || 'Nie udało się pobrać urządzeń.', true);
+    } finally {
+      state.playerBusy = false;
+      renderPlayer();
+    }
+  }
+
+  async function playerPlayOnDevice(deviceId) {
+    const P = window.SpotiPlayer;
+    if (!P || state.playerBusy) return;
+    state.playerBusy = true;
+    renderPlayer();
+    try {
+      await P.transferPlayback(deviceId, true);
+      setPlayerMsg('Przełączono odtwarzanie na to urządzenie.');
+      state.playerDevices = await P.getDevices().catch(() => state.playerDevices);
+    } catch (err) {
+      setPlayerMsg(err.message || 'Nie udało się przełączyć odtwarzania.', true);
+    } finally {
+      state.playerBusy = false;
+      renderPlayer();
+    }
+  }
+
+  function wirePlayer() {
+    document.getElementById('btn-player').addEventListener('click', () => { closeMenu(); openPlayer(); });
+    document.getElementById('player-close').addEventListener('click', () => document.getElementById('player-panel').classList.add('hidden'));
+    document.getElementById('player-login').addEventListener('click', playerLogin);
+    document.getElementById('player-logout').addEventListener('click', playerLogout);
+    document.getElementById('player-make-playlist').addEventListener('click', playerMakePlaylist);
+    document.getElementById('player-refresh-devices').addEventListener('click', playerRefreshDevices);
+    document.getElementById('player-devices').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-play-device]');
+      if (b) playerPlayOnDevice(b.dataset.playDevice);
+    });
+    const copyBtn = document.getElementById('player-redirect-copy');
+    copyBtn.addEventListener('click', async () => {
+      const input = document.getElementById('player-redirect-uri');
+      try { await navigator.clipboard.writeText(input.value); } catch { input.select(); document.execCommand('copy'); }
+      copyBtn.textContent = 'Skopiowano ✓';
+      setTimeout(() => (copyBtn.textContent = 'Kopiuj'), 1500);
+    });
+  }
+
   /** Podświetla w menu sekcję, którą akurat czytasz. */
   /** Bez przypadkowego przybliżania: szczypanie i podwójne stuknięcie (iOS ignoruje user-scalable=no). */
   function blockZoom() {
@@ -3130,6 +3278,9 @@
 
   async function init() {
     blockZoom();
+    if (window.SpotiPlayer) {
+      try { if (await window.SpotiPlayer.completeLogin()) setPlayerMsg('Połączono ze Spotify.'); } catch (err) { setPlayerMsg(err.message || 'Logowanie do Spotify się nie udało.', true); }
+    }
     await passGate();
     const lockBtn = document.getElementById('btn-lock');
     if (lockBtn) {
@@ -3142,6 +3293,8 @@
     wireRace();
     wireTabs();
     wireCloud();
+    wirePlayer();
+    if (window.SpotiPlayer && window.SpotiPlayer.isConnected()) playerAfterConnect();
     wireRefresh();
     renderAccounts();
     if (!state.profile) showWho();

@@ -111,6 +111,7 @@
               <button class="menu-item" type="button" role="menuitem" data-edit-profile><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>Edytuj profil<small>nazwa, zdjęcie profilowe, tło</small></span></button>
               <button class="menu-item" type="button" role="menuitem" data-edit-order><svg class="ico" aria-hidden="true"><use href="#i-reorder"/></svg><span>Ułóż sekcje<small>kolejność i ukrywanie w każdej zakładce</small></span></button>
               <button id="btn-random-play" class="menu-item" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span>Odtwórz losowy utwór<small>z Twojej historii, na Spotify</small></span></button>
+              <button id="btn-player" class="menu-item" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span>Odtwarzanie Spotify<small>playlista z topki, graj na urządzeniu</small></span></button>
               <button id="btn-cloud" class="menu-item" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg><span>Zapisz na GitHubie<small>żeby eksport był na każdym urządzeniu</small></span></button>
               <label class="menu-item" role="menuitem" tabindex="0"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg><span>Dodaj nowszy eksport<small>dołoży się bez dublowania</small></span>
                 <input id="reimport-files" type="file" accept=".zip,.json,application/json,application/zip" multiple class="sr-only" tabindex="-1" />
@@ -150,6 +151,35 @@
             <button id="cloud-remove" class="btn btn--ghost btn--sm hidden" type="button">Usuń z GitHuba</button>
           </div>
           <p id="cloud-status" class="cloud-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <!-- ─── ODTWARZANIE SPOTIFY ────────────────────────────── -->
+        <section id="player-panel" class="cloud-panel hidden" aria-label="Odtwarzanie na Spotify">
+          <div class="cloud-panel__head">
+            <h2 class="section-title">Odtwarzanie Spotify</h2>
+            <button id="player-close" class="btn btn--ghost btn--sm" type="button">Zamknij</button>
+          </div>
+          <p class="cloud-panel__lead">Osobne logowanie od automatu dociągającego historię — to tutaj prosi o zgodę na tworzenie playlist i sterowanie odtwarzaniem. Token zostaje <strong>tylko w tej przeglądarce</strong>.</p>
+          <div id="player-connect-box">
+            <p class="cloud-panel__lead" id="player-redirect-hint">Jeśli to pierwszy raz: w <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">panelu Spotify</a> aplikacji dopisz do Redirect URIs dokładnie adres tej strony: <span class="copy-row"><input id="player-redirect-uri" class="field-input" readonly /><button id="player-redirect-copy" class="btn btn--outline btn--sm" type="button">Kopiuj</button></span></p>
+            <div class="cloud-actions"><button id="player-login" class="btn btn--primary btn--sm" type="button">Zaloguj przez Spotify</button></div>
+          </div>
+          <div id="player-connected-box" class="hidden">
+            <p id="player-who" class="cloud-panel__lead"></p>
+            <h3 class="sub-title">Playlista z aktualnej topki</h3>
+            <div class="cloud-actions">
+              <button id="player-make-playlist" class="btn btn--primary btn--sm" type="button">Zrób playlistę z topki</button>
+            </div>
+            <h3 class="sub-title">Graj na urządzeniu</h3>
+            <div class="cloud-actions">
+              <button id="player-refresh-devices" class="btn btn--outline btn--sm" type="button">Odśwież listę urządzeń</button>
+            </div>
+            <ul id="player-devices" class="cloud-steps"></ul>
+            <div class="cloud-actions">
+              <button id="player-logout" class="btn btn--ghost btn--sm" type="button">Rozłącz</button>
+            </div>
+          </div>
+          <p id="player-status" class="cloud-status" role="status" aria-live="polite"></p>
         </section>
 
         <!-- ─── ŁADOWANIE ────────────────────────────────────── -->
@@ -571,6 +601,7 @@
     <script src="./crypt.js?v=1"></script>
     <script src="./cloud.js?v=30"></script>
     <script src="./live.js?v=31"></script>
+    <script src="./player.js?v=1"></script>
     <script src="./race.js?v=38"></script>
     <script src="./app.js?v=38"></script>
   </body>
