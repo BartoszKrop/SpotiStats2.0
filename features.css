@@ -105,3 +105,9 @@ body.recap-on { overflow: hidden; }
 .stepper__val.is-today { cursor: default; }
 .day-sum { font-size: 0.88rem; color: var(--text-2); padding: 0.2rem 0.25rem 0.5rem; }
 .day-sum b { color: var(--text); }
+
+/* ══ Zmiana względem poprzedniego okresu (kafelki na Przeglądzie) ══ */
+.kpi-delta { font-size: 0.76rem; font-weight: 700; color: var(--text-2); margin-top: 0.15rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpi-delta.is-up { color: var(--green); }
+.kpi-delta.is-down { color: #f15e6c; }
+.kpi-lead .kpi-delta { font-size: 0.88rem; margin-top: 0.35rem; }
