@@ -14,8 +14,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
-    <link rel="stylesheet" href="./styles.css?v=51" />
-    <link rel="stylesheet" href="./features.css?v=51" />
+    <link rel="stylesheet" href="./styles.css?v=52" />
+    <link rel="stylesheet" href="./features.css?v=52" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -121,14 +121,7 @@
               <button class="menu-item" type="button" role="menuitem" data-edit-order><svg class="ico" aria-hidden="true"><use href="#i-reorder"/></svg><span>Ułóż sekcje<small>kolejność i ukrywanie w każdej zakładce</small></span></button>
               <button id="btn-random-play" class="menu-item" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span>Odtwórz losowy utwór<small>z Twojej historii, na Spotify</small></span></button>
               <button id="btn-player" class="menu-item" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-speaker"/></svg><span>Odtwarzanie Spotify<small>playlista z topki, graj na urządzeniu</small></span></button>
-              <button id="btn-cloud" class="menu-item" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg><span>Zapisz na GitHubie<small>żeby eksport był na każdym urządzeniu</small></span></button>
-              <label class="menu-item" role="menuitem" tabindex="0"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg><span>Dodaj nowszy eksport<small>dołoży się bez dublowania</small></span>
-                <input id="reimport-files" type="file" accept=".zip,.json,application/json,application/zip" multiple class="sr-only" tabindex="-1" />
-              </label>
-              <a class="menu-item" role="menuitem" href="./spotify.html"><svg class="ico" aria-hidden="true"><use href="#i-sync"/></svg><span>Automat Spotify<small>dociąganie nowych odsłuchów</small></span></a>
-              <button id="btn-lock" class="menu-item hidden" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span>Zapomnij hasło<small>to urządzenie znów zapyta o hasło</small></span></button>
-              <button class="menu-item" type="button" role="menuitem" data-logout><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>Zmień konto<small>wyloguj i wróć do wyboru osoby</small></span></button>
-              <button id="btn-clear-data" class="menu-item menu-item--danger" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg><span>Usuń eksport z przeglądarki</span></button>
+              <button id="btn-data" class="menu-item" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg><span>Dane i konto<small>eksport, GitHub, automat, hasło</small></span></button>
             </div>
           </div>
         </header>
@@ -211,18 +204,6 @@
             <div class="top-pane pane-albums"><div id="top-albums"></div></div>
           </section>
 
-          <section id="sec-day" class="section card">
-            <div class="section-head">
-              <h2 class="section-title">W ten dzień</h2>
-              <div class="stepper" role="group" aria-label="Dzień">
-                <button type="button" class="icon-btn" data-day-step="-1" aria-label="Poprzedni dzień" title="Poprzedni dzień"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
-                <button type="button" class="stepper__val" data-day-step="0" title="Wróć do dzisiaj"></button>
-                <button type="button" class="icon-btn" data-day-step="1" aria-label="Następny dzień" title="Następny dzień"><svg class="ico stepper__next" aria-hidden="true"><use href="#i-back"/></svg></button>
-              </div>
-            </div>
-            <div id="day-body" class="folds"></div>
-          </section>
-
           <section id="sec-records" class="section card">
             <div class="section-head">
               <h2 class="section-title">Na szczycie</h2>
@@ -292,7 +273,7 @@
 
           <section id="sec-cal" class="section card">
             <div class="section-head">
-              <h2 class="section-title">Kalendarz słuchania</h2>
+              <h2 class="section-title">Dzień po dniu</h2>
               <div class="stepper" role="group" aria-label="Rok">
                 <button type="button" class="icon-btn" data-cal-step="-1" aria-label="Poprzedni rok" title="Poprzedni rok"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
                 <span class="stepper__val stepper__val--year"></span>
@@ -302,7 +283,18 @@
             <dl id="cal-stats" class="stats"></dl>
             <div id="cal-grid" class="cal" role="group" tabindex="0" aria-label="Dni roku. Strzałki zmieniają dzień."></div>
             <div class="cal-key" aria-hidden="true"><span>Mniej</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>Więcej</span></div>
-            <div id="cal-day"></div>
+            <div class="cal-bar">
+              <div class="stepper" role="group" aria-label="Dzień">
+                <button type="button" class="icon-btn" data-day-step="-1" aria-label="Poprzedni dzień" title="Poprzedni dzień"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
+                <span class="stepper__val stepper__date"><span id="cal-date" aria-hidden="true"></span><input type="date" id="cal-pick" aria-label="Wybierz dzień"></span>
+                <button type="button" class="icon-btn" data-day-step="1" aria-label="Następny dzień" title="Następny dzień"><svg class="ico stepper__next" aria-hidden="true"><use href="#i-back"/></svg></button>
+              </div>
+              <button type="button" class="chip" data-day-last>Ostatni dzień</button>
+            </div>
+            <div class="duo">
+              <div id="cal-day"></div>
+              <div id="cal-years"></div>
+            </div>
           </section>
 
           <section id="sec-habits" class="section card">
@@ -331,112 +323,108 @@
             <p class="hint" id="friend-hint">Zgodność to wspólna część Waszego czasu słuchania u tych samych wykonawców (100% = dokładnie te same proporcje) w wybranym okresie.</p>
           </section>
 
-          <section id="sec-compare" class="section card">
-            <div class="section-head">
-              <h2 class="section-title">Okres do okresu</h2>
-              <div class="card-controls">
-                <div class="seg" id="cmp-kind" role="group" aria-label="Co porównać">
-                  <button type="button" data-kind="artist">Wykonawcy</button>
-                  <button type="button" data-kind="track">Utwory</button>
-                  <button type="button" data-kind="album">Albumy</button>
-                </div>
-              </div>
+          <section id="sec-time" class="section card" data-view="trend">
+            <div class="seg seg--wide" id="time-view" role="group" aria-label="Co pokazać">
+              <button type="button" data-view="trend">Ranking</button>
+              <button type="button" data-view="race">Wyścig</button>
+              <button type="button" data-view="compare">Dwa okresy</button>
             </div>
-            <div class="cmp-picks">
-              <div class="cmp-pick cmp-pick--a">
-                <select class="cmp-select" data-side="a" aria-label="Pierwszy okres"></select>
-                <div class="cmp-dates hidden" data-dates="a"><input type="date" data-side="a" data-end="from" aria-label="Pierwszy okres od"><input type="date" data-side="a" data-end="to" aria-label="Pierwszy okres do"></div>
-              </div>
-              <span class="cmp-vs" aria-hidden="true">vs</span>
-              <div class="cmp-pick cmp-pick--b">
-                <select class="cmp-select" data-side="b" aria-label="Drugi okres"></select>
-                <div class="cmp-dates hidden" data-dates="b"><input type="date" data-side="b" data-end="from" aria-label="Drugi okres od"><input type="date" data-side="b" data-end="to" aria-label="Drugi okres do"></div>
-              </div>
-            </div>
-            <div id="cmp-body" class="cmp"></div>
-            <p class="hint">Strzałka pokazuje zmianę pozycji między pierwszym a drugim okresem. „Nowość” to ktoś lub coś, czego w pierwszym okresie w ogóle nie było. Ta sekcja ma własne daty, niezależne od okresu u góry.</p>
-          </section>
-
-          <section id="sec-trend" class="section card">
-            <div class="section-head">
-              <div class="title-row">
-                <h2 class="section-title">Ranking w czasie</h2>
+            <div id="sec-trend" class="time-pane">
+              <div class="section-head">
+                <span id="trend-summary" class="section-hint"></span>
                 <button type="button" id="trend-gear" class="gear-btn" aria-haspopup="true" aria-expanded="false" aria-label="Ustawienia wykresu" title="Ustawienia wykresu"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></button>
-              </div>
-              <span id="trend-summary" class="section-hint"></span>
-                <div id="trend-settings" class="popover hidden" role="group" aria-label="Ustawienia wykresu">
-                  <div class="pop-row"><span class="pop-label">Wykres</span>
-                    <div class="seg" id="top-mode" role="group" aria-label="Co na wykresie">
-                      <button type="button" data-mode="ms">Minuty</button>
-                      <button type="button" data-mode="rank">Pozycja</button>
-                    </div></div>
-                  <div class="pop-row"><span class="pop-label">Co</span>
-                    <div class="seg" id="top-kind" role="group" aria-label="Co pokazać">
-                      <button type="button" data-kind="artist">Wykonawcy</button>
-                      <button type="button" data-kind="track">Utwory</button>
-                    </div></div>
-                  <div class="pop-row"><span class="pop-label">Okres</span>
-                    <div class="seg" id="top-unit" role="group" aria-label="Agregacja">
-                      <button type="button" data-unit="day">Dni</button>
-                      <button type="button" data-unit="week">Tygodnie</button>
-                      <button type="button" data-unit="month">Miesiące</button>
-                    </div></div>
-                  <div class="pop-row"><span class="pop-label">Wartości</span>
-                    <div class="seg" id="top-smooth" role="group" aria-label="Wygładzanie">
-                      <button type="button" data-smooth="avg">Średnia ruchoma</button>
-                      <button type="button" data-smooth="exact">Dokładnie</button>
-                    </div></div>
-                  <div class="pop-row" id="top-window-row"><span class="pop-label">Okno</span>
-                    <input type="range" id="top-window" min="2" max="12" step="1" aria-label="Długość okna średniej">
-                    <output id="top-window-out" for="top-window"></output></div>
-              </div>
-            </div>
-            <div id="top-legend" class="legend" aria-label="Legenda — kliknij, by pokazać lub ukryć"></div>
-            <div id="top-chart"></div>
-          </section>
-
-          <section id="sec-race" class="section card">
-            <div class="section-head">
-              <h2 class="section-title">Wyścig wykonawców</h2>
-              <div class="card-controls">
-                <div class="seg" id="race-mode" role="group" aria-label="Co sumować">
-                  <button type="button" data-mode="total">Od początku</button>
-                  <button type="button" data-mode="year">Ostatnie 12 mies.</button>
+                  <div id="trend-settings" class="popover hidden" role="group" aria-label="Ustawienia wykresu">
+                    <div class="pop-row"><span class="pop-label">Wykres</span>
+                      <div class="seg" id="top-mode" role="group" aria-label="Co na wykresie">
+                        <button type="button" data-mode="ms">Minuty</button>
+                        <button type="button" data-mode="rank">Pozycja</button>
+                      </div></div>
+                    <div class="pop-row"><span class="pop-label">Co</span>
+                      <div class="seg" id="top-kind" role="group" aria-label="Co pokazać">
+                        <button type="button" data-kind="artist">Wykonawcy</button>
+                        <button type="button" data-kind="track">Utwory</button>
+                      </div></div>
+                    <div class="pop-row"><span class="pop-label">Okres</span>
+                      <div class="seg" id="top-unit" role="group" aria-label="Agregacja">
+                        <button type="button" data-unit="day">Dni</button>
+                        <button type="button" data-unit="week">Tygodnie</button>
+                        <button type="button" data-unit="month">Miesiące</button>
+                      </div></div>
+                    <div class="pop-row"><span class="pop-label">Wartości</span>
+                      <div class="seg" id="top-smooth" role="group" aria-label="Wygładzanie">
+                        <button type="button" data-smooth="avg">Średnia ruchoma</button>
+                        <button type="button" data-smooth="exact">Dokładnie</button>
+                      </div></div>
+                    <div class="pop-row" id="top-window-row"><span class="pop-label">Okno</span>
+                      <input type="range" id="top-window" min="2" max="12" step="1" aria-label="Długość okna średniej">
+                      <output id="top-window-out" for="top-window"></output></div>
                 </div>
               </div>
+              <div id="top-legend" class="legend" aria-label="Legenda — kliknij, by pokazać lub ukryć"></div>
+              <div id="top-chart"></div>
             </div>
-            <div class="race-body">
-              <div class="race-controls">
-                <button type="button" class="race-play" aria-label="Odtwórz" title="Odtwórz"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button>
-                <span class="race-date"></span>
-                <button type="button" class="chip race-speed" aria-label="Zmień prędkość" title="Prędkość">1×</button>
-                <div class="race-time">
-                  <input type="range" class="race-slider" min="0" max="1" step="any" value="1" aria-label="Moment w historii" />
-                  <div class="race-ticks" aria-hidden="true"></div>
+            <div id="sec-race" class="time-pane">
+              <div class="section-head">
+                                <div class="card-controls">
+                  <div class="seg" id="race-mode" role="group" aria-label="Co sumować">
+                    <button type="button" data-mode="total">Od początku</button>
+                    <button type="button" data-mode="year">Ostatnie 12 mies.</button>
+                  </div>
                 </div>
               </div>
-              <p class="race-lead" aria-live="off"></p>
-              <div class="race-stage"></div>
-              <div class="race-turns hidden"><h3 class="sub-title">Zwroty akcji</h3><div class="race-turns__list"></div></div>
+              <div class="race-body">
+                <div class="race-controls">
+                  <button type="button" class="race-play" aria-label="Odtwórz" title="Odtwórz"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button>
+                  <span class="race-date"></span>
+                  <button type="button" class="chip race-speed" aria-label="Zmień prędkość" title="Prędkość">1×</button>
+                  <div class="race-time">
+                    <input type="range" class="race-slider" min="0" max="1" step="any" value="1" aria-label="Moment w historii" />
+                    <div class="race-ticks" aria-hidden="true"></div>
+                  </div>
+                </div>
+                <p class="race-lead" aria-live="off"></p>
+                <div class="race-stage"></div>
+                <div class="race-turns hidden"><h3 class="sub-title">Zwroty akcji</h3><div class="race-turns__list"></div></div>
+              </div>
+              <p class="race-empty no-data hidden">Za mało historii na wyścig.</p>
+              <p class="hint">Top 10 z całej historii, niezależnie od wybranego okresu. Kolorem wyróżniona jest obecna czołówka i ci, którzy byli w topce najdłużej. Kliknij, żeby otworzyć kartę wykonawcy.</p>
             </div>
-            <p class="race-empty no-data hidden">Za mało historii na wyścig.</p>
-            <p class="hint">Top 10 z całej historii, niezależnie od wybranego okresu. Kolorem wyróżniona jest obecna czołówka i ci, którzy byli w topce najdłużej. Kliknij, żeby otworzyć kartę wykonawcy.</p>
+            <div id="sec-compare" class="time-pane">
+              <div class="section-head">
+                                <div class="card-controls">
+                  <div class="seg" id="cmp-kind" role="group" aria-label="Co porównać">
+                    <button type="button" data-kind="artist">Wykonawcy</button>
+                    <button type="button" data-kind="track">Utwory</button>
+                    <button type="button" data-kind="album">Albumy</button>
+                  </div>
+                </div>
+              </div>
+              <div class="cmp-picks">
+                <div class="cmp-pick cmp-pick--a">
+                  <select class="cmp-select" data-side="a" aria-label="Pierwszy okres"></select>
+                  <div class="cmp-dates hidden" data-dates="a"><input type="date" data-side="a" data-end="from" aria-label="Pierwszy okres od"><input type="date" data-side="a" data-end="to" aria-label="Pierwszy okres do"></div>
+                </div>
+                <span class="cmp-vs" aria-hidden="true">vs</span>
+                <div class="cmp-pick cmp-pick--b">
+                  <select class="cmp-select" data-side="b" aria-label="Drugi okres"></select>
+                  <div class="cmp-dates hidden" data-dates="b"><input type="date" data-side="b" data-end="from" aria-label="Drugi okres od"><input type="date" data-side="b" data-end="to" aria-label="Drugi okres do"></div>
+                </div>
+              </div>
+              <div id="cmp-body" class="cmp"></div>
+              <p class="hint">Strzałka pokazuje zmianę pozycji między pierwszym a drugim okresem. „Nowość” to ktoś lub coś, czego w pierwszym okresie w ogóle nie było. Ta sekcja ma własne daty, niezależne od okresu u góry.</p>
+            </div>
           </section>
 
           <section id="sec-recent" class="section card">
             <div class="section-head">
               <h2 class="section-title">Ostatnio słuchane</h2>
-              <div class="card-controls">
-                <span class="day-pill"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span id="recent-day-text" aria-hidden="true">Wybierz dzień</span><input type="date" id="recent-day" aria-label="Pokaż konkretny dzień"></span>
-                <button type="button" id="recent-day-clear" class="icon-btn hidden" title="Wszystkie dni"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Pokaż wszystkie dni</span></button>
-              </div>
+              <button type="button" class="btn btn--quiet btn--sm" data-open-days><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Wybierz dzień</button>
             </div>
             <div id="recent-list"></div>
             <div id="recent-more" class="more-wrap"></div>
           </section>
 
           <p id="tab-empty" class="no-data hidden">Wszystkie sekcje tej zakładki są ukryte. <button type="button" class="link-btn" data-edit-order>Pokaż je z powrotem</button></p>
-          <p id="data-info" class="data-info"></p>
         </div>
       </main>
     </div>
@@ -543,6 +531,31 @@
             <p id="player-who"></p>
             <button id="player-logout" class="link-btn" type="button">Rozłącz</button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── DANE I KONTO ─────────────────────────────────── -->
+    <div id="data-panel" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="data-title">
+      <div class="sheet__backdrop" data-dlg-close></div>
+      <div class="sheet__panel pd">
+        <div class="sheet__bar">
+          <button type="button" class="icon-btn" data-dlg-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Zamknij</span></button>
+          <span class="sheet__title" id="data-title">Dane i konto</span>
+        </div>
+        <div class="sheet__body pd-body panel">
+          <p id="data-info" class="panel-text"></p>
+          <div class="set-list">
+            <label class="set-row" tabindex="0"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg><span>Dodaj nowszy eksport<small>dołoży się bez dublowania</small></span>
+                <input id="reimport-files" type="file" accept=".zip,.json,application/json,application/zip" multiple class="sr-only" tabindex="-1" /></label>
+            <button class="set-row" id="btn-cloud" type="button"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg><span>Zapisz na GitHubie<small>żeby eksport był na każdym urządzeniu</small></span></button>
+            <a class="set-row" href="./spotify.html"><svg class="ico" aria-hidden="true"><use href="#i-sync"/></svg><span>Automat Spotify<small>dociąga nowe odsłuchy co godzinę</small></span></a>
+          </div>
+          <div class="set-list">
+            <button class="set-row" type="button" data-logout><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>Zmień konto<small>wróć do wyboru osoby</small></span></button>
+            <button class="set-row hidden" id="btn-lock" type="button"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span>Zapomnij hasło<small>to urządzenie znów o nie zapyta</small></span></button>
+          </div>
+          <button id="btn-clear-data" class="link-btn set-danger" type="button">Usuń eksport z tej przeglądarki</button>
         </div>
       </div>
     </div>
@@ -673,19 +686,19 @@
     </div>
 
     <script src="./jszip.min.js"></script>
-    <script src="./analytics.js?v=51"></script>
-    <script src="./insights.js?v=51"></script>
-    <script src="./charts.js?v=51"></script>
-    <script src="./art.js?v=51"></script>
+    <script src="./analytics.js?v=52"></script>
+    <script src="./insights.js?v=52"></script>
+    <script src="./charts.js?v=52"></script>
+    <script src="./art.js?v=52"></script>
     <script src="./crypt.js?v=1"></script>
     <script src="./cloud.js?v=30"></script>
     <script src="./live.js?v=31"></script>
     <script src="./player.js?v=1"></script>
-    <script src="./race.js?v=51"></script>
-    <script src="./days.js?v=51"></script>
-    <script src="./recap.js?v=51"></script>
-    <script src="./days-ui.js?v=51"></script>
-    <script src="./search.js?v=51"></script>
-    <script src="./app.js?v=51"></script>
+    <script src="./race.js?v=52"></script>
+    <script src="./days.js?v=52"></script>
+    <script src="./recap.js?v=52"></script>
+    <script src="./days-ui.js?v=52"></script>
+    <script src="./search.js?v=52"></script>
+    <script src="./app.js?v=52"></script>
   </body>
 </html>

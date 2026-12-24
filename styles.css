@@ -46,6 +46,9 @@ button { font: inherit; color: inherit; }
 @media (hover: hover) { .btn--outline:hover { border-color: #fff; } }
 .btn--ghost { background: transparent; color: var(--text-2); }
 @media (hover: hover) { .btn--ghost:hover { color: var(--text); } }
+.btn--quiet { background: var(--elev); color: var(--text); }
+.btn--quiet .ico { width: 1.05rem; height: 1.05rem; color: var(--text-2); }
+@media (hover: hover) { .btn--quiet:hover { background: var(--elev-hover); } }
 .btn--sm { font-size: 0.8rem; padding: 0.45rem 1rem; }
 
 /* ── Układ ───────────────────────────────────────────────── */
@@ -152,7 +155,6 @@ button { font: inherit; color: inherit; }
 .chip--select select option { color: #fff; background: #282828; }
 .chip.is-active .chip--select select, .chip--select.is-active select { color: #000; }
 .range-label { font-size: 0.8rem; color: var(--text-2); }
-.data-info { font-size: 0.75rem; color: var(--text-3); cursor: help; }
 
 .live-banner { font-size: 0.85rem; line-height: 1.5; padding: 0.7rem 1rem; border-radius: var(--radius); background: var(--card); color: var(--text-2); }
 .live-banner--warn { color: var(--text); box-shadow: inset 3px 0 0 var(--warn); }
@@ -929,9 +931,7 @@ i.fr-b, .fr-bar--b { background: #338ced; }
 @media (max-width: 560px) { #sec-obsess .track-sub { white-space: normal; } }
 
 /* Ranking w czasie: zębatka z ustawieniami */
-#sec-trend .section-head { position: relative; justify-content: flex-start; }
-.title-row { display: inline-flex; align-items: center; gap: 0.5rem; }
-#trend-summary { margin-left: auto; }
+#sec-trend .section-head { position: relative; flex-wrap: nowrap; }
 .gear-btn { border: none; background: var(--elev); color: var(--text-2); width: 2rem; height: 2rem; padding: 0; display: inline-grid; place-items: center; border-radius: 999px; cursor: pointer; transition: background 0.15s, color 0.15s, transform 0.2s; }
 .gear-btn .ico { width: 1.2rem; height: 1.2rem; }
 .gear-btn[aria-expanded="true"] .ico { transform: rotate(45deg); }
@@ -946,7 +946,6 @@ i.fr-b, .fr-bar--b { background: #338ced; }
 .pop-label { font-size: 0.78rem; font-weight: 700; color: var(--text-2); }
 .pop-row input[type="range"] { flex: 1 1 8rem; min-width: 7rem; accent-color: #fff; }
 .pop-row output { font-size: 0.78rem; color: var(--text-2); min-width: 4.5rem; text-align: right; }
-@media (max-width: 700px) { #trend-summary { display: none; } }
 
 /* „Najwięcej tygodni na nr 1” — drobniejszy druk */
 .rec-list--compact .rec-row { padding: 0.3rem 0.5rem; gap: 0.55rem; }
@@ -1270,14 +1269,6 @@ body.dialog-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .is-busy .ico { animation: none; } }
 @media (max-width: 900px) { .sheet--dialog { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); } }
 .panel-box .field-input { background: rgba(0, 0, 0, 0.3); }
-.day-pill { position: relative; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.25rem; padding: 0 0.95rem 0 0.8rem; border-radius: 999px; background: var(--elev); font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
-.day-pill .ico { width: 1.05rem; height: 1.05rem; color: var(--text-2); }
-.day-pill.is-set, .day-pill.is-set .ico { color: var(--green); }
-.day-pill input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; -webkit-appearance: none; appearance: none; }
-.day-pill:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
-@media (hover: hover) { .day-pill:hover { background: var(--elev-hover); } }
-#sec-recent .card-controls { width: auto; }
-#sec-recent .icon-btn { width: 2.25rem; height: 2.25rem; }
 .habits-older { display: flex; align-items: flex-start; gap: 0.6rem; margin-bottom: 1rem; padding: 0.75rem 0.9rem; border-radius: var(--radius-s); background: var(--elev); font-size: 0.85rem; line-height: 1.45; color: var(--text-2); }
 .habits-older b { color: var(--text); }
 .habits-older .ico { flex: none; margin-top: 0.1rem; }
