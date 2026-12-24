@@ -149,7 +149,36 @@
     return rows[0].t < prev.from + DAY_MS ? { ...prev, curTo } : null;
   }
 
-  const API = { previousBounds, onThisDay, dayIndex, dayStart, dailyTotals, longestStreak, recapYears, featuredYear, yearRecap };
+  /** Seria trwająca dziś (albo do wczoraj, bo dzień się jeszcze nie skończył); 0, gdy przerwana. */
+  function currentStreak(totals, now) {
+    const has = (i) => { const e = totals.get(i); return Boolean(e && e.plays); };
+    let i = dayIndex(now), n = 0;
+    if (!has(i)) i--;
+    while (has(i)) { n++; i--; }
+    return n;
+  }
+
+  /**
+   * Rok jako dni: cells[miesiąc][dzień - 1] = { i, ms, plays, level }. Poziom 0 to cisza, 1–4 to ćwiartki
+   * dni ze słuchaniem w tym roku, więc skala pasuje i do małych, i do dużych słuchaczy. Dni sprzed historii
+   * i po ostatnim odsłuchu mają level = null.
+   */
+  function calendarYear(rows, year) {
+    const totals = dailyTotals(rows);
+    const first = dayIndex(rows[0].t), last = dayIndex(rows[rows.length - 1].t);
+    const cells = Array.from({ length: 12 }, (_, m) => Array.from({ length: new Date(year, m + 1, 0).getDate() }, (_, d) => {
+      const i = Date.UTC(year, m, d + 1) / DAY_MS, e = totals.get(i);
+      return { i, ms: e ? e.ms : 0, plays: e ? e.plays : 0, level: i < first || i > last ? null : 0 };
+    }));
+    const flat = cells.flat(), heard = flat.filter((c) => c.plays);
+    const sorted = heard.map((c) => c.ms).sort((a, b) => a - b);
+    const cut = [0.25, 0.5, 0.75].map((q) => sorted[Math.floor(q * sorted.length)]);
+    for (const c of heard) c.level = 1 + cut.filter((v) => c.ms >= v).length;
+    const best = heard.reduce((a, c) => (!a || c.ms > a.ms ? c : a), null);
+    return { year, cells, active: heard.length, known: flat.filter((c) => c.level !== null).length, best, streak: longestStreak(new Map(flat.map((c) => [c.i, c]))) };
+  }
+
+  const API = { currentStreak, calendarYear, previousBounds, onThisDay, dayIndex, dayStart, dailyTotals, longestStreak, recapYears, featuredYear, yearRecap };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiDays = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
