@@ -11,6 +11,8 @@
   const SPEEDS = [1, 2, 0.5];
   const SECONDS_PER_YEAR = 6; // przy prędkości 1×
   const TEXT_EVERY_MS = 90;
+  const SLOW_MS = 1500; // tyle trwa zwolnienie, gdy zmienia się lider
+  const SLOW_RATE = 0.2;
   const MONTHS = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
   const monthLabel = (ms) => { const d = new Date(ms); return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
 
@@ -26,6 +28,8 @@
     let data = null, colorOf = new Map(), lanes = [], pos = 0, scale = 0;
     let playing = false, resumeAfterDrag = false, speed = SPEEDS[0];
     let raf = 0, lastT = 0, lastText = 0;
+    const leadEl = $('.race-lead'), turnsBox = $('.race-turns'), turnsList = $('.race-turns__list');
+    let turns = [], slowUntil = 0, leadText = '';
     const last = () => data.times.length - 1;
 
     function setData(next, { keepPosition = false } = {}) {
@@ -36,6 +40,8 @@
       body.classList.toggle('hidden', !ok);
       empty.classList.toggle('hidden', ok);
       stage.textContent = '';
+      turns = data.turns || [];
+      slowUntil = 0;
       lanes = [];
       if (!ok) return;
       if (!keepPosition || !data.artists.some((a) => colorOf.has(a.name))) colorOf = pickColors();
@@ -43,6 +49,7 @@
       pos = share * last();
       slider.max = String(last());
       drawTicks();
+      drawTurns();
       settle();
       refreshImages();
     }
@@ -63,6 +70,21 @@
         const at = data.times.findIndex((t) => t >= new Date(y, 0, 1).getTime()) / last();
         return `<span class="${years.length > 5 && i % 2 ? 'is-minor' : ''}" style="left:${(at * 100).toFixed(2)}%">${y}</span>`;
       }).join('');
+    }
+
+    /** Znaczniki zmian lidera na suwaku i lista pod wyścigiem; stuknięcie odtwarza ten moment. */
+    function drawTurns() {
+      ticks.innerHTML += turns.map((t) => `<i class="race-mark" style="left:${((t.i / last()) * 100).toFixed(2)}%"></i>`).join('');
+      turnsBox.classList.toggle('hidden', !turns.length);
+      turnsList.innerHTML = turns.map((t, k) => `<button type="button" class="race-turn" data-turn="${k}"><span>${esc(monthLabel(t.t))}</span><b>${esc(t.name)}</b><small>zamiast: ${esc(t.prev)}</small></button>`).join('');
+    }
+    /** Kto prowadzi i od kiedy; w chwili zmiany napis się rozświetla. */
+    function drawLead(now) {
+      let t = null;
+      for (const x of turns) if (x.i <= pos) t = x;
+      const html = t ? `<b>${esc(t.name)}</b> prowadzi od: ${esc(monthLabel(t.t))}` : turns.length ? `<b>${esc(turns[0].prev)}</b> prowadzi od startu` : '';
+      if (html !== leadText) leadEl.innerHTML = leadText = html;
+      leadEl.classList.toggle('is-hot', now < slowUntil);
     }
 
     function nodeOf(lane) {
@@ -119,6 +141,7 @@
       slider.style.setProperty('--p', `${(pos / last()) * 100}%`);
       const label = monthLabel(data.times[Math.min(last(), Math.round(pos))]);
       if (dateEl.textContent !== label) { dateEl.textContent = label; slider.setAttribute('aria-valuetext', label); }
+      drawLead(now);
       return moving;
     }
     /** Od razu na miejscu, z aktualnymi liczbami. */
@@ -130,7 +153,11 @@
       lastT = now;
       if (playing) {
         const perSecond = last() / Math.max(12, ((data.times[last()] - data.times[0]) / 31_557_600_000) * SECONDS_PER_YEAR);
-        pos = Math.min(last(), pos + perSecond * speed * dt);
+        const before = pos;
+        // Zwrot akcji: na chwilę zwalniamy, żeby było widać wyprzedzanie.
+        pos = Math.min(last(), pos + perSecond * speed * dt * (now < slowUntil ? SLOW_RATE : 1));
+        const turn = reduceMotion() ? null : turns.find((t) => t.i > before && t.i <= pos);
+        if (turn) { pos = turn.i; slowUntil = now + SLOW_MS / speed; }
       }
       const moving = draw(reduceMotion() ? 1 : 1 - Math.exp(-dt * 9 * Math.max(1, speed)), now);
       if (playing && pos >= last()) pause();
@@ -158,11 +185,21 @@
     function pause() {
       if (!playing) return;
       playing = false;
+      slowUntil = 0;
       syncPlay();
       onStop();
     }
 
     playBtn.addEventListener('click', () => (playing ? pause() : play()));
+    turnsList.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-turn]');
+      if (!b) return;
+      pause();
+      pos = Math.max(0, turns[Number(b.dataset.turn)].i - last() * 0.02);
+      settle();
+      el.querySelector('.race-controls').scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+      play();
+    });
     speedBtn.addEventListener('click', () => {
       speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
       speedBtn.textContent = `${String(speed).replace('.', ',')}×`;

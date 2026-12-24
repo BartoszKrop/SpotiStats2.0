@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
-    <link rel="stylesheet" href="./styles.css?v=37" />
+    <link rel="stylesheet" href="./styles.css?v=38" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -266,8 +266,22 @@
             <details class="hint how"><summary>Jak to liczymy?</summary><p>Odkrycie to ktoś lub coś, co pierwszy raz odtworzyłeś (min. 30 s) w tym okresie. Pierwszych 30 dni całej historii nie liczymy, bo wtedy „nowe” jest wszystko. Kliknij, żeby otworzyć kartę.</p></details>
           </section>
 
+          <section id="sec-kept" class="section card">
+            <div class="section-head"><h2 class="section-title">Co zostało z odkryć</h2><span class="section-hint">Cała historia</span></div>
+            <div id="kept-body"></div>
+            <details class="hint how"><summary>Jak to liczymy?</summary><p>Odkrycie to wykonawca z co najmniej 3 odtworzeniami w pierwszych 3 miesiącach. Został, jeśli po tych 3 miesiącach leciał jeszcze w co najmniej 2 różne dni. Rok to rok odkrycia.</p></details>
+          </section>
+
+          <section id="sec-gaps" class="section card">
+            <div class="section-head"><h2 class="section-title">Białe plamy</h2><span class="section-hint">Cała historia</span></div>
+            <p class="duo-lead">Utwory z ulubionych albumów, których nie ma w Twojej historii.</p>
+            <div id="gaps-body"></div>
+            <details class="hint how"><summary>Skąd to wiemy?</summary><p>Pełną listę utworów podaje Deezer (dostaje tylko nazwę wykonawcy i albumu). Sprawdzamy 15 albumów, których słuchasz najdłużej i znasz z nich co najmniej 4 utwory. Ten sam utwór z singla albo innego wydania liczy się jako znany, ale nietypowe wersje tytułów mogą się czasem nie zgadzać.</p></details>
+          </section>
+
           <section id="sec-obsess" class="section card">
             <div class="section-head"><h2 class="section-title">Obsesje i zapomniane hity</h2></div>
+            <p id="obsess-life" class="when-type hidden"></p>
             <div class="duo">
               <div>
                 <h3 class="sub-title">Obsesje</h3>
@@ -285,6 +299,18 @@
           <section id="sec-habits" class="section card">
             <div class="section-head"><h2 class="section-title">Przewijanie i urządzenia</h2></div>
             <div id="habits-body"></div>
+          </section>
+
+          <section id="sec-albums" class="section card">
+            <div class="section-head"><h2 class="section-title">Album: całość czy single</h2></div>
+            <div id="albums-body"></div>
+            <details class="hint how"><summary>Jak to liczymy?</summary><p>Album słuchany w całości to taki, którego co najmniej 40% czasu poleciało ciągiem: minimum 4 różne utwory i 60% tych, które z niego znasz, bez przerwy dłuższej niż pół godziny. „Dla dwóch utworów” znaczy, że dwa najczęstsze to co najmniej 65% odtworzeń. Liczą się albumy z co najmniej 12 odtworzeniami i 4 znanymi utworami w wybranym okresie.</p></details>
+          </section>
+
+          <section id="sec-trips" class="section card">
+            <div class="section-head"><h2 class="section-title">Ścieżki dźwiękowe wyjazdów</h2><span class="section-hint">Cała historia</span></div>
+            <div id="trips-body"></div>
+            <details class="hint how"><summary>Jak to liczymy?</summary><p>Eksport zapisuje kraj połączenia. Wyjazd to co najmniej 2 dni i 8 odtworzeń w innym kraju niż ten, w którym w danym roku słuchasz najwięcej. VPN może udawać podróż. Automat nie zna kraju, więc najnowsze wyjazdy pojawią się po dodaniu nowego eksportu.</p></details>
           </section>
 
           <section id="sec-friend" class="section card">
@@ -380,7 +406,9 @@
                   <div class="race-ticks" aria-hidden="true"></div>
                 </div>
               </div>
+              <p class="race-lead" aria-live="off"></p>
               <div class="race-stage"></div>
+              <div class="race-turns hidden"><h3 class="sub-title">Zwroty akcji</h3><div class="race-turns__list"></div></div>
             </div>
             <p class="race-empty no-data hidden">Za mało historii na wyścig.</p>
             <p class="hint">Top 10 z całej historii, niezależnie od wybranego okresu. Kolorem wyróżniona jest obecna czołówka i ci, którzy byli w topce najdłużej. Kliknij, żeby otworzyć kartę wykonawcy.</p>
@@ -536,14 +564,14 @@
     </div>
 
     <script src="./jszip.min.js"></script>
-    <script src="./analytics.js?v=37"></script>
-    <script src="./insights.js?v=37"></script>
-    <script src="./charts.js?v=37"></script>
-    <script src="./art.js?v=37"></script>
+    <script src="./analytics.js?v=38"></script>
+    <script src="./insights.js?v=38"></script>
+    <script src="./charts.js?v=38"></script>
+    <script src="./art.js?v=38"></script>
     <script src="./crypt.js?v=1"></script>
     <script src="./cloud.js?v=30"></script>
     <script src="./live.js?v=31"></script>
-    <script src="./race.js?v=1"></script>
-    <script src="./app.js?v=37"></script>
+    <script src="./race.js?v=38"></script>
+    <script src="./app.js?v=38"></script>
   </body>
 </html>

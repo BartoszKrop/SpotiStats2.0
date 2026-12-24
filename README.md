@@ -22,6 +22,12 @@ Statystyki słuchania Spotify w stylu stats.fm, liczone z **pełnego eksportu hi
 - **Karta wykonawcy** — klik w dowolnego wykonawcę (topka, utwór, rekord) otwiera jego kartę na wierzchu; gest/przycisk „wstecz” ją zamyka.
 - Na telefonie: wybór okresu przypięty u góry, zakładki na dole pod kciukiem, opcje konta (zapis na GitHubie, nowszy eksport, automat) w menu „⋯”.
 - **Interaktywne wykresy** — na każdym wykresie klik w nazwę w legendzie włącza/wyłącza serię, a najechanie (lub fokus) wyróżnia ją i przygasza resztę. W karcie wykonawcy można dodać do 4 innych wykonawców do porównania. Słupki „Kiedy słuchasz” po dotknięciu pokazują minuty i udział.
+- **Co zostało z odkryć** — ilu nowych wykonawców słuchasz nadal po 3 miesiącach, rok po roku.
+- **Białe plamy** — utwory z ulubionych albumów, których nie ma w Twojej historii (listy utworów z Deezera, wysyłana jest tylko nazwa wykonawcy i albumu).
+- **Krzywa życia utworu** — w karcie utworu: kiedy się rozkręcił, kiedy miał szczyt i kiedy się znudził.
+- **Kiedy odpuszczasz**, **Album: całość czy single**, **Ścieżki dźwiękowe wyjazdów** — w zakładce Nawyki.
+- **Zwroty akcji** — wyścig zwalnia przy zmianie lidera, a listą pod spodem można wrócić do tych momentów.
+- **Muzyczny swat** i **Kto był pierwszy** — w zakładce Znajomi: co możecie sobie polecić i kto wcześniej odkrył wspólnego wykonawcę.
 - Podcasty, audiobooki i wpisy bez wykonawcy są **pomijane**. Duplikaty z nakładających się plików są usuwane.
 - „Odtworzenie” liczy się od 30 s słuchania (jak w stats.fm); minuty liczą się zawsze.
 
@@ -88,7 +94,3 @@ node --test
 | `crypt.js`, `szyfr.json` | szyfrowanie danych hasłem (przeglądarka i automat) |
 | `spotify.html` | jednorazowe połączenie automatu ze Spotify |
 | `scripts/spotify-sync.mjs` | skrypt automatu (GitHub Actions) |
-
-## Dalsze pomysły
-
-Porównanie ze znajomym (dwa eksporty obok siebie), ranking z przesunięciami pozycji, rozkład po godzinach i dniach tygodnia.

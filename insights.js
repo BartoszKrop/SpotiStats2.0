@@ -336,6 +336,9 @@
     for (const [name, x] of ma) {
       const y = mb.get(name);
       if (!y || x.n < minPlays || y.n < minPlays) continue;
+      // Kto miał wykonawcę od początku swoich danych, mógł znać go wcześniej: takiego porównania nie rozstrzygamy.
+      const late = x.t <= y.t ? y.t - b[0].t : x.t - a[0].t;
+      if (late < 30 * DAY_MS) continue;
       list.push({ name, a: x.t, b: y.t, first: x.t <= y.t ? 'a' : 'b', days: Math.round(Math.abs(x.t - y.t) / DAY_MS), weight: Math.min(x.n, y.n) });
     }
     list.sort((p, q) => q.weight - p.weight || p.name.localeCompare(q.name));

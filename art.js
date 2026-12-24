@@ -174,7 +174,39 @@
     });
   }
 
-  const API = { norm, pickArtist, pickAlbum, jsonp, createLoader, dominantColor, imageColor };
+  /** Najlepiej pasujący album z wyszukiwarki: ten sam wykonawca i tytuł (dopisek typu „Deluxe” może się różnić). */
+  function matchAlbum(list, artist, album) {
+    const bare = (s) => norm(String(s || '').replace(/\s*[([].*?[)\]]/g, '')) || norm(s);
+    const mine = (list || []).filter((a) => a && norm(a.artist && a.artist.name) === norm(artist));
+    return mine.find((a) => norm(a.title) === norm(album)) || mine.find((a) => bare(a.title) === bare(album)) || null;
+  }
+
+  /**
+   * Pełna lista tytułów albumu z Deezera; null, gdy go tam nie ma. Wynik zostaje na urządzeniu (też „brak”).
+   * Błąd sieci albo limit zapytań rzuca wyjątek i nie jest zapamiętywany.
+   */
+  function createTracklists({ storage, fetchJson = jsonp, now = Date.now, retryDays = 30 }) {
+    const KEY = 'ss_albumy_v1';
+    let db = {};
+    try { db = JSON.parse(storage.getItem(KEY) || '{}') || {}; } catch { db = {}; }
+    const get = async (url) => {
+      const d = await fetchJson(url);
+      if (!d || d.error || !Array.isArray(d.data)) throw new Error('deezer');
+      return d.data;
+    };
+    return async (artist, album) => {
+      const key = `${norm(artist)}|${norm(album)}`;
+      const old = db[key];
+      if (old && (old.l || now() - old.t < retryDays * 86_400_000)) return old.l;
+      const hit = matchAlbum(await get(`https://api.deezer.com/search/album?q=${encodeURIComponent(`artist:"${artist}" album:"${album}"`)}&limit=10`), artist, album);
+      const list = hit ? (await get(`https://api.deezer.com/album/${encodeURIComponent(hit.id)}/tracks?limit=100`)).map((t) => t && t.title).filter(Boolean) : null;
+      db[key] = { l: list && list.length ? list : null, t: now() };
+      try { storage.setItem(KEY, JSON.stringify(db)); } catch { /* pełny magazyn — trudno */ }
+      return db[key].l;
+    };
+  }
+
+  const API = { matchAlbum, createTracklists, norm, pickArtist, pickAlbum, jsonp, createLoader, dominantColor, imageColor };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiArt = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

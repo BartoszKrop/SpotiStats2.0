@@ -60,3 +60,21 @@ test('dominantColor: przeważający odcień, szarość bez koloru, kontrast pod 
   assert.ok(dominantColor(px([50, 255, 240, 40])).l < 0.3); // jasny żółty przyciemniony
   assert.equal(dominantColor([]), null);
 });
+
+test('createTracklists: lista utworów albumu raz z sieci, błąd się nie zapisuje', async () => {
+  const art = require('./art.js');
+  const box = new Map();
+  const storage = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v) };
+  let calls = 0, broken = true;
+  const get = art.createTracklists({ storage, fetchJson: async (u) => {
+    calls++;
+    if (broken) return { error: { code: 4 } };
+    return u.includes('/search/') ? { data: [{ id: 1, title: 'LP', artist: { name: 'Inny' } }, { id: 2, title: 'LP (Deluxe)', artist: { name: 'Żuk' } }] } : { data: [{ title: `z ${u.match(/album\/(\d)/)[1]}` }] };
+  } });
+  await assert.rejects(get('Żuk', 'LP'));
+  broken = false;
+  assert.deepEqual(await get('Żuk', 'LP'), ['z 2']);
+  assert.deepEqual(await get('żuk', 'lp'), ['z 2']);
+  assert.equal(calls, 3);
+  assert.equal(await get('Nikt', 'LP'), null);
+});
