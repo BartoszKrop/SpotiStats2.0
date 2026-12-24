@@ -10,6 +10,7 @@
 
   const A = window.SpotiAnalytics;
   const C = window.SpotiCharts;
+  const I = window.SpotiInsights;
 
   const IDB_NAME = 'SpotiStats';
   const IDB_VERSION = 2;
@@ -36,6 +37,7 @@
     liveAdded: 0,
     meta: null,
     range: '28d',
+    tab: 'home', // zakładka dolnego menu: home | discover | habits | time | friends
     customFrom: '', // własny zakres: daty RRRR-MM-DD (lokalnie)
     customTo: '',
     year: null,
@@ -492,6 +494,7 @@
     scanLocalSlots().then(renderWho);
   }
   function login(slot) {
+    state.tab = 'home';
     state.profile = slot;
     try { localStorage.setItem(PROFILE_KEY, String(slot)); } catch { /* ignoruj */ }
     const who = document.getElementById('who');
@@ -521,7 +524,7 @@
     const exportEnd = exp.length ? exp[exp.length - 1].t : -Infinity;
     const live = state.liveCache.get(state.slot) || [];
     // Demo nie miesza się z prawdziwymi danymi.
-    const extra = state.meta && state.meta.demo ? [] : live.filter((r) => r.t > exportEnd);
+    const extra = state.meta && state.meta.demo ? [] : I.calibrateLive(exp, live.filter((r) => r.t > exportEnd));
     state.liveAdded = extra.length;
     const rows = extra.length ? exp.concat(extra) : exp; // obie listy posortowane, a extra jest później
     state.rows = rows;
@@ -551,7 +554,7 @@
 
     const m = state.meta || {};
     const parts = [`${nf.format(state.rows.length)} odsłuchów`];
-    if (state.liveAdded) parts.push(`w tym ${nf.format(state.liveAdded)} z automatu`);
+    if (state.liveAdded) parts.push(`w tym ${nf.format(state.liveAdded)} z automatu${state.rows[state.rows.length - 1].est ? ' (minuty szacowane)' : ''}`);
     if (m.podcasts) parts.push(`${nf.format(m.podcasts)} podcastów pominiętych`);
     if (m.duplicates) parts.push(`${nf.format(m.duplicates)} duplikatów usuniętych`);
     if (m.importedAt && !m.demo) {
@@ -578,22 +581,56 @@
     if (state.range !== 'year' && state.range !== 'all' && state.range !== 'custom' && Date.now() - lastTs > 2 * 86_400_000) label += ` · do ostatniego odsłuchu (${fmtDate(lastTs)})`;
     document.getElementById('range-label').textContent = label;
 
-    const sum = A.summary(slice, from, to);
-    renderHero(sum);
-    renderKpis(sum);
-    renderTops(slice);
-    renderRecent();
-    renderWhen(slice);
-    renderDiscover(slice, from, to);
-    renderObsess(slice);
-    renderHabits(slice);
-    renderFriend(slice, from, to);
-    renderCompare();
-    renderRecords(slice, from, to);
-    renderTopChart(slice, from, to);
-    renderRace();
+    renderTabShell();
+    renderHero(A.summary(slice, from, to));
+    TABS[state.tab].render(slice, from, to);
     renderArtist(from, to);
     if (state.item && sheetOpen() && state.sheetMode === 'item') renderItem();
+  }
+
+  // ─────────────────────────────────────────────────────── ZAKŁADKI (dolne menu / pasek boczny)
+  // Rysuje się tylko otwarta zakładka: ukryte sekcje nie mają szerokości (wykresy), a telefon ma mniej do policzenia.
+  const TABS = {
+    home: { name: 'Przegląd', secs: ['sec-top', 'sec-records', 'sec-recent'], render: (s, f, t) => { renderKpis(A.summary(s, f, t), s, f, t); renderTops(s); renderRecords(s, f, t); renderRecent(); } },
+    discover: { name: 'Odkrycia', lead: 'Co nowego wpadło Ci w ucho i co z tego zostało', secs: ['sec-discover', 'sec-obsess'], render: (s, f, t) => { renderDiscover(s, f, t); renderObsess(s); } },
+    habits: { name: 'Nawyki', lead: 'Jak, kiedy i gdzie słuchasz', secs: ['sec-when', 'sec-habits'], render: (s) => { renderWhen(s); renderHabits(s); } },
+    time: { name: 'W czasie', lead: 'Jak zmienia się Twoja topka', secs: ['sec-trend', 'sec-race', 'sec-compare'], render: (s, f, t) => { renderTopChart(s, f, t); renderRace(); renderCompare(); } },
+    friends: { name: 'Znajomi', lead: 'Co Was łączy i co możecie sobie polecić', secs: ['sec-friend'], render: (s, f, t) => renderFriend(s, f, t) }
+  };
+  const tabOf = (id) => Object.keys(TABS).find((k) => TABS[k].secs.includes(id));
+  function renderTabShell() {
+    const tab = TABS[state.tab];
+    const home = state.tab === 'home';
+    const off = getHidden();
+    document.body.dataset.tab = state.tab;
+    document.querySelectorAll('[data-go]').forEach((b) => {
+      const on = b.dataset.go === state.tab;
+      b.classList.toggle('is-active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    document.getElementById('hero').classList.toggle('hidden', !home);
+    document.getElementById('kpi-row').classList.toggle('hidden', !home);
+    document.getElementById('page-head').classList.toggle('hidden', home);
+    document.getElementById('page-title').textContent = tab.name;
+    document.getElementById('page-lead').textContent = tab.lead || '';
+    for (const id of ORDER_DEFAULT) document.getElementById(id).classList.toggle('hidden', !tab.secs.includes(id) || off.has(id));
+    document.getElementById('tab-empty').classList.toggle('hidden', tab.secs.some((id) => !off.has(id)));
+  }
+  const tabScroll = {};
+  function goTab(id) {
+    if (!TABS[id]) return;
+    if (id === state.tab) { window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return; }
+    tabScroll[state.tab] = window.scrollY;
+    state.tab = id;
+    render();
+    const box = document.getElementById('state-data');
+    box.classList.remove('tab-in');
+    void box.offsetWidth;
+    box.classList.add('tab-in');
+    window.scrollTo({ top: tabScroll[id] || 0, behavior: 'instant' });
+  }
+  function wireTabs() {
+    document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) goTab(b.dataset.go); });
   }
 
   const RANGE_NAMES = { custom: 'w wybranym zakresie', '7d': 'w ostatnich 7 dniach', '28d': 'w ostatnich 28 dniach', '6m': 'w ostatnim półroczu', all: 'od początku' };
@@ -630,17 +667,21 @@
       : 'Brak danych dla tego konta';
   }
 
-  function renderKpis(s) {
-    const kpi = (label, n, suffix = '') => `<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-value" data-count="${n}" data-key="${label}" data-suffix="${suffix}">${nf.format(kpiPrev.has(label) ? kpiPrev.get(label) : n)}${suffix}</div></div>`;
+  function renderKpis(s, slice, from, to) {
+    const num = (label, n) => `<div class="kpi-value" data-count="${n}" data-key="${label}">${nf.format(kpiPrev.has(label) ? kpiPrev.get(label) : n)}</div>`;
+    const kpi = (label, n) => `<div class="kpi-card"><div class="kpi-label">${label}</div>${num(label, n)}</div>`;
+    const days = (to - from) / 86_400_000;
+    const unit = days <= 62 ? 'day' : days <= 500 ? 'week' : 'month';
+    const line = A.timeline(slice, from, to, unit, [{ key: 'ms', match: () => true }]).series[0].values;
+    const max = Math.max(1, ...line);
+    // Automat zna tylko długość utworu, więc jego minuty są szacowane (calibrateLive).
+    const est = slice.some((r) => r.est);
     const row = document.getElementById('kpi-row');
-    row.innerHTML = [
-      kpi('Minuty', minutes(s.ms)),
-      kpi('Odtworzenia', s.plays),
-      kpi('Wykonawcy', s.artists),
-      kpi('Utwory', s.tracks),
-      kpi('Albumy', s.albums),
-      kpi('Na dzień', Math.round(s.minutesPerDay), ' min')
-    ].join('');
+    row.innerHTML = `<div class="kpi-card kpi-lead${est ? ' is-est' : ''}"${est ? ' title="Świeże odsłuchy z automatu nie mówią, ile utworu poleciało. Ich minuty szacujemy z Twojej typowej długości odsłuchu."' : ''}>
+        <div><div class="kpi-label">Minuty</div>${num('Minuty', minutes(s.ms))}<div class="kpi-sub">śr. ${nf.format(Math.round(s.minutesPerDay))} min dziennie</div></div>
+        <div class="kpi-spark" aria-hidden="true">${line.map((v) => `<i style="height:${Math.max(v ? 4 : 1.5, (v / max) * 100).toFixed(1)}%"></i>`).join('')}</div>
+      </div>${kpi('Odtworzenia', s.plays)}${kpi('Wykonawcy', s.artists)}${kpi('Utwory', s.tracks)}${kpi('Albumy', s.albums)}
+      ${est ? '<p class="kpi-note">≈ minuty świeżych odsłuchów są szacowane</p>' : ''}`;
     countUp(row);
   }
 
@@ -1448,7 +1489,7 @@
       try { live = A.normalizeRows(await L.loadRows(acc)).rows; state.liveCache.set(slot, live); } catch { /* bez automatu */ }
     }
     const end = exp.length ? exp[exp.length - 1].t : -Infinity;
-    return exp.concat(live.filter((r) => r.t > end));
+    return exp.concat(I.calibrateLive(exp, live.filter((r) => r.t > end)));
   }
   function friendRowsOf(slot) {
     const got = state.friendRows.get(slot);
@@ -1459,11 +1500,15 @@
     return null;
   }
   function renderFriend(slice, from, to) {
-    const sec = document.getElementById('sec-friend');
     const slots = isDemo() ? [] : friendSlots();
-    sec.classList.toggle('hidden', !slots.length);
-    document.getElementById('side-friend').classList.toggle('hidden', !slots.length);
-    if (!slots.length) return;
+    document.getElementById('friend-hint').classList.toggle('hidden', !slots.length);
+    if (!slots.length) {
+      document.getElementById('friend-pick').classList.add('hidden');
+      const free = [1, 2, 3, 4, 5].find((n) => n !== state.slot && !slotHasData(n) && !localSlots.has(n)) || 2;
+      document.getElementById('friend-body').innerHTML = `<div class="friend-invite">${isDemo() ? '<p>W danych przykładowych nie ma znajomego.</p>' : `<p>Dodaj pierwszą osobę, a zobaczysz zgodność gustu, wspólnych wykonawców i wspólne utwory.</p>${inviteHtml(free)}
+        <button type="button" class="btn btn--outline btn--sm" data-login="${free}">Mam plik z eksportem tej osoby</button>`}</div>`;
+      return;
+    }
     if (!slots.includes(state.friend)) state.friend = slots[0];
     const f = state.friend;
     const pick = document.getElementById('friend-pick');
@@ -1846,7 +1891,7 @@
 
   // ─────────────────────────────────────────────────────── KOLEJNOŚĆ SEKCJI
   const ORDER_KEY = 'ss_section_order';
-  const ORDER_DEFAULT = ['sec-top', 'sec-records', 'sec-when', 'sec-discover', 'sec-obsess', 'sec-habits', 'sec-friend', 'sec-compare', 'sec-trend', 'sec-race', 'sec-recent'];
+  const ORDER_DEFAULT = Object.values(TABS).flatMap((t) => t.secs);
   const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-discover': 'Nowe w tym okresie', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-compare': 'Okres do okresu', 'sec-trend': 'Ranking w czasie', 'sec-race': 'Wyścig wykonawców', 'sec-recent': 'Ostatnio słuchane' };
   function getOrder() {
     let saved = [];
@@ -1857,20 +1902,32 @@
     ORDER_DEFAULT.forEach((id, i) => { if (!ok.includes(id)) ok.splice(i ? ok.indexOf(ORDER_DEFAULT[i - 1]) + 1 : 0, 0, id); });
     return ok;
   }
+  const HIDDEN_KEY = 'ss_section_hidden';
+  function getHidden() {
+    try { const h = JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]'); return new Set(Array.isArray(h) ? h.filter((id) => ORDER_DEFAULT.includes(id)) : []); } catch { return new Set(); }
+  }
+  function saveHidden(set) {
+    try { localStorage.setItem(HIDDEN_KEY, JSON.stringify([...set])); } catch { /* ignoruj */ }
+    if (state.rows.length) render();
+  }
   function applyOrder(order) {
-    const secs = order.map((id) => document.getElementById(id)).filter(Boolean);
-    const anchor = document.getElementById('data-info');
-    secs.forEach((s) => anchor.parentNode.insertBefore(s, anchor));
-    const nav = document.querySelector('.side-nav');
-    if (nav) order.forEach((id) => { const l = nav.querySelector(`a[href="#${id}"]`); if (l) nav.insertBefore(l, nav.querySelector('a[href="./spotify.html"]')); });
+    const anchor = document.getElementById('tab-empty');
+    order.map((id) => document.getElementById(id)).filter(Boolean).forEach((s) => anchor.parentNode.insertBefore(s, anchor));
   }
   function saveOrder(order) {
     try { localStorage.setItem(ORDER_KEY, JSON.stringify(order)); } catch { /* ignoruj */ }
     applyOrder(order);
   }
+  /** Kolejność sekcji jednej zakładki. */
+  const orderIn = (tab, order = getOrder()) => order.filter((id) => TABS[tab].secs.includes(id));
   function renderOrderList() {
-    const order = getOrder();
-    document.getElementById('od-list').innerHTML = order.map((id, i) => `<li class="od-item" draggable="true" data-id="${id}"><span class="od-grip" aria-hidden="true">⋮⋮</span><span>${ORDER_NAMES[id]}</span><button type="button" data-move="-1" aria-label="W górę" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" data-move="1" aria-label="W dół" ${i === order.length - 1 ? 'disabled' : ''}>▼</button></li>`).join('');
+    const order = getOrder(), off = getHidden();
+    document.getElementById('od-list').innerHTML = Object.keys(TABS).map((tab) => {
+      const ids = orderIn(tab, order);
+      return `<h3 class="od-tab">${TABS[tab].name}</h3><ul class="od-list">${ids.map((id, i) => `<li class="od-item${off.has(id) ? ' is-off' : ''}" draggable="true" data-id="${id}"><span class="od-grip" aria-hidden="true">⋮⋮</span><span>${ORDER_NAMES[id]}</span>
+        <button type="button" data-hide aria-pressed="${off.has(id)}" aria-label="${off.has(id) ? 'Pokaż' : 'Ukryj'}: ${ORDER_NAMES[id]}" title="${off.has(id) ? 'Pokaż' : 'Ukryj'}"><svg class="ico" aria-hidden="true"><use href="#${off.has(id) ? 'i-eye-off' : 'i-eye'}"/></svg></button>
+        <button type="button" data-move="-1" aria-label="Wyżej: ${ORDER_NAMES[id]}"${i ? '' : ' disabled'}>↑</button><button type="button" data-move="1" aria-label="Niżej: ${ORDER_NAMES[id]}"${i < ids.length - 1 ? '' : ' disabled'}>↓</button></li>`).join('')}</ul>`;
+    }).join('');
   }
   function openOrder() {
     const dlg = document.getElementById('order-dialog');
@@ -1890,15 +1947,25 @@
     const list = document.getElementById('od-list');
     dlg.addEventListener('click', (e) => { if (e.target.closest('[data-od-close]')) closeOrder(); });
     document.addEventListener('click', (e) => { if (e.target.closest('[data-edit-order]')) { closeMenu(); openOrder(); } });
-    document.getElementById('od-reset').addEventListener('click', () => { saveOrder(ORDER_DEFAULT.slice()); renderOrderList(); });
+    document.getElementById('od-reset').addEventListener('click', () => { saveOrder(ORDER_DEFAULT.slice()); saveHidden(new Set()); renderOrderList(); });
     list.addEventListener('click', (e) => {
+      const hide = e.target.closest('button[data-hide]');
+      if (hide) {
+        const hid = hide.closest('.od-item').dataset.id, off = getHidden();
+        if (!off.delete(hid)) off.add(hid);
+        saveHidden(off); renderOrderList();
+        list.querySelector(`[data-id="${hid}"] button[data-hide]`).focus({ preventScroll: true });
+        return;
+      }
       const b = e.target.closest('button[data-move]');
       if (!b) return;
       const id = b.closest('.od-item').dataset.id;
       const order = getOrder();
-      const i = order.indexOf(id), j = i + Number(b.dataset.move);
-      if (j < 0 || j >= order.length) return;
-      order.splice(j, 0, order.splice(i, 1)[0]);
+      const peers = orderIn(tabOf(id), order);
+      const other = peers[peers.indexOf(id) + Number(b.dataset.move)];
+      if (!other) return;
+      const i = order.indexOf(id), j = order.indexOf(other);
+      [order[i], order[j]] = [order[j], order[i]];
       saveOrder(order); renderOrderList();
       const nb = list.querySelector(`[data-id="${id}"] button[data-move="${b.dataset.move}"]:not(:disabled)`) || list.querySelector(`[data-id="${id}"] button:not(:disabled)`);
       if (nb) nb.focus({ preventScroll: true });
@@ -1910,7 +1977,7 @@
     list.addEventListener('drop', (e) => {
       e.preventDefault();
       const li = e.target.closest('.od-item');
-      if (!li || !dragId || li.dataset.id === dragId) return;
+      if (!li || !dragId || li.dataset.id === dragId || tabOf(li.dataset.id) !== tabOf(dragId)) return;
       const order = getOrder();
       const from = order.indexOf(dragId), to = order.indexOf(li.dataset.id);
       order.splice(to, 0, order.splice(from, 1)[0]);
@@ -2480,6 +2547,18 @@
     return new URL(path, location.href).href.replace(/\?.*$/, '');
   }
 
+  /** Instrukcja podłączenia znajomego do wolnego miejsca. */
+  function inviteHtml(slot) {
+    const link = `${pageUrl('./spotify.html')}?konto=${slot}`;
+    return `
+      <h3>Jak podłączyć tu znajomego (automat)</h3>
+      <ol>
+        <li>Na <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> otwórz swoją aplikację → <b>User Management</b> i dopisz imię oraz e-mail jego konta Spotify.</li>
+        <li>Wyślij mu ten link — zaloguje się i dostanie kod:
+          <span class="copy-row"><input class="field-input" readonly value="${esc(link)}" /><button type="button" class="btn btn--outline btn--sm" data-copy="${esc(link)}">Kopiuj</button></span></li>
+        <li>Kod, który Ci odeśle, wklej w <a href="${esc(window.SpotiLive ? window.SpotiLive.actionsUrl() : '#')}" target="_blank" rel="noopener">Run workflow</a>, wybierz konto <b>${slot}</b> i wpisz jego imię.</li>
+      </ol>`;
+  }
   function renderEmpty() {
     const slot = state.slot;
     const free = !accountName(slot);
@@ -2489,15 +2568,7 @@
     const help = document.getElementById('friend-help');
     help.classList.toggle('hidden', slot === 1);
     if (slot === 1) return;
-    const link = `${pageUrl('./spotify.html')}?konto=${slot}`;
-    help.innerHTML = `
-      <h3>Jak podłączyć tu znajomego (automat)</h3>
-      <ol>
-        <li>Na <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> otwórz swoją aplikację → <b>User Management</b> i dopisz imię oraz e-mail jego konta Spotify.</li>
-        <li>Wyślij mu ten link — zaloguje się i dostanie kod:
-          <span class="copy-row"><input class="field-input" readonly value="${esc(link)}" /><button type="button" class="btn btn--outline btn--sm" data-copy="${esc(link)}">Kopiuj</button></span></li>
-        <li>Kod, który Ci odeśle, wklej w <a href="${esc(window.SpotiLive ? window.SpotiLive.actionsUrl() : '#')}" target="_blank" rel="noopener">Run workflow</a>, wybierz konto <b>${slot}</b> i wpisz jego imię.</li>
-      </ol>
+    help.innerHTML = `${inviteHtml(slot)}
       <p class="setup-note">Możesz też po prostu wrzucić tu jego plik .zip z eksportem — zostanie tylko w Twojej przeglądarce.</p>`;
   }
 
@@ -2782,22 +2853,6 @@
   }
 
   /** Podświetla w menu sekcję, którą akurat czytasz. */
-  function wireScrollSpy() {
-    if (!('IntersectionObserver' in window)) return;
-    const links = [...document.querySelectorAll('.side-link[href^="#"]')];
-    const targets = [...new Set(links.map((l) => l.getAttribute('href').slice(1)))].map((id) => document.getElementById(id)).filter(Boolean);
-    const visible = new Set();
-    const mark = () => {
-      const first = targets.find((t) => visible.has(t.id));
-      links.forEach((l) => l.classList.toggle('is-active', Boolean(first) && l.getAttribute('href') === `#${first.id}`));
-    };
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id));
-      mark();
-    }, { rootMargin: '-25% 0px -60% 0px' });
-    targets.forEach((t) => io.observe(t));
-  }
-
   /** Bez przypadkowego przybliżania: szczypanie i podwójne stuknięcie (iOS ignoruje user-scalable=no). */
   function blockZoom() {
     const stop = (e) => e.preventDefault();
@@ -2876,7 +2931,7 @@
     state.booting = Boolean(window.SpotiLive) && location.protocol !== 'file:';
     wire();
     wireRace();
-    wireScrollSpy();
+    wireTabs();
     wireCloud();
     wireRefresh();
     renderAccounts();
