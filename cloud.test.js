@@ -9,13 +9,21 @@ const rows = [
   { t: Date.UTC(2024, 0, 2, 9, 0, 0), artist: 'A', track: 'x', album: 'LP', uri: 'u', ms: 180000 }
 ];
 
-test('encode/decode: rok po UTC, słowniki, bez straty (poza uri)', () => {
+test('encode/decode: rok po UTC, słowniki, bez straty (łącznie z uri)', () => {
   const enc = C.encodeRows(rows);
   assert.deepEqual(Object.keys(enc), ['2023', '2024']);
   assert.deepEqual(enc[2024].a, ['B', 'A']);
   assert.equal(enc[2024].r.length, 2);
   const back = C.decodeRows([enc[2024], enc[2023]]);
-  assert.deepEqual(back.map((r) => [r.t, r.artist, r.track, r.album, r.ms]), rows.map((r) => [r.t, r.artist, r.track, r.album, r.ms]));
+  assert.deepEqual(back.map((r) => [r.t, r.artist, r.track, r.album, r.uri, r.ms]), rows.map((r) => [r.t, r.artist, r.track, r.album, r.uri, r.ms]));
+});
+
+test('encode/decode: bez uri w eksporcie (stare dane) dalej działa, uri puste', () => {
+  const noUri = rows.map((r) => ({ ...r, uri: '' }));
+  const enc = C.encodeRows(noUri);
+  assert.equal(enc[2024].u, undefined); // nic do zapisania — nie dodajemy pustej tablicy
+  const back = C.decodeRows([enc[2024], enc[2023]]);
+  assert.ok(back.every((r) => r.uri === ''));
 });
 
 test('upload: wysyła lata, spis na końcu, usuwa stare lata, ponawia przy konflikcie', async () => {

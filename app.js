@@ -3310,16 +3310,28 @@
 
   /** Klik w „Posłuchaj” przy utworze, gdy jesteś połączony: od razu gra na Twoim aktywnym urządzeniu
    *  Spotify Connect, zamiast tylko otwierać link. Bez aktywnego urządzenia (albo przy innym błędzie)
-   *  i tak ląduje na zwykłym otwarciu utworu, żeby zawsze coś się działo po kliknięciu. */
+   *  i tak ląduje na otwarciu TEGO utworu (nie samej wyszukiwarki, nawet jeśli URI znaleziono dopiero
+   *  teraz przez wyszukiwanie) — to najczęstsza ścieżka na iPhonie, gdzie zwykle nie ma aktywnego
+   *  urządzenia. Okno otwieramy od razu, zanim poleci zapytanie do Spotify (await), bo Safari na
+   *  telefonie blokuje window.open wywołane poza bezpośrednią reakcją na klik. */
   async function playTrackNow(el) {
     const P = window.SpotiPlayer;
+    // Uwaga: window.open(..., 'noopener') zawsze zwraca null (to sens „noopener” — brak referencji),
+    // więc nie dałoby się go później zamknąć/przekierować. Zamiast tego otwieramy normalnie i od razu
+    // zrywamy opiekuna (popup.opener = null) — ten sam efekt bezpieczeństwa, ale z referencją w ręku.
+    const popup = window.open('', '_blank');
+    if (popup) popup.opener = null;
+    const uriAttr = el.dataset.listenUri;
+    let uri = uriAttr && /^spotify:track:/.test(uriAttr) ? uriAttr : null;
     try {
-      const uriAttr = el.dataset.listenUri;
-      const uri = uriAttr && /^spotify:track:/.test(uriAttr) ? uriAttr : await P.searchTrackUri(el.dataset.listenTrack, el.dataset.listenArtist);
+      if (!uri) uri = await P.searchTrackUri(el.dataset.listenTrack, el.dataset.listenArtist);
       if (!uri) throw new Error('nie znaleziono utworu');
       await P.playUris([uri]);
+      if (popup) popup.close(); // zagrało na urządzeniu — puste okno niepotrzebne
     } catch {
-      window.open(el.href, '_blank', 'noopener');
+      const url = spotifyTrackUrl(uri) || el.href; // znaleziony przed chwilą uri (np. przez wyszukiwanie) ma pierwszeństwo nad linkiem z wyszukiwarki
+      if (popup) popup.location = url;
+      else window.open(url, '_blank', 'noopener');
     }
   }
   function wireListenButtons() {
