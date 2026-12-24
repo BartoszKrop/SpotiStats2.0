@@ -342,6 +342,8 @@
   const isDemo = () => !!(state.meta && state.meta.demo);
   let art = null;
   let renderTimer = 0;
+  let nowUi = null; // pasek „Teraz gra” (now.js)
+  const NOW_SLOT_KEY = 'ss_spotify_slot'; // czyje konto połączono w „Odtwarzanie Spotify”
   let race = null; // odtwarzacz „Wyścigu wykonawców”
   let renderAfterRace = false;
   let recap = null; // „Podsumowanie roku” (recap.js)
@@ -607,7 +609,7 @@
   // ─────────────────────────────────────────────────────── ZAKŁADKI (dolne menu / pasek boczny)
   // Rysuje się tylko otwarta zakładka: ukryte sekcje nie mają szerokości (wykresy), a telefon ma mniej do policzenia.
   const TABS = {
-    home: { name: 'Przegląd', secs: ['sec-top', 'sec-records', 'sec-recent'], render: (s, f, t) => { if (recap) recap.syncMenu(); renderKpis(A.summary(s, f, t), s, f, t); renderTops(s); renderRecords(s, f, t); renderRecent(); } },
+    home: { name: 'Przegląd', secs: ['sec-top', 'sec-records', 'sec-recent'], render: (s, f, t) => { if (recap) recap.syncMenu(); if (nowUi) nowUi.sync(); renderKpis(A.summary(s, f, t), s, f, t); renderTops(s); renderRecords(s, f, t); renderRecent(); } },
     discover: { name: 'Odkrycia', lead: 'Co nowego wpadło Ci w ucho i co z tego zostało', secs: ['sec-discover', 'sec-kept', 'sec-gaps', 'sec-obsess'], render: (s, f, t) => { renderDiscover(s, f, t); renderKept(); renderGaps(); renderObsess(s); } },
     habits: { name: 'Nawyki', lead: 'Jak, kiedy i gdzie słuchasz', secs: ['sec-when', 'sec-cal', 'sec-habits', 'sec-albums', 'sec-trips'], render: (s) => { renderWhen(s); if (daysUi) daysUi.renderCalendar(); renderHabits(s); renderAlbums(s); renderTrips(); } },
     time: { name: 'W czasie', lead: 'Jak zmienia się Twoja topka', secs: ['sec-time'], render: renderTime },
@@ -625,6 +627,7 @@
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     document.getElementById('hero').classList.toggle('hidden', !home);
+    if (!home) document.getElementById('now-strip').classList.add('hidden');
     document.getElementById('kpi-row').classList.toggle('hidden', !home);
     document.getElementById('page-head').classList.toggle('hidden', home);
     document.getElementById('page-title').textContent = tab.name;
@@ -1487,7 +1490,7 @@
           <span class="item-kicker">Wykonawca</span>
           <h3 class="artist-name">${esc(details.artist)}</h3>
           <span class="item-lead">${pos ? `<b>#${pos}</b> w Twojej topce ${periodName()}` : `Nie słuchany ${periodName()}`}</span>
-          ${listenLink('artist', { name: details.artist }, { text: true })}
+          <span class="item-actions">${listenLink('artist', { name: details.artist }, { text: true })}<button type="button" class="listen-btn listen-btn--text listen-btn--soft" data-share-artist><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg><span>Obrazek</span></button></span>
         </div>
       </div>
       <dl class="stats">
@@ -1570,6 +1573,41 @@
   }
 
 
+  // ─────────────────────────────────────────────────────── OBRAZEK WYKONAWCY
+  let shareJob = 0, shareFile = null; // plik musi być gotowy przed stuknięciem „Wyślij” (tego wymaga iPhone)
+  async function openShare() {
+    const P = window.SpotiPoster, name = state.artist, mine = ++shareJob;
+    const d = A.artistDetails(state.rows, name);
+    if (!d.first) return;
+    const prof = A.artistProfile(state.rows, name, { sortBy: 'ms' });
+    const box = document.getElementById('share-poster'), btn = document.getElementById('share-send');
+    if (shareFile) URL.revokeObjectURL(shareFile.url);
+    shareFile = null;
+    box.innerHTML = '<span class="spinner" aria-hidden="true"></span>';
+    btn.disabled = true;
+    btn.textContent = P.canShare() ? 'Wyślij obrazek' : 'Pobierz obrazek';
+    document.getElementById('share-status').textContent = '';
+    openDialog('share-panel');
+    const photo = await P.loadPhoto(artistUrl(name));
+    const tracks = prof.tracks.slice().sort((a, b) => b.plays - a.plays);
+    const canvas = P.drawArtist({
+      name: d.artist, est: state.rows.some((r) => r.est && r.artist === d.artist), minutes: minutes(d.ms), plays: d.plays,
+      playsLabel: plural(d.plays, 'odtworzenie', 'odtworzenia', 'odtworzeń'), since: new Date(d.first).getFullYear(),
+      best: P.bestRank(prof.years), tracks: tracks.slice(0, 3)
+    }, photo, { nf });
+    const file = await P.toFile(canvas, `${name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'wykonawca'}.png`);
+    if (mine !== shareJob || !file) return;
+    shareFile = file;
+    box.innerHTML = `<img src="${file.url}" alt="Obrazek: ${esc(d.artist)}">`;
+    btn.disabled = false;
+  }
+  function wireShare() {
+    document.getElementById('artist-top').addEventListener('click', (e) => { if (e.target.closest('[data-share-artist]')) openShare(); });
+    document.getElementById('share-send').addEventListener('click', async () => {
+      if (shareFile && await window.SpotiPoster.send(shareFile)) document.getElementById('share-status').textContent = 'Obrazek zapisany w pobranych.';
+    });
+  }
+
   // ─────────────────────────────────────────────────────── KARTA UTWORU / ALBUMU
   /** Klik w utwór/album (wiersz z data-item) otwiera jego kartę. Zwraca true, gdy obsłużono. */
   function pickItem(e) {
@@ -1613,6 +1651,13 @@
     return `<p class="album-line">${text}</p>`;
   }
   let itemCache = { rows: null, key: '', d: null };
+  /** „Co po czym”: co zwykle leci zaraz po tym utworze (I.playedAfter). */
+  function afterHtml(a) {
+    if (!a.list.length && a.again < 2) return '';
+    const times = (n) => `${nf.format(n)} razy`;
+    return `<div class="block-head"><h4 class="sub-title">Co po nim włączasz</h4>${a.again >= 2 ? `<span class="section-hint">jeszcze raz to samo: ${times(a.again)}</span>` : ''}</div>
+      ${a.list.length ? `<ol class="tracklist">${a.list.map((it, i) => pickedTrackRow(it, i, esc(it.artist), `${times(it.times)} <small>${Math.max(1, Math.round((it.times / a.total) * 100))}% przypadków</small>`)).join('')}</ol>` : ''}`;
+  }
   function renderItem(fresh) {
     const box = document.getElementById('item-card');
     const { kind, key } = state.item;
@@ -1635,6 +1680,8 @@
     tintSheet(coverUrl(d.artist, d.album), title);
     const skipPct = d.plays + d.skips ? Math.round((d.skips / (d.plays + d.skips)) * 100) : 0;
     const life = kind === 'track' ? I.lifeCurve(d.rows, state.rows[state.rows.length - 1].t) : null;
+    if (kind === 'track' && !itemCache.after) itemCache.after = I.playedAfter(state.rows, key);
+    const after = kind === 'track' ? itemCache.after : null;
     box.innerHTML = `
       <div class="item-head">
         ${coverAvatar(title, d.artist, d.album, 'avatar--item')}
@@ -1656,6 +1703,7 @@
         ${stat('Pominięcia', `${skipPct}%`, d.skipKnown ? `przewinięte: ${nf.format(d.skipFwd)} z ${nf.format(d.skipKnown)}` : `${nf.format(d.skips)} poniżej 30 s`)}
       </dl>
       ${kind === 'track' ? lifeHtml(life) : albumLine(d.rows)}
+      ${after ? afterHtml(after) : ''}
       <div class="block-head"><h4 class="sub-title">Słuchanie w czasie</h4>
         <div class="seg seg--sm" id="item-unit" role="group" aria-label="Agregacja"><button type="button" data-unit="day">Dni</button><button type="button" data-unit="week">Tyg.</button><button type="button" data-unit="month">Mies.</button></div></div>
       <div id="item-chart"></div>
@@ -2254,7 +2302,7 @@
     });
     document.getElementById('btn-random-play').addEventListener('click', () => { closeMenu(); playRandomFromHistory(); });
     document.addEventListener('click', (e) => { if (!menu.contains(e.target) && e.target !== btn) closeMenu(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!document.getElementById('order-dialog').classList.contains('hidden')) closeOrder(); else if (!menu.classList.contains('hidden')) { closeMenu(); btn.focus(); } else if (sheetOpen()) closeSheet(); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!document.getElementById('order-dialog').classList.contains('hidden')) closeOrder(); else if (!menu.classList.contains('hidden')) { closeMenu(); btn.focus(); } else if (sheetOpen() && !DIALOGS.some(dialogOpen)) closeSheet(); } });
   }
 
   // ─────────────────────────────────────────────────────── KARTA WYKONAWCY NA WIERZCHU
@@ -2290,6 +2338,7 @@
     const sheet = document.getElementById('artist-sheet');
     if (!fromHistory && sheetPushed) { sheetPushed = false; history.back(); return; } // popstate zamknie
     sheetPushed = false;
+    closeDialog('share-panel');
     sheet.classList.remove('is-open');
     document.body.classList.remove('sheet-open');
     const done = () => {
@@ -2800,6 +2849,7 @@
     wireProfile();
     wireRange();
     wireItem();
+    wireShare();
     wireFriend();
     wireCompare();
     wireInteractive();
@@ -3019,7 +3069,7 @@
   }
 
   // ─────────────────────────────────────────────────────── OKNA NA WIERZCHU (Spotify, GitHub)
-  const DIALOGS = ['player-panel', 'cloud-panel', 'data-panel'];
+  const DIALOGS = ['player-panel', 'cloud-panel', 'data-panel', 'share-panel'];
   const dialogOpen = (id) => document.getElementById(id).classList.contains('is-open');
   let dialogBack = null; // co miało fokus przed otwarciem
   function openDialog(id) {
@@ -3198,6 +3248,7 @@
   async function playerLogin() {
     const P = window.SpotiPlayer;
     if (!P) return;
+    try { localStorage.setItem(NOW_SLOT_KEY, String(state.slot)); } catch { /* ignoruj */ }
     setPlayerMsg('Przekierowuję do Spotify…');
     try { await P.login(); } catch (err) { setPlayerMsg(err.message || 'Nie udało się rozpocząć logowania.', true); }
   }
@@ -3213,6 +3264,7 @@
     window.SpotiPlayer && window.SpotiPlayer.disconnect();
     state.playerWho = null;
     state.playerDevices = null;
+    if (nowUi) nowUi.ask();
     setPlayerMsg('Rozłączono.');
     renderPlayer();
   }
@@ -3536,6 +3588,13 @@
     document.getElementById('btn-recap').addEventListener('click', () => { closeMenu(); recap.open(); });
     daysUi = window.SpotiDaysUi.create(kit);
     searchUi = window.SpotiSearch.create(kit);
+    if (window.SpotiPlayer) nowUi = window.SpotiNow.create({
+      rows: kit.rows, nf, esc, player: window.SpotiPlayer,
+      // Logowanie należy do jednej osoby, więc na cudzym koncie paska nie ma.
+      active: () => state.tab === 'home' && state.profile !== null && state.slot === Number(localStorage.getItem(NOW_SLOT_KEY) || 1),
+      openTrack: (key) => openItem('track', key),
+      openArtist: (name) => selectArtist(name, true)
+    });
     wireTabs();
     wireCloud();
     wireDialogs();

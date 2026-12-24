@@ -375,7 +375,30 @@
     return { total: all.length, missing: all.filter((t) => !heard.has(baseTitle(t))) };
   }
 
-  const API = { calibrateLive, keptDiscoveries, lifeCurve, typicalHitLife, skipMoments, albumHabits, trips, raceTurns, matchmaker, whoWasFirst, baseTitle, favouriteAlbums, missingTracks };
+  /**
+   * „Co po czym”: utwory włączane zaraz po danym (przerwa do gap ms). Przewinięcia pomijamy, powtórki tego samego
+   * utworu liczymy osobno (again). total = ile razy cokolwiek po nim poleciało. Czas wiersza to koniec odsłuchu.
+   */
+  function playedAfter(rows, key, { limit = 3, minTimes = 2, gap = 10 * 60_000 } = {}) {
+    const next = new Map();
+    let total = 0, again = 0;
+    for (let i = 0; i < rows.length; i++) {
+      if (!isPlay(rows[i]) || A.trackKey(rows[i]) !== key) continue;
+      let j = i + 1;
+      while (j < rows.length && !isPlay(rows[j])) j++;
+      const r = rows[j];
+      if (!r || r.t - r.ms - rows[i].t > gap) continue;
+      total++;
+      const k = A.trackKey(r);
+      if (k === key) { again++; continue; }
+      const e = next.get(k);
+      if (e) e.times++; else next.set(k, { key: k, name: r.track, artist: r.artist, album: r.album, uri: r.uri, times: 1 });
+    }
+    const list = [...next.values()].filter((e) => e.times >= minTimes).sort((a, b) => b.times - a.times || (a.name < b.name ? -1 : 1)).slice(0, limit);
+    return { total, again, list };
+  }
+
+  const API = { playedAfter, calibrateLive, keptDiscoveries, lifeCurve, typicalHitLife, skipMoments, albumHabits, trips, raceTurns, matchmaker, whoWasFirst, baseTitle, favouriteAlbums, missingTracks };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiInsights = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
