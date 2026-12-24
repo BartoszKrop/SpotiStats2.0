@@ -128,7 +128,7 @@
     const maxLabels = Math.max(2, Math.floor(w / 90));
     const every = Math.max(1, Math.ceil(n / maxLabels));
     for (let i = 0; i < n; i += every) {
-      const t = el('text', { x: x(i), y: height - 8, 'text-anchor': i === 0 && n > 1 && !(bars && band > 40) ? 'start' : 'middle', class: 'chart-tick' }, grid);
+      const t = el('text', { x: x(i), y: height - 8, 'text-anchor': i === 0 && n > 1 && !(bars && band > 40) ? 'start' : !bars && n > 1 && width - x(i) < 28 ? 'end' : 'middle', class: 'chart-tick' }, grid);
       t.textContent = axisLabel(buckets[i], unit, multiYear);
     }
 
