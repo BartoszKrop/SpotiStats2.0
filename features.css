@@ -1,4 +1,4 @@
-/* SpotiStats — wygląd osobnych funkcji: podsumowanie roku (recap.js), dni (days-ui.js). Zmienne i przyciski są w styles.css. */
+/* SpotiStats — wygląd osobnych funkcji: podsumowanie roku (recap.js), dni (days-ui.js), wyszukiwarka (search.js). Zmienne i przyciski są w styles.css. */
 
 .recap-card { gap: 0.9rem; }
 .recap-open { display: flex; align-items: center; gap: 1rem; width: 100%; border: none; background: transparent; padding: 0; text-align: left; cursor: pointer; }
@@ -132,3 +132,23 @@ body.recap-on { overflow: hidden; }
 .cal-name { font-size: 1rem; font-weight: 700; }
 .cal-name::first-letter { text-transform: uppercase; }
 @media (min-width: 901px) { .cal { --gap: 3px; max-width: 760px; } .cal-key { max-width: 760px; } .cal i { border-radius: 3px; } }
+
+/* ══ Wyszukiwarka (search.js) ══ */
+body.search-on { overflow: hidden; }
+.search-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 0.5rem; flex: none; border: none; border-radius: 999px; background: #212121; color: var(--text-2); font-size: 0.85rem; font-weight: 700; padding: 0.5rem 1rem 0.5rem 0.8rem; cursor: pointer; }
+.search-btn:hover { background: var(--elev); color: var(--text); }
+.search-btn .ico { width: 1.1rem; height: 1.1rem; }
+.search-panel { width: min(640px, 100%); height: min(760px, calc(100vh - 4rem)); }
+.search-panel .search-input { flex: 1; min-width: 0; height: 44px; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.search-input::-webkit-search-decoration { display: none; }
+.search-body { flex: 1; padding: 1rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); }
+.search-group + .search-group { margin-top: 1.4rem; }
+.track-row.search-row { grid-template-columns: 44px minmax(0, 1fr) auto; margin-inline: -0.4rem; padding-inline: 0.4rem; }
+.search-row .avatar--cover { width: 44px; height: 44px; }
+.search-row .avatar--round { border-radius: 50%; }
+@media (max-width: 900px) {
+  .search-panel { height: 100%; padding-top: env(safe-area-inset-top); }
+  .search-btn { margin-left: 0; width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .search-btn span { display: none; }
+  .search-body { padding-inline: 1rem; }
+}

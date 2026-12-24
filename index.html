@@ -15,7 +15,7 @@
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
     <link rel="stylesheet" href="./styles.css?v=39" />
-    <link rel="stylesheet" href="./features.css?v=43" />
+    <link rel="stylesheet" href="./features.css?v=44" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -169,6 +169,7 @@
               <button class="chip" data-range="custom" type="button" aria-haspopup="dialog"><span class="lbl-long">Zakres</span><span class="lbl-short">Zakres</span></button>
               <button class="chip" data-range="all" type="button"><span class="lbl-long">Cały czas</span><span class="lbl-short">Całość</span></button>
             </div>
+            <button type="button" id="btn-search" class="search-btn" aria-haspopup="dialog" title="Szukaj"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span>Szukaj</span></button>
             <div class="seg sort-group only-desktop" aria-label="Sortuj według" role="group">
               <button data-sort="ms" type="button">Minuty</button>
               <button data-sort="plays" type="button">Odtworzenia</button>
@@ -610,6 +611,18 @@
       </div>
     </div>
 
+    <!-- ─── WYSZUKIWARKA ─────────────────────────────────── -->
+    <div id="search" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Szukaj w historii">
+      <div class="sheet__backdrop" data-search-close></div>
+      <div class="sheet__panel search-panel">
+        <div class="sheet__bar">
+          <button type="button" class="icon-btn" data-search-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span class="sr-only">Zamknij</span></button>
+          <input id="search-input" class="field-input search-input" type="search" placeholder="Wykonawca, utwór lub album" aria-label="Szukaj wykonawcy, utworu lub albumu" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+        </div>
+        <div id="search-body" class="sheet__body search-body" aria-live="polite"></div>
+      </div>
+    </div>
+
     <!-- ─── KARTA WYKONAWCY (na wierzchu) ─────────────────── -->
     <div id="artist-sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Wykonawca">
       <div class="sheet__backdrop" data-sheet-close></div>
@@ -670,6 +683,7 @@
     <script src="./days.js?v=43"></script>
     <script src="./recap.js?v=41"></script>
     <script src="./days-ui.js?v=43"></script>
-    <script src="./app.js?v=43"></script>
+    <script src="./search.js?v=44"></script>
+    <script src="./app.js?v=44"></script>
   </body>
 </html>
