@@ -194,12 +194,17 @@
   // ────────────────────────────────────────────────────────── TOPKI
 
   /** Ten sam utwór bywa pod kilkoma URI (singiel i album) — łączymy po nazwie i wykonawcy. */
-  const trackKey = (r) => `${r.track.toLowerCase()}\u0000${r.artist}`;
+  // Klucz liczy się raz na odsłuch i jest wspólnym napisem dla wszystkich odsłuchów utworu: przy stu tysiącach
+  // wierszy to różnica kilku sekund na telefonie. Symbol nie trafia do zapisu (IndexedDB, JSON).
+  const TRACK_KEY = Symbol('track'), ALBUM_KEY = Symbol('album');
+  const shared = new Map();
+  const share = (k) => { const s = shared.get(k); if (s !== undefined) return s; shared.set(k, k); return k; };
+  const trackKey = (r) => r[TRACK_KEY] || (r[TRACK_KEY] = share(`${r.track.toLowerCase()}\u0000${r.artist}`));
 
   const KEYERS = {
     artist: (r) => r.artist,
     track: trackKey,
-    album: (r) => `${r.album}\u0000${r.artist}`
+    album: (r) => r[ALBUM_KEY] || (r[ALBUM_KEY] = share(`${r.album}\u0000${r.artist}`))
   };
 
   function aggregate(rows, kind) {
@@ -236,7 +241,10 @@
     return limit ? list.slice(0, limit) : list.slice();
   }
 
-  function summary(rows, from, to) {
+  const countsCache = new WeakMap();
+  function counts(rows) {
+    let c = countsCache.get(rows);
+    if (c) return c;
     let ms = 0, plays = 0;
     const artists = new Set(), tracks = new Set(), albums = new Set();
     for (const r of rows) {
@@ -246,8 +254,14 @@
       tracks.add(trackKey(r));
       if (r.album) albums.add(KEYERS.album(r));
     }
+    c = { ms, plays, artists: artists.size, tracks: tracks.size, albums: albums.size };
+    countsCache.set(rows, c);
+    return c;
+  }
+  function summary(rows, from, to) {
+    const c = counts(rows);
     const days = Math.max(1, Math.round((to - from) / DAY_MS));
-    return { ms, plays, artists: artists.size, tracks: tracks.size, albums: albums.size, minutesPerDay: ms / 60_000 / days };
+    return { ...c, minutesPerDay: c.ms / 60_000 / days };
   }
 
   // ────────────────────────────────────────────────────────── OSIE CZASU

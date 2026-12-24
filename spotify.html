@@ -9,7 +9,7 @@
     <link rel="icon" href="./ikony/icon.svg" type="image/svg+xml" />
     <link rel="icon" href="./ikony/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="./ikony/apple-touch-icon.png?v=2" />
-    <link rel="stylesheet" href="./styles.css?v=30" />
+    <link rel="stylesheet" href="./styles.css?v=40" />
   </head>
   <body>
     <nav class="topbar">
@@ -22,7 +22,7 @@
 
     <main class="setup">
       <h1 class="setup-title" id="title">Automatyczne dociąganie odsłuchów</h1>
-      <p class="setup-lead" id="lead">Co godzinę GitHub Actions pyta Spotify o ostatnie 50 utworów każdego podłączonego konta i dopisuje nowe do gałęzi <code>dane</code>. Strona łączy je z eksportem.</p>
+      <p class="setup-lead" id="lead">Nowe odsłuchy z podłączonych kont dopisują się same co godzinę i łączą z eksportem.</p>
 
       <!-- Znajomy: tylko logowanie -->
       <section class="card hidden" id="friend-card">
@@ -53,8 +53,9 @@
         <table class="slot-table hidden" id="slot-table"><tbody></tbody></table>
       </section>
 
-      <section class="card" id="owner-card">
-        <h2 class="card-title">Konfiguracja (jednorazowo, robi to właściciel)</h2>
+      <div id="owner-card" class="setup-folds">
+      <details class="card setup-fold" id="fold-config">
+        <summary><h2 class="card-title">Konfiguracja i ponowne logowanie</h2></summary>
         <ol class="setup-steps">
           <li>
             Na <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> kliknij <b>Create app</b>.
@@ -78,14 +79,17 @@
           </li>
           <li>Po powrocie pojawi się kod do wklejenia w <b>Run workflow</b>.</li>
         </ol>
-        <h3 class="sub-title">Dodanie znajomego (konta 2–5)</h3>
+      </details>
+      <details class="card setup-fold">
+        <summary><h2 class="card-title">Dodaj znajomego</h2></summary>
         <ol class="setup-steps">
           <li>W swojej aplikacji na developer.spotify.com → <b>User Management</b> dopisz imię i e-mail jego konta Spotify (limit Spotify: 5 osób łącznie z Tobą).</li>
           <li>Wyślij mu link <code id="friend-link-example">spotify.html?konto=2</code> (numer = wolne miejsce). Zaloguje się i odeśle Ci kod.</li>
           <li>Wklej kod w <a class="actions-link" target="_blank" rel="noopener">Run workflow</a>, wybierz to samo konto i wpisz jego imię.</li>
         </ol>
         <p class="setup-note">Odłączenie: Run workflow → wybierz konto → zaznacz „Odłącz to konto”. Logowanie wygasa po ok. 6 miesiącach — strona statystyk przypomni.</p>
-      </section>
+      </details>
+      </div>
     </main>
 
     <script src="./crypt.js?v=1"></script>
@@ -194,17 +198,19 @@
         function describe(a) {
           if (!a.connectedAt) return '<span style="color:var(--text-3)">wolne miejsce</span>';
           const left = Math.round(L.TOKEN_LIFETIME_DAYS - L.tokenAgeDays(a));
-          if (a.error === 'invalid_grant') return '🔴 logowanie wygasło — zaloguj ponownie i wklej nowy kod';
-          if (a.error) return `🟠 błąd: ${esc(a.error)}`;
-          return `🟢 ostatnia synchronizacja ${fmt(a.lastSync)}` + (left <= 14 ? ` · ⚠️ logowanie wygaśnie za ${Math.max(left, 0)} dni` : ` · ważne jeszcze ok. ${left} dni`);
+          if (a.error === 'invalid_grant') return '<span class="dot dot--bad"></span>Logowanie wygasło. Zaloguj się ponownie i wklej nowy kod.';
+          if (a.error) return `<span class="dot dot--warn"></span>Błąd: ${esc(a.error)}`;
+          return `<span class="dot${left <= 14 ? ' dot--warn' : ''}"></span>Działa, ostatnio ${fmt(a.lastSync)}<small>${left <= 14 ? `Logowanie wygaśnie za ${Math.max(left, 0)} dni` : `Logowanie ważne jeszcze ok. ${left} dni`}</small>`;
         }
 
         // Stan kont jest zaszyfrowany — odczytamy go kluczem zapamiętanym po wpisaniu hasła na stronie statystyk.
         L.loadConfig().catch(() => null).then((config) => L.restoreKey(config)).then(() => L.loadAccounts()).then((accounts) => {
           const any = accounts.some((a) => a.connectedAt);
-          if (!returned || !q.has('code')) $('status-text').textContent = any ? '' : '⚪ Jeszcze nikt nie jest podłączony. Wykonaj kroki poniżej.';
+          if (!returned || !q.has('code')) $('status-text').textContent = any ? '' : 'Jeszcze nikt nie jest podłączony. Wykonaj kroki poniżej.';
           else $('status-text').textContent = 'Zalogowano w Spotify — przekaż kod (karta wyżej).';
-          $('slot-table').querySelector('tbody').innerHTML = accounts.map((a) =>
+          const own = accounts.find((a) => a.slot === 1);
+          if (!own || !own.connectedAt || own.error) $('fold-config').open = true; // trzeba coś zrobić, więc instrukcja od razu widoczna
+          $('slot-table').querySelector('tbody').innerHTML = accounts.filter((a) => a.connectedAt || !any).map((a) =>
             `<tr><td>${a.slot}</td><td><b>${esc(a.name || (a.connectedAt ? (a.slot === 1 ? 'Ty' : `Konto ${a.slot}`) : '—'))}</b></td><td>${describe(a)}</td></tr>`).join('');
           $('slot-table').classList.remove('hidden');
         }).catch((err) => {

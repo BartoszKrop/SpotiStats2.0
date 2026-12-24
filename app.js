@@ -535,9 +535,9 @@
     state.rows = rows;
     const years = A.yearsIn(rows);
     if (!years.includes(state.year)) state.year = years[0];
-    document.getElementById('artist-list').innerHTML = A.allArtists(rows).map((a) => `<option value="${esc(a)}"></option>`).join('');
     state.visibleFor = '';
     render();
+    warmUp(rows);
   }
 
   function render() {
@@ -790,6 +790,8 @@
   }
 
   // ─────────────────────────────────────────────────────── REKORDY
+  /** Polska odmiana: plural(5, 'album', 'albumy', 'albumów'). */
+  const plural = (n, one, few, many) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
   const plWeeks = (n) => `${nf.format(n)} ${n === 1 ? 'tydzień' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'tygodnie' : 'tygodni'}`;
   const fmtWeek = (ms) => `tydzień od ${fmtDate(ms)}`;
   let recordsCache = { rows: null, from: null, to: null, sortBy: null, data: {} };
@@ -943,6 +945,20 @@
     if (!v) cache.set(rows, (v = make()));
     return v;
   }
+  const forgottenHits = (rows) => cached(forgotCache, rows, () => A.forgotten(rows, rows[rows.length - 1].t, { limit: 0 }));
+  const hitLife = (rows) => cached(hitLifeCache, rows, () => I.typicalHitLife(rows));
+  const keptOf = (rows) => cached(keptCache, rows, () => I.keptDiscoveries(rows));
+  const tripsOf = (rows) => cached(tripsCache, rows, () => I.trips(rows));
+  /** Po pokazaniu strony liczy w przerwach to, co i tak będzie potrzebne w innych zakładkach. Małe kawałki, żeby nic nie przycinało. */
+  function warmUp(rows) {
+    if (rows.length < 20_000) return;
+    const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 60);
+    const jobs = [];
+    for (let i = 0; i < rows.length; i += 8000) jobs.push(() => { for (const r of rows.slice(i, i + 8000)) { A.keyOf('track', r); A.keyOf('album', r); } });
+    for (const f of [forgottenHits, hitLife, keptOf, tripsOf]) jobs.push(() => f(rows));
+    const next = () => { if (state.rows !== rows || !jobs.length) return; jobs.shift()(); idle(next); };
+    setTimeout(() => idle(next), 700);
+  }
   function pickedTrackRow(it, i, sub, val) {
     return `<li class="track-row" data-artist="${esc(it.artist)}" data-item="track" data-key="${encodeURIComponent(it.key)}" tabindex="0" role="button" title="Szczegóły: ${esc(it.name)}">
       <span class="track-rank">${i + 1}</span>${coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, 'avatar--cover')}
@@ -955,7 +971,7 @@
     if (slice) lastObsessSlice = slice; else slice = lastObsessSlice;
     if (!slice) return;
     const obs = cached(obsessCache, slice, () => A.obsessions(slice, { limit: 0 }));
-    const old = cached(forgotCache, state.rows, () => A.forgotten(state.rows, state.rows[state.rows.length - 1].t, { limit: 0 }));
+    const old = forgottenHits(state.rows);
     const block = (list, which, row, empty) => (list.length
       ? `<ol class="tracklist">${list.slice(0, listLimit(which)).map(row).join('')}</ol>${moreButtons(which, list.length)}`
       : `<p class="no-data">${empty}</p>`);
@@ -965,7 +981,7 @@
     }, 'W tym okresie nic nie leciało aż tak w kółko.');
     document.getElementById('forgot-list').innerHTML = block(old.list, 'forgot', (f, i) => pickedTrackRow(f, i, `${esc(f.artist)} · ostatnio ${fmtDate(f.last)}`, `${nf.format(f.plays)} odtw.`),
       old.tooShort ? 'Twoja historia jest krótsza niż rok, więc nic nie zdążyło się jeszcze zapomnieć.' : 'Do wszystkich ulubionych wracałeś w ciągu ostatniego roku.');
-    const life = cached(hitLifeCache, state.rows, () => I.typicalHitLife(state.rows));
+    const life = hitLife(state.rows);
     const lifeEl = document.getElementById('obsess-life');
     lifeEl.classList.toggle('hidden', !life.days);
     if (life.days) lifeEl.innerHTML = `Hit trzyma Cię zwykle <b>${plSpan(life.days)}</b>, potem się nudzi <small>(mediana z ${nf.format(life.count)} utworów). Krzywą życia znajdziesz w karcie utworu.</small>`;
@@ -986,9 +1002,9 @@
   const keptCache = new WeakMap();
   function renderKept() {
     const el = document.getElementById('kept-body');
-    const k = cached(keptCache, state.rows, () => I.keptDiscoveries(state.rows));
+    const k = keptOf(state.rows);
     if (!k.years.length) { el.innerHTML = '<p class="no-data">Za krótka historia: odkrycie musi mieć co najmniej 4 miesiące.</p>'; return; }
-    const cur = k.years.find((y) => y.year === state.keptYear) || k.years[0];
+    const cur = k.years.find((y) => y.year === state.keptYear) || k.years.find((y) => y.found >= 5) || k.years[0];
     const total = k.years.reduce((s, y) => ({ found: s.found + y.found, kept: s.kept + y.kept.length }), { found: 0, kept: 0 });
     const row = (it, i, sub, val) => `<li class="track-row" data-artist="${esc(it.name)}" tabindex="0" role="button"><span class="track-rank">${i + 1}</span>${artistAvatar(it.name, 'avatar--cover avatar--round')}
       <span class="track-text"><span class="track-name">${esc(it.name)}</span><span class="track-sub">${sub}</span></span><span class="track-val">${val}</span></li>`;
@@ -998,7 +1014,7 @@
         <span>${y.year}</span><span class="kept-bar" aria-hidden="true"><i style="width:${(y.rate * 100).toFixed(1)}%"></i></span><span class="kept-val"><b>${pctOf(y.rate)}</b> ${nf.format(y.kept.length)} z ${nf.format(y.found)}</span></button>`).join('')}</div>
       <div class="duo"><div><h3 class="sub-title">Zostali z Tobą <small>odkryci w ${cur.year}</small></h3>${col(cur.kept, 'kept', (it, i) => row(it, i, `od ${fmtDate(it.first)}`, `${nf.format(minutes(it.laterMs))} min <small>po 3 mies.</small>`), 'Nikt nie został na dłużej.')}</div>
       <div><h3 class="sub-title">Szybko przeszło</h3>${col(cur.gone, 'gone', (it, i) => row(it, i, `ostatnio ${fmtDate(it.last)}`, `${nf.format(it.earlyPlays)} odtw. <small>na początku</small>`), 'Wszyscy zostali.')}</div></div>
-      ${k.waiting ? `<p class="hint">Na wynik czeka jeszcze ${nf.format(k.waiting)} świeżych odkryć.</p>` : ''}`;
+      ${k.waiting ? `<p class="hint">Jeszcze ${nf.format(k.waiting)} ${plural(k.waiting, 'świeże odkrycie czeka', 'świeże odkrycia czekają', 'świeżych odkryć czeka')} na wynik.</p>` : ''}`;
     enter(document.getElementById('sec-kept'), `${state.slot}|${cur.year}|${state.rows.length}`);
   }
 
@@ -1063,7 +1079,7 @@
     const col = (l, id, make, empty) => (l.length ? `<ol class="tracklist">${l.slice(0, listLimit(id)).map(make).join('')}</ol>${moreButtons(id, l.length)}` : `<p class="no-data">${empty}</p>`);
     el.innerHTML = `<div class="duo"><div><h3 class="sub-title">Słuchasz w całości</h3>${col(whole, 'alwhole', (a, i) => row(a, i, esc(a.artist), `${nf.format(a.runs)} ${a.runs === 1 ? 'raz' : 'razy'} <small>ciągiem</small>`), 'W tym okresie żaden album nie leci u Ciebie ciągiem.')}</div>
       <div><h3 class="sub-title">Dla dwóch utworów</h3>${col(few, 'alfew', (a, i) => row(a, i, a.top.map((t) => esc(t.name)).join(', '), `${pctOf(a.topShare)} <small>odtworzeń</small>`), 'Nie ma albumu, który trzymałby się na dwóch utworach.')}</div></div>
-      <p class="hint">Sprawdzone albumy: ${nf.format(list.length)}. Reszta (${nf.format(of('mix').length)}) jest pośrodku: różne utwory, ale nie po kolei.</p>`;
+      <p class="hint">Sprawdzone albumy: ${nf.format(list.length)}${of('mix').length ? `, z czego pośrodku: ${nf.format(of('mix').length)} (różne utwory, ale nie po kolei)` : ''}.</p>`;
     enter(document.getElementById('sec-albums'), dataSig());
   }
 
@@ -1074,8 +1090,9 @@
     <label for="reimport-files" class="btn btn--primary btn--sm">Wybierz plik eksportu</label></div>`;
   function renderTrips() {
     const el = document.getElementById('trips-body');
-    const t = cached(tripsCache, state.rows, () => I.trips(state.rows));
-    if (!t.known) { el.innerHTML = REUPLOAD; return; }
+    const t = tripsOf(state.rows);
+    if (!t.known) { // o ponowne wgranie prosi już sekcja „Przewijanie i urządzenia”, chyba że jest ukryta
+      el.innerHTML = getHidden().has('sec-habits') ? REUPLOAD : '<p class="no-data">Obecny eksport nie zawiera krajów. Wyjazdy pojawią się tu po ponownym wgraniu pełnego eksportu.</p>'; return; }
     if (!t.list.length) { el.innerHTML = '<p class="no-data">Nie widać żadnego wyjazdu za granicę z muzyką.</p>'; return; }
     const open = new Set([...el.querySelectorAll('details[open]')].map((d) => d.dataset.trip));
     el.innerHTML = `<div class="folds">${t.list.slice(0, listLimit('trips')).map((x) => `<details class="fold" data-trip="${x.from}"${open.has(String(x.from)) ? ' open' : ''}><summary><span class="fold-flag" aria-hidden="true">${flagOf(x.cc)}</span>
@@ -1110,15 +1127,31 @@
   }
   const habitsCache = new WeakMap();
   const extrasCache = new WeakMap();
+  const olderCache = new WeakMap();
+  const hasExtras = (r) => r.skip !== undefined || Boolean(r.plat || r.cc);
+  function olderHabits(slice) {
+    if (slice.some(hasExtras)) return null;
+    const rows = state.rows;
+    let i = rows.length - 1;
+    while (i >= 0 && !hasExtras(rows[i])) i--;
+    if (i < 0) return null;
+    const { from, to } = currentBounds();
+    if (rows[i].t >= from) return null; // eksport jest nowszy niż ten okres, więc to po prostu pusty okres w historii
+    const end = rows[i].t + 1;
+    return { rows: A.sliceRange(rows, end - (to - from), end), from: end - (to - from), to: end };
+  }
   let lastHabitsSlice = null;
   function renderHabits(slice) {
     if (slice) lastHabitsSlice = slice; else slice = lastHabitsSlice;
     if (!slice) return;
     const el = document.getElementById('habits-body');
+    // Automat nie zna przewinięć, urządzeń ani krajów. Dla świeżego okresu pokazujemy więc ostatni równie długi z eksportu.
+    const older = cached(olderCache, slice, () => ({ v: olderHabits(slice) })).v;
+    if (older) slice = older.rows;
     const h = cached(habitsCache, slice, () => ({ skip: A.skipStats(slice), plat: A.breakdown(slice, 'plat'), cc: A.breakdown(slice, 'cc'), when: I.skipMoments(slice, state.rows), top: {} }));
     const known = Math.max(h.skip.known, h.plat.known, h.cc.known);
     if (!known) {
-      const any = cached(extrasCache, state.rows, () => ({ v: state.rows.some((r) => r.skip !== undefined || r.plat || r.cc) })).v;
+      const any = cached(extrasCache, state.rows, () => ({ v: state.rows.some(hasExtras) })).v;
       el.innerHTML = any
         ? '<p class="no-data">W tym okresie nie ma odsłuchów z eksportu, a automat nie zapisuje przewinięć, urządzeń ani krajów. Wybierz wcześniejszy okres albo dodaj nowszy eksport.</p>'
         : `<div class="habits-empty"><p><b>Wgraj ponownie pełny eksport ze Spotify.</b> Obecny zapis nie zawiera przewinięć, urządzeń ani krajów. Odsłuchy się nie zdublują, dojdą tylko brakujące informacje. Potem wybierz „Zapisz na GitHubie” w menu ⋯, żeby były na każdym urządzeniu.</p>
@@ -1136,7 +1169,7 @@
     }).join('');
     const none = '<p class="no-data">Brak tych danych w tym okresie.</p>';
     const seg = [['track', 'Utwory'], ['artist', 'Wykonawcy']].map(([k, l]) => `<button type="button" data-skip-kind="${k}" class="${k === kind ? 'is-active' : ''}" aria-pressed="${k === kind}">${l}</button>`).join('');
-    el.innerHTML = `<div class="duo">
+    el.innerHTML = `${older ? `<p class="habits-older"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>Dane z okresu <b>${fmtSpan(older.from, older.to)}</b>, bo tam kończy się Twój eksport. Automat nie zapisuje przewinięć, urządzeń ani krajów.</span></p>` : ''}<div class="duo">
         <div>
           <h3 class="sub-title">Przewijanie</h3>
           ${h.skip.known ? `<p class="habits-big"><b>${pctOf(h.skip.skipped / h.skip.known)}</b> odsłuchów przewijasz przed końcem <small>${nf.format(h.skip.skipped)} z ${nf.format(h.skip.known)}</small></p>
@@ -1148,7 +1181,7 @@
           <h3 class="sub-title sub-title--next">Kraje</h3>${h.cc.known ? shareBars(h.cc.list, countryName) : none}
         </div>
       </div>
-      <p class="hint habits-note">${known < slice.length ? `Dane z eksportu: ${nf.format(known)} z ${nf.format(slice.length)} odsłuchów w tym okresie. Automat ich nie zapisuje. ` : ''}Ranking przewijanych obejmuje pozycje z co najmniej 5 odsłuchami i 3 przewinięciami. Udziały urządzeń i krajów liczymy z czasu słuchania.</p>`;
+      <p class="hint habits-note">${!older && known < slice.length ? `Dane z eksportu: ${nf.format(known)} z ${nf.format(slice.length)} odsłuchów w tym okresie. Automat ich nie zapisuje. ` : ''}Ranking przewijanych obejmuje pozycje z co najmniej 5 odsłuchami i 3 przewinięciami. Udziały urządzeń i krajów liczymy z czasu słuchania.</p>`;
     enter(document.getElementById('sec-habits'), dataSig());
   }
 
@@ -1882,7 +1915,7 @@
     const ups = c.b.filter((e) => e.status === 'up').length;
     body.innerHTML = `
       <div class="cmp-totals">${total('Minuty', minutes(sa.ms), minutes(sb.ms))}${total('Odtworzenia', sa.plays, sb.plays)}${total('Wykonawcy', sa.artists, sb.artists)}</div>
-      <p class="cmp-verdict">W Top ${c.b.length}: <b>${ups}</b> w górę · <b>${c.entered.length}</b> spoza poprzedniej topki (w tym ${fresh} całkiem nowych) · <b>${c.dropped.length}</b> wypada</p>
+      <p class="cmp-verdict">W Top ${c.b.length}: <b>${ups}</b> w górę · <b>${c.entered.length}</b> spoza poprzedniej topki${fresh ? ` (w tym ${fresh} ${plural(fresh, 'całkiem nowy', 'całkiem nowe', 'całkiem nowych')})` : ''} · <b>${c.dropped.length}</b> wypada</p>
       <div class="cmp-cols">${col(c.a, 'a', na)}${col(c.b, 'b', nb)}</div>${moreButtons('compare', Math.max(c.a.length, c.b.length))}`;
     enter(body, `${dataSig()}|${ids.a}|${ids.b}|${cmp.kind}|${ba.from}|${bb.from}`);
   }
