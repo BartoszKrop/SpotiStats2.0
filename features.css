@@ -199,3 +199,59 @@ body.search-on { overflow: hidden; }
   .search-btn span { display: none; }
   .search-body { padding-inline: 1rem; }
 }
+
+/* ══ Półka z albumami (music-ui.js) ══ */
+.pane-albums > .seg { margin-bottom: 1rem; }
+#sec-top[data-albums='shelf'] #top-albums, #sec-top[data-albums='list'] #album-shelf { display: none; }
+.shelves { display: flex; flex-direction: column; gap: 1.1rem; }
+.shelf { display: flex; align-items: flex-end; gap: 2px; height: 218px; border-bottom: 12px solid #4a3222; box-shadow: 0 5px 0 #2b1c12; margin-bottom: 5px; }
+.spine { position: relative; flex: var(--w) 1 0; min-width: 0; height: calc(200px - var(--dip) * 5px); padding: 0.6rem 0; border: none; border-radius: 2px 2px 0 0; overflow: hidden; background: hsl(var(--h) 50% 34%); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.18s; }
+.spine img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.spine.has-img::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); }
+.spine span { position: relative; z-index: 1; writing-mode: vertical-rl; max-height: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.82rem; font-weight: 700; line-height: 1.15; }
+.spine:active { transform: translateY(-6px); }
+@media (hover: hover) { .spine:hover { transform: translateY(-8px); } }
+.sleeve { flex: none; width: 132px; padding: 0 5px 6px; border: none; background: transparent; color: var(--text); text-align: left; cursor: pointer; display: flex; flex-direction: column; min-width: 0; }
+.sleeve .sleeve__img { width: 122px; height: 122px; border-radius: 4px; margin-bottom: 0.4rem; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6); font-size: 1.6rem; }
+.sleeve__name, .sleeve__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.84rem; line-height: 1.35; }
+.sleeve__name { font-weight: 700; }
+.sleeve__sub { color: var(--text-2); font-size: 0.8rem; }
+.sleeve.is-out .sleeve__img { animation: sleeve-out 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes sleeve-out { from { transform: translateY(40px) scaleX(0.3); opacity: 0.4; } }
+
+/* ══ Gatunki i dekady ══ */
+.genres { display: flex; flex-direction: column; }
+.genre > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 0.75rem; align-items: baseline; padding: 0.55rem 0; cursor: pointer; list-style: none; }
+.genre > summary::-webkit-details-marker { display: none; }
+.genre__name { font-weight: 700; font-size: 0.95rem; }
+.genre__val { font-size: 0.85rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.genre__val b { color: var(--text); margin-right: 0.35rem; }
+.genre__bar { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: var(--elev); overflow: hidden; }
+.genre__bar i { display: block; height: 100%; border-radius: 5px; background: #6f6f6f; }
+.genre.is-top .genre__bar i { background: var(--green); }
+.genre > .tracklist { padding-bottom: 0.7rem; }
+.decades { display: flex; gap: 6px; height: 190px; margin: 0.9rem 0 1.3rem; }
+.decades button { flex: 1; min-width: 0; max-width: 110px; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0; border: none; background: transparent; color: var(--text-2); font-size: 0.82rem; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; }
+.decades button:disabled { cursor: default; color: var(--text-3); }
+.decades__val { min-height: 1.2em; }
+.decades__bar { flex: 1; width: 100%; display: flex; align-items: flex-end; border-bottom: 2px solid var(--elev); }
+.decades__bar i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: #4a4a4a; }
+.decades .is-active { color: var(--text); }
+.decades .is-active i { background: #9a9a9a; }
+.decades .is-peak i { background: var(--green-dark); }
+.decades .is-peak.is-active i { background: var(--green); }
+
+/* ══ Sesje ══ */
+.stats--sessions { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 1.2rem; }
+
+/* ══ Wspólne pole ze znajomym ══ */
+.venn { position: relative; width: min(440px, calc(100% + 1.5rem)); margin: 0.2rem -0.75rem 0.4rem; aspect-ratio: 390 / 270; }
+.venn svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.venn__l { fill: #0f5a2b; } .venn__r { fill: #1c3f86; } .venn__m { fill: #f4f4f4; }
+.venn__who { position: absolute; top: 11%; width: 30%; text-align: center; font-size: 1rem; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.venn__who--l { left: 11%; } .venn__who--r { right: 11%; }
+.venn__a { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); width: 27%; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; font-size: 0.74rem; font-weight: 700; line-height: 1.1; text-align: center; cursor: pointer; }
+.venn__a > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.venn__a .avatar { width: var(--s); height: var(--s); border-radius: 50%; font-size: calc(var(--s) * 0.34); }
+.venn__both { color: #111; } .venn__both .avatar { color: #fff; }
+.venn__a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 8px; }

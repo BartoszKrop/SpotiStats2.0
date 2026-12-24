@@ -78,6 +78,7 @@
     accounts: null, // z konta.json (null = jeszcze nie wczytane / brak sieci)
     liveCache: new Map(), // slot -> znormalizowane wiersze z automatu
     images: new Map(), // nazwa wykonawcy małymi literami -> url zdjęcia (z automatu)
+    music: { albumy: {}, wykonawcy: {} }, // lata wydania i gatunki (muzyka.json)
     covers: new Map(), // „wykonawca|album” małymi literami -> url okładki
     item: null, // otwarta karta utworu/albumu: { kind, key }
     itemUnit: null,
@@ -349,6 +350,7 @@
   let renderAfterRace = false;
   let recap = null; // „Podsumowanie roku” (recap.js)
   let daysUi = null; // „W ten dzień” i kalendarz (days-ui.js)
+  let musicUi = null; // półka, gatunki, dekady, sesje (music-ui.js)
   let searchUi = null; // wyszukiwarka (search.js)
   const warming = new Set();
   function scheduleRender() {
@@ -611,8 +613,8 @@
   // Rysuje się tylko otwarta zakładka: ukryte sekcje nie mają szerokości (wykresy), a telefon ma mniej do policzenia.
   const TABS = {
     home: { name: 'Przegląd', secs: ['sec-top', 'sec-records', 'sec-recent'], render: (s, f, t) => { if (recap) recap.syncMenu(); if (nowUi) nowUi.sync(); renderKpis(A.summary(s, f, t), s, f, t); renderTops(s); renderRecords(s, f, t); renderRecent(); } },
-    discover: { name: 'Odkrycia', lead: 'Co nowego wpadło Ci w ucho i co z tego zostało', secs: ['sec-discover', 'sec-kept', 'sec-gaps', 'sec-obsess'], render: (s, f, t) => { renderDiscover(s, f, t); renderKept(); renderGaps(); renderObsess(s); } },
-    habits: { name: 'Nawyki', lead: 'Jak, kiedy i gdzie słuchasz', secs: ['sec-when', 'sec-cal', 'sec-habits', 'sec-albums', 'sec-trips'], render: (s) => { renderWhen(s); if (daysUi) daysUi.renderCalendar(); renderHabits(s); renderAlbums(s); renderTrips(); } },
+    discover: { name: 'Odkrycia', lead: 'Czego słuchasz i co nowego wpadło Ci w ucho', secs: ['sec-genres', 'sec-decades', 'sec-discover', 'sec-kept', 'sec-gaps', 'sec-obsess'], render: (s, f, t) => { musicUi.genres(s); musicUi.decades(s); renderDiscover(s, f, t); renderKept(); renderGaps(); renderObsess(s); } },
+    habits: { name: 'Nawyki', lead: 'Jak, kiedy i gdzie słuchasz', secs: ['sec-when', 'sec-sessions', 'sec-cal', 'sec-habits', 'sec-albums', 'sec-trips'], render: (s) => { renderWhen(s); musicUi.sessions(s); if (daysUi) daysUi.renderCalendar(); renderHabits(s); renderAlbums(s); renderTrips(); } },
     time: { name: 'W czasie', lead: 'Jak zmienia się Twoja topka', secs: ['sec-race', 'sec-time'], render: (s, f, t) => { renderRace(); renderTime(s, f, t); } },
     friends: { name: 'Znajomi', lead: 'Co Was łączy i co możecie sobie polecić', secs: ['sec-friend'], render: (s, f, t) => renderFriend(s, f, t) }
   };
@@ -745,7 +747,8 @@
     if (list === 'top-artist') return phone ? [9, 27] : [12, 36]; // pełne rzędy: 3 obok siebie na telefonie, 6 na komputerze
     if (list === 'records') return phone ? [3, 5] : [5];
     if (list === 'compare') return phone ? [3, 10] : [10];
-    if (['obsess', 'forgot', 'skip', 'kept', 'gone', 'alwhole', 'alfew', 'gaps', 'trips', 'swatA', 'swatB', 'first', 'frA', 'frT'].includes(list)) return phone ? [3, 10, 25] : [5, 25];
+    if (['obsess', 'forgot', 'skip', 'kept', 'gone', 'alwhole', 'alfew', 'gaps', 'trips', 'swatA', 'swatB', 'first', 'frA', 'frT', 'sesLong', 'sesStart'].includes(list)) return phone ? [3, 10, 25] : [5, 25];
+    if (list === 'genres') return phone ? [5, 20] : [8, 20];
     const last = list === 'discover' ? 40 : 25;
     return phone ? [3, 10, last] : [10, last];
   }
@@ -806,6 +809,7 @@
     const artists = topOf('artist');
     const tracks = topOf('track');
     const albums = topOf('album');
+    musicUi.shelf(A.top(slice, 'album', { sortBy: state.sortBy, limit: 24 }), valueOf, state.sortBy);
     document.getElementById('top-artists').innerHTML = artistGrid(artists.items, previousRanks('artist'));
     document.getElementById('top-artists-more').innerHTML = artists.more;
     document.getElementById('top-tracks').innerHTML = trackList(tracks.items, 'track', previousRanks('track')) + tracks.more;
@@ -1848,12 +1852,8 @@
     const verdict = c.score >= 60 ? 'Bardzo podobny gust' : c.score >= 35 ? 'Sporo wspólnego' : c.score >= 15 ? 'Trochę wspólnego' : 'Zupełnie inne klimaty';
     body.innerHTML = `
       <div class="fr-top">
-        <div class="fr-people">
-          <span class="fr-person">${accountAvatar(state.slot, meName, 'avatar--lg')}<span>${esc(meName)}</span></span>
-          <span class="fr-score" style="--p:${c.score}"><b>${c.score}%</b><small>zgodności</small></span>
-          <span class="fr-person">${accountAvatar(f, frName, 'avatar--lg')}<span>${esc(frName)}</span></span>
-        </div>
-        <p class="fr-verdict">${verdict} · ${nf.format(c.sharedArtists)} wspólnych wykonawców</p>
+        <p class="fr-verdict"><b>${c.score}%</b> zgodności <small>${verdict}, wspólni wykonawcy: ${nf.format(c.sharedArtists)}</small></p>
+        ${musicUi.venn(slice, other, meName, frName)}
         <div class="duels">
           ${duel('Minuty', slice.length ? c.a.ms : 0, c.b.ms, minFmt)}
           ${duel('Odtworzenia', c.a.plays, c.b.plays, (v) => nf.format(v))}
@@ -2200,7 +2200,7 @@
   // ─────────────────────────────────────────────────────── KOLEJNOŚĆ SEKCJI
   const ORDER_KEY = 'ss_section_order';
   const ORDER_DEFAULT = Object.values(TABS).flatMap((t) => t.secs);
-  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-cal': 'Dzień po dniu', 'sec-discover': 'Nowe w tym okresie', 'sec-kept': 'Co zostało z odkryć', 'sec-gaps': 'Białe plamy', 'sec-albums': 'Album: całość czy single', 'sec-trips': 'Ścieżki dźwiękowe wyjazdów', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-race': 'Wyścig', 'sec-time': 'Ranking i dwa okresy', 'sec-recent': 'Ostatnio słuchane' };
+  const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-sessions': 'Sesje słuchania', 'sec-genres': 'Gatunki', 'sec-decades': 'Z jakich lat jest muzyka', 'sec-cal': 'Dzień po dniu', 'sec-discover': 'Nowe w tym okresie', 'sec-kept': 'Co zostało z odkryć', 'sec-gaps': 'Białe plamy', 'sec-albums': 'Album: całość czy single', 'sec-trips': 'Ścieżki dźwiękowe wyjazdów', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-race': 'Wyścig', 'sec-time': 'Ranking i dwa okresy', 'sec-recent': 'Ostatnio słuchane' };
   function getOrder() {
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]'); } catch { /* ignoruj */ }
@@ -2564,6 +2564,16 @@
   }
 
   // ─────────────────────────────────────────────────────── DEMO
+  /** Lata i gatunki do danych przykładowych (prawdziwe zbiera automat: scripts/muzyka.mjs). */
+  const DEMO_MUSIC = {
+    wykonawcy: {},
+    albumy: Object.fromEntries([
+      ['Taco Hemingway', 2018, 'Rap/Hip Hop'], ['Daft Punk', 2001, 'Electro'], ['Dawid Podsiadło', 2018, 'Pop'], ['Tame Impala', 2015, 'Alternative'], ['Dua Lipa', 2020, 'Pop'], ['Arctic Monkeys', 2013, 'Rock'],
+      ['sanah', 2020, 'Pop'], ['The Weeknd', 2020, 'R&B'], ['Kendrick Lamar', 2017, 'Rap/Hip Hop'], ['Mata', 2020, 'Rap/Hip Hop'], ['Billie Eilish', 2019, 'Alternative'], ['Fred again..', 2022, 'Electro'], ['Moderat', 2013, 'Electro'],
+      ['Bonobo', 1999, 'Electro'], ['Quebonafide', 2018, 'Rap/Hip Hop'], ['Charli xcx', 2024, 'Pop'], ['Laufey', 1985, 'Jazz'], ['Chappell Roan', 2023, 'Pop'],
+      ['Dawid Podsiadło', 2022, 'Pop', 'Lata dwudzieste'], ['Kendrick Lamar', 2024, 'Rap/Hip Hop', 'GNX']
+    ].map(([a, y, g, album]) => [`${a}|${album || `${a} — album`}`.toLowerCase(), { y, g: [g] }]))
+  };
   function demoRows(seed = 7, friend = false) {
     const artists = [
       ['Taco Hemingway', ['Następna stacja', 'Polskie tango', 'Deszcz na betonie']],
@@ -2759,7 +2769,7 @@
       if (!b) return;
       const { list, dir } = b.dataset;
       state.listLevel[list] = dir === 'less' ? 0 : listLevel(list) + 1;
-      const renderers = { records: renderRecords, discover: renderDiscover, obsess: renderObsess, forgot: renderObsess, skip: renderHabits, compare: renderCompare, kept: renderKept, gone: renderKept, gaps: renderGaps, alwhole: renderAlbums, alfew: renderAlbums, trips: renderTrips, swatA: renderFriend, swatB: renderFriend, first: renderFriend, frA: renderFriend, frT: renderFriend };
+      const renderers = { records: renderRecords, discover: renderDiscover, obsess: renderObsess, forgot: renderObsess, skip: renderHabits, compare: renderCompare, kept: renderKept, gone: renderKept, gaps: renderGaps, alwhole: renderAlbums, alfew: renderAlbums, trips: renderTrips, swatA: renderFriend, swatB: renderFriend, first: renderFriend, frA: renderFriend, frT: renderFriend, genres: () => musicUi.genres(), sesLong: () => musicUi.sessions(), sesStart: () => musicUi.sessions() };
       const rerender = renderers[list] || (() => {
         const { from, to } = currentBounds();
         renderTops(sliceOf(state.rows, from, to));
@@ -2797,8 +2807,8 @@
       pickRow(e);
     });
     document.getElementById('sec-gaps').addEventListener('click', (e) => { if (e.target.closest('[data-gaps-retry]')) { gaps.rows = null; renderGaps(); } });
-    for (const id of ['sec-albums', 'sec-trips']) document.getElementById(id).addEventListener('click', pickRow);
-    for (const id of ['sec-obsess', 'sec-habits', 'sec-kept', 'sec-albums', 'sec-trips']) {
+    for (const id of ['sec-albums', 'sec-trips', 'sec-genres', 'sec-decades', 'sec-sessions', 'album-shelf']) document.getElementById(id).addEventListener('click', pickRow);
+    for (const id of ['sec-obsess', 'sec-habits', 'sec-kept', 'sec-albums', 'sec-trips', 'sec-genres', 'sec-decades', 'sec-sessions']) {
       document.getElementById(id).addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest('.track-row')) pickRow(e); });
     }
     document.getElementById('records-kind').addEventListener('click', (e) => {
@@ -2934,19 +2944,20 @@
     const slot = state.slot;
     const acc = accounts.find((a) => a.slot === slot);
     const none = () => new Map();
-    const [live, images, covers] = await Promise.all([
+    const [live, images, covers, music] = await Promise.all([
       acc && acc.files && acc.files.length ? L.loadRows(acc, opts).then((r) => A.normalizeRows(r).rows).catch(() => []) : [],
       L.loadArtistImages(opts).catch(none),
-      L.loadAlbumCovers(opts).catch(none)
+      L.loadAlbumCovers(opts).catch(none),
+      L.loadMusicInfo(opts).catch(() => ({ albumy: {}, wykonawcy: {} }))
     ]);
-    return { accounts, slot, live, images, covers };
+    return { accounts, slot, live, images, covers, music };
   }
 
   let dataSigSeen = '';
   /** Przerysowuje tylko wtedy, gdy coś się faktycznie zmieniło. */
   function applyData(d) {
     const rowsSig = (rows) => `${rows.length}:${rows.length ? rows[rows.length - 1].t : 0}`;
-    const sig = JSON.stringify([d.accounts, d.slot, rowsSig(d.live), [...d.images], [...d.covers]]);
+    const sig = JSON.stringify([d.accounts, d.slot, rowsSig(d.live), [...d.images], [...d.covers], d.music]);
     state.booting = false;
     if (sig === dataSigSeen) { renderLiveBanner(); return; }
     dataSigSeen = sig;
@@ -2954,6 +2965,7 @@
     state.accounts = d.accounts;
     state.images = d.images;
     state.covers = d.covers;
+    state.music = d.music;
     state.liveCache.clear();
     state.friendRows.clear();
     // Pustka (np. chwilowy błąd) nie zapisuje się na stałe — loadLiveFor spróbuje jeszcze raz.
@@ -3602,6 +3614,7 @@
     recap = window.SpotiRecap.create(kit);
     document.getElementById('btn-recap').addEventListener('click', () => { closeMenu(); recap.open(); });
     daysUi = window.SpotiDaysUi.create(kit);
+    musicUi = window.SpotiMusicUi.create({ ...kit, hueOf, listLimit, moreButtons, plural, allRows: kit.rows, info: () => (isDemo() ? DEMO_MUSIC : state.music) });
     searchUi = window.SpotiSearch.create(kit);
     if (window.SpotiPlayer) nowUi = window.SpotiNow.create({
       rows: kit.rows, nf, esc, player: window.SpotiPlayer,
