@@ -346,6 +346,7 @@
   let renderAfterRace = false;
   let recap = null; // „Podsumowanie roku” (recap.js)
   let daysUi = null; // „W ten dzień” i kalendarz (days-ui.js)
+  let searchUi = null; // wyszukiwarka (search.js)
   const warming = new Set();
   function scheduleRender() {
     clearTimeout(renderTimer);
@@ -593,6 +594,7 @@
     TABS[state.tab].render(slice, from, to);
     renderArtist(from, to);
     if (state.item && sheetOpen() && state.sheetMode === 'item') renderItem();
+    if (searchUi) searchUi.refresh(); // doczytane zdjęcia
   }
 
   // ─────────────────────────────────────────────────────── ZAKŁADKI (dolne menu / pasek boczny)
@@ -3362,6 +3364,7 @@
     };
     recap = window.SpotiRecap.create(kit);
     daysUi = window.SpotiDaysUi.create(kit);
+    searchUi = window.SpotiSearch.create(kit);
     wireTabs();
     wireCloud();
     wireDialogs();
