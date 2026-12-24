@@ -135,12 +135,12 @@ body.recap-on { overflow: hidden; }
 .day-year .ico { width: 0.9rem; height: 0.9rem; color: var(--text-3); }
 @media (hover: hover) { .day-year:hover { background: var(--elev); } }
 
-/* ══ „W czasie”: trzy widoki pod jednym przełącznikiem ══ */
+/* ══ „W czasie”: dwa widoki pod jednym przełącznikiem ══ */
 .seg--wide { display: flex; }
 .seg--wide button { flex: 1; min-height: 2.5rem; font-size: 0.88rem; }
 @media (min-width: 901px) { .seg--wide { align-self: flex-start; } .seg--wide button { min-width: 8rem; } }
 .time-pane { display: none; flex-direction: column; gap: 1.1rem; min-width: 0; }
-#sec-time[data-view='trend'] #sec-trend, #sec-time[data-view='race'] #sec-race, #sec-time[data-view='compare'] #sec-compare { display: flex; }
+#sec-time[data-view='trend'] #sec-trend, #sec-time[data-view='compare'] #sec-compare { display: flex; }
 
 /* ══ Teraz gra (now.js) ══ */
 .now { display: flex; align-items: center; gap: 0.9rem; width: 100%; padding: 0.7rem 0.9rem; border: none; border-radius: var(--radius); background: var(--card); color: var(--text); text-align: left; cursor: pointer; }
