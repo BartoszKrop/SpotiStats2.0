@@ -1,0 +1,114 @@
+/*
+ * SpotiStats — dni i lata: podsumowanie roku, serie dni ze słuchaniem.
+ * Czyste funkcje, bez DOM (jak analytics.js). Przeglądarka: window.SpotiDays, Node: module.exports.
+ */
+(function (root) {
+  'use strict';
+
+  const A = root.SpotiAnalytics || (typeof require === 'function' ? require('./analytics.js') : null);
+  const DAY_MS = 86_400_000;
+
+  /** Numer dnia w kalendarzu lokalnym. Kolejne dni różnią się o 1 także przy zmianie czasu. */
+  const dayIndex = (ms) => { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS; };
+  /** Początek dnia (czas lokalny) z numeru dnia. */
+  const dayStart = (i) => { const d = new Date(i * DAY_MS); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()).getTime(); };
+
+  const dayCache = new WeakMap();
+  /** Map(numer dnia -> { ms, plays }) dla posortowanych wierszy. */
+  function dailyTotals(rows) {
+    let map = dayCache.get(rows);
+    if (map) return map;
+    map = new Map();
+    let start = NaN, e = null;
+    for (const r of rows) {
+      const s = A.bucketStart(r.t, 'day');
+      if (s !== start) {
+        start = s;
+        const i = dayIndex(s);
+        e = map.get(i);
+        if (!e) map.set(i, (e = { ms: 0, plays: 0 }));
+      }
+      e.ms += r.ms;
+      if (r.ms >= A.MIN_STREAM_MS) e.plays++;
+    }
+    dayCache.set(rows, map);
+    return map;
+  }
+
+  /** Najdłuższa seria kolejnych dni z co najmniej jednym odtworzeniem; from/to to numery dni. */
+  function longestStreak(totals) {
+    let best = { days: 0, from: null, to: null }, run = 0, prev = null;
+    for (const [i, e] of [...totals].sort((a, b) => a[0] - b[0])) {
+      if (!e.plays) continue;
+      run = prev !== null && i === prev + 1 ? run + 1 : 1;
+      prev = i;
+      if (run > best.days) best = { days: run, from: i - run + 1, to: i };
+    }
+    return best;
+  }
+
+  /** Lata, które mają dość odsłuchów na podsumowanie, od najnowszego. */
+  function recapYears(rows, minPlays = 50) {
+    const n = new Map();
+    for (const r of rows) if (r.ms >= A.MIN_STREAM_MS) { const y = new Date(A.bucketStart(r.t, 'month')).getFullYear(); n.set(y, (n.get(y) || 0) + 1); }
+    return [...n].filter(([, c]) => c >= minPlays).map(([y]) => y).sort((a, b) => b - a);
+  }
+
+  /** Od listopada podsumowujemy bieżący rok, wcześniej ostatni pełny (jeśli jest). */
+  function featuredYear(years, now) {
+    const d = new Date(now), y = d.getFullYear();
+    if (d.getMonth() < 10 && years[0] === y && years.length > 1) return years[1];
+    return years[0] ?? null;
+  }
+
+  /**
+   * Podsumowanie roku. Gdy dane urywają się przed końcem roku, `partial` = true, a porównanie z poprzednim
+   * rokiem obejmuje te same dni (prev = null, gdy historia nie sięga jego początku).
+   */
+  function yearRecap(rows, year, { sortBy = 'ms' } = {}) {
+    const from = new Date(year, 0, 1).getTime(), end = new Date(year + 1, 0, 1).getTime();
+    const slice = A.sliceRange(rows, from, end);
+    if (!slice.length) return null;
+    const partial = rows[rows.length - 1].t < end - DAY_MS;
+    const last = new Date(partial ? slice[slice.length - 1].t : end - DAY_MS);
+    const to = new Date(year, last.getMonth(), last.getDate() + 1).getTime();
+    const sum = A.summary(slice, from, to);
+
+    const prevFrom = new Date(year - 1, 0, 1).getTime();
+    let prev = null;
+    if (rows[0].t < prevFrom + 14 * DAY_MS) {
+      const p = A.sliceRange(rows, prevFrom, new Date(year - 1, last.getMonth(), last.getDate() + 1).getTime());
+      const ms = p.reduce((a, r) => a + r.ms, 0);
+      if (ms > 0) prev = { year: year - 1, ms, change: (sum.ms - ms) / ms };
+    }
+
+    const months = new Array(12).fill(0);
+    for (const r of slice) months[new Date(A.bucketStart(r.t, 'month')).getMonth()] += r.ms;
+    const totals = dailyTotals(slice);
+    let bestDay = null;
+    for (const [i, e] of totals) if (!bestDay || e.ms > bestDay.ms) bestDay = { i, ms: e.ms };
+    const dayRows = A.sliceRange(slice, dayStart(bestDay.i), dayStart(bestDay.i + 1));
+    const dayArtist = A.top(dayRows, 'artist', { limit: 1 })[0];
+
+    const artists = A.top(slice, 'artist', { sortBy, limit: 5 });
+    const tracks = A.top(slice, 'track', { sortBy, limit: 5 });
+    const disc = A.discoveries(rows, slice, from, to, 'artist', { limit: 1 });
+    const hours = A.listeningHours(slice);
+    return {
+      year, from, to, partial, est: slice.some((r) => r.est),
+      ...sum, prev, months, peakMonth: months.indexOf(Math.max(...months)),
+      artistShare: sum.ms ? artists[0].ms / sum.ms : 0,
+      topArtists: artists, topTracks: tracks,
+      bestDay: { t: dayStart(bestDay.i), ms: bestDay.ms, artist: dayArtist.name },
+      activeDays: [...totals.values()].filter((e) => e.plays).length,
+      streak: longestStreak(totals),
+      // W pierwszym roku historii „nowe” byłoby prawie wszystko.
+      fresh: disc.warmupUntil > from + 45 * DAY_MS || !disc.list.length ? null : { count: disc.count, best: disc.list[0] },
+      type: A.listenerType(hours), peakHour: hours.peakHour
+    };
+  }
+
+  const API = { dayIndex, dayStart, dailyTotals, longestStreak, recapYears, featuredYear, yearRecap };
+  if (typeof module === 'object' && module.exports) module.exports = API;
+  else root.SpotiDays = API;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
