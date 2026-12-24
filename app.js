@@ -740,7 +740,7 @@
     if (list === 'top-artist') return phone ? [9, 27] : [12, 36]; // pełne rzędy: 3 obok siebie na telefonie, 6 na komputerze
     if (list === 'records') return phone ? [3, 5] : [5];
     if (list === 'compare') return phone ? [3, 10] : [10];
-    if (['obsess', 'forgot', 'skip', 'kept', 'gone', 'almost', 'alwhole', 'alfew', 'gaps', 'trips', 'swatA', 'swatB', 'first', 'frA', 'frT'].includes(list)) return phone ? [3, 10, 25] : [5, 25];
+    if (['obsess', 'forgot', 'skip', 'kept', 'gone', 'alwhole', 'alfew', 'gaps', 'trips', 'swatA', 'swatB', 'first', 'frA', 'frT'].includes(list)) return phone ? [3, 10, 25] : [5, 25];
     const last = list === 'discover' ? 40 : 25;
     return phone ? [3, 10, last] : [10, last];
   }
@@ -850,6 +850,7 @@
     const nowLabel = !now ? '' : now.week === thisWeek && to > Date.now() ? 'Nr 1 w tym tygodniu'
       : now.week === lastWeek ? `Nr 1 w ostatnim tygodniu ${periodName}` : `Ostatni nr 1 ${state.range === 'year' ? `w ${state.year}` : 'w tym okresie'}`;
     const nowSub = now ? `${now.run > 1 ? `${plWeeks(now.run)} z rzędu · ` : ''}${state.sortBy === 'plays' ? `${nf.format(now.plays)} odtw.` : `${nf.format(minutes(now.ms))} min`} w tygodniu od ${fmtDate(now.week)}` : '';
+    const same = now && now.key === hero.key && now.run === hero.weeks; // trwa właśnie najdłuższa seria
     const leaders = r.leaders.slice(0, listLimit('records')).map((l, i) => `<li class="rec-row" data-artist="${esc(l.artist)}"${itm(l)} tabindex="0" role="button">
         <span class="track-rank">${i + 1}</span>
         <span class="track-text"><span class="track-name">${esc(l.name)}</span>${sub(l)}</span>
@@ -864,14 +865,14 @@
         <span class="rec-hero__label"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-crown"/></svg> ${nowLabel}</span>
         <span class="rec-hero__main">${av(now, 'avatar--lg')}<span><span class="rec-hero__name">${esc(now.name)}</span>
           ${kind === 'track' ? `<span class="rec-hero__sub">${esc(now.artist)}</span>` : ''}
-          <span class="rec-hero__sub">${nowSub}</span></span></span>
+          <span class="rec-hero__sub">${nowSub}</span>${same && now.run > 1 ? '<span class="rec-hero__sub">To najdłuższa seria na nr 1.</span>' : ''}</span></span>
       </button>` : ''}
-      <button type="button" class="rec-hero" data-artist="${esc(hero.artist)}"${itm(hero)}>
+      ${same ? '' : `<button type="button" class="rec-hero" data-artist="${esc(hero.artist)}"${itm(hero)}>
         <span class="rec-hero__label"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-trophy"/></svg> Najdłuższa seria na nr 1</span>
         <span class="rec-hero__main">${av(hero, 'avatar--lg')}<span><span class="rec-hero__name">${esc(hero.name)}</span>
           <span class="rec-hero__val">${plWeeks(hero.weeks)} z rzędu</span>
           <span class="rec-hero__sub">od ${fmtDate(hero.from)}</span></span></span>
-      </button>
+      </button>`}
       </div>
       <div class="rec-col"><h3 class="sub-title">Najwięcej tygodni na nr 1</h3><ol class="rec-list rec-list--compact">${leaders}</ol></div>
       <div class="rec-col"><h3 class="sub-title">Największe tygodnie</h3><ol class="rec-list">${peaks}</ol></div>
@@ -881,7 +882,6 @@
 
   // ─────────────────────────────────────────────────────── KIEDY SŁUCHASZ
   const DAY_NAMES = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'];
-  const DAY_FULL = ['w poniedziałki', 'we wtorki', 'w środy', 'w czwartki', 'w piątki', 'w soboty', 'w niedziele'];
   let whenData = null;
   function bars(values, labels, peak, labelEvery = 1, fmt) {
     const max = Math.max(1, ...values);
@@ -895,9 +895,6 @@
     const hh = (h) => `${String(h).padStart(2, '0')}:00–${String((h + 1) % 24).padStart(2, '0')}:00`;
     document.getElementById('when-hours').innerHTML = bars(r.hours, hourLabels, r.peakHour, 3, (i, v) => `${hh(i)} · ${nf.format(minutes(v))} min`);
     document.getElementById('when-days').innerHTML = bars(r.days, DAY_NAMES, r.peakDay, 1, (i, v) => `${DAY_NAMES[i]} · ${nf.format(minutes(v))} min`);
-    document.getElementById('when-summary').textContent = r.total
-      ? `Najwięcej słuchasz koło ${String(r.peakHour).padStart(2, '0')}:00, ${DAY_FULL[r.peakDay]}`
-      : '';
     const share = (v, all) => (all ? ` · ${Math.round((v / all) * 100)}%` : '');
     const totalH = r.hours.reduce((a, b) => a + b, 0);
     document.getElementById('when-hours-out').innerHTML = r.total ? `Szczyt: <b>${hh(r.peakHour)}</b> · ${nf.format(minutes(r.hours[r.peakHour]))} min${share(r.hours[r.peakHour], totalH)}` : '';
@@ -1095,9 +1092,10 @@
     const whole = of('whole'), few = of('few');
     const row = (a, i, sub, val) => `<li class="track-row" data-artist="${esc(a.artist)}" data-item="album" data-key="${encodeURIComponent(a.key)}" tabindex="0" role="button"><span class="track-rank">${i + 1}</span>${coverAvatar(a.name, a.artist, a.name, 'avatar--cover')}
       <span class="track-text"><span class="track-name">${esc(a.name)}</span><span class="track-sub">${sub}</span></span><span class="track-val">${val}</span></li>`;
-    const col = (l, id, make, empty) => (l.length ? `<ol class="tracklist">${l.slice(0, listLimit(id)).map(make).join('')}</ol>${moreButtons(id, l.length)}` : `<p class="no-data">${empty}</p>`);
-    el.innerHTML = `<div class="duo"><div><h3 class="sub-title">Słuchasz w całości</h3>${col(whole, 'alwhole', (a, i) => row(a, i, esc(a.artist), `${nf.format(a.runs)} ${a.runs === 1 ? 'raz' : 'razy'} <small>ciągiem</small>`), 'W tym okresie żaden album nie leci u Ciebie ciągiem.')}</div>
-      <div><h3 class="sub-title">Dla dwóch utworów</h3>${col(few, 'alfew', (a, i) => row(a, i, a.top.map((t) => esc(t.name)).join(', '), `${pctOf(a.topShare)} <small>odtworzeń</small>`), 'Nie ma albumu, który trzymałby się na dwóch utworach.')}</div></div>
+    const col = (title, l, id, make) => (l.length ? `<div><h3 class="sub-title">${title}</h3><ol class="tracklist">${l.slice(0, listLimit(id)).map(make).join('')}</ol>${moreButtons(id, l.length)}</div>` : '');
+    const cols = col('Słuchasz w całości', whole, 'alwhole', (a, i) => row(a, i, esc(a.artist), `${nf.format(a.runs)} ${a.runs === 1 ? 'raz' : 'razy'} <small>ciągiem</small>`))
+      + col('Dla dwóch utworów', few, 'alfew', (a, i) => row(a, i, a.top.map((t) => esc(t.name)).join(', '), `${pctOf(a.topShare)} <small>odtworzeń</small>`));
+    el.innerHTML = `${cols ? `<div class="duo">${cols}</div>` : '<p class="no-data">W tym okresie żaden album nie leci ciągiem ani nie trzyma się na dwóch utworach.</p>'}
       <p class="hint">Sprawdzone albumy: ${nf.format(list.length)}${of('mix').length ? `, z czego pośrodku: ${nf.format(of('mix').length)} (różne utwory, ale nie po kolei)` : ''}.</p>`;
     enter(document.getElementById('sec-albums'), dataSig());
   }
@@ -1110,8 +1108,10 @@
   function renderTrips() {
     const el = document.getElementById('trips-body');
     const t = tripsOf(state.rows);
-    if (!t.known) { // o ponowne wgranie prosi już sekcja „Przewijanie i urządzenia”, chyba że jest ukryta
-      el.innerHTML = getHidden().has('sec-habits') ? REUPLOAD : '<p class="no-data">Obecny eksport nie zawiera krajów. Wyjazdy pojawią się tu po ponownym wgraniu pełnego eksportu.</p>'; return; }
+    // Bez krajów w eksporcie sekcja nie ma czego pokazać; o ponowne wgranie prosi „Przewijanie i urządzenia”.
+    const off = getHidden();
+    document.getElementById('sec-trips').classList.toggle('hidden', off.has('sec-trips') || !t.known && !off.has('sec-habits'));
+    if (!t.known) { el.innerHTML = REUPLOAD; return; }
     if (!t.list.length) { el.innerHTML = '<p class="no-data">Nie widać żadnego wyjazdu za granicę z muzyką.</p>'; return; }
     const open = new Set([...el.querySelectorAll('details[open]')].map((d) => d.dataset.trip));
     el.innerHTML = `<div class="folds">${t.list.slice(0, listLimit('trips')).map((x) => `<details class="fold" data-trip="${x.from}"${open.has(String(x.from)) ? ' open' : ''}><summary><span class="fold-flag" aria-hidden="true">${flagOf(x.cc)}</span>
@@ -1141,8 +1141,7 @@
     if (!w.count) return '';
     const max = Math.max(...w.steps.map((s) => s.n));
     return `<div class="habits-head"><h4>Kiedy odpuszczasz</h4><span class="section-hint">zwykle po ${secs(w.medianMs)}</span></div>
-      <ul class="steps">${w.steps.map((s) => `<li><span>${s.label}</span><span class="shares-track" aria-hidden="true"><i class="${s.n === max ? '' : 'is-dim'}" style="width:${((s.n / max) * 100).toFixed(1)}%"></i></span><b>${pctOf(s.n / w.count)}</b></li>`).join('')}</ul>
-      ${w.almost.length ? `<div class="habits-head"><h4>Porzucane tuż przed końcem</h4></div><ol class="tracklist">${w.almost.slice(0, listLimit('almost')).map((it, i) => pickedTrackRow(it, i, esc(it.artist), `${nf.format(it.n)} razy <small>na ${secs(it.left)} przed końcem</small>`)).join('')}</ol>${moreButtons('almost', w.almost.length)}` : ''}`;
+      <ul class="steps">${w.steps.map((s) => `<li><span>${s.label}</span><span class="shares-track" aria-hidden="true"><i class="${s.n === max ? '' : 'is-dim'}" style="width:${((s.n / max) * 100).toFixed(1)}%"></i></span><b>${pctOf(s.n / w.count)}</b></li>`).join('')}</ul>`;
   }
   const habitsCache = new WeakMap();
   const extrasCache = new WeakMap();
@@ -1173,26 +1172,28 @@
       const any = cached(extrasCache, state.rows, () => ({ v: state.rows.some(hasExtras) })).v;
       el.innerHTML = any
         ? '<p class="no-data">W tym okresie nie ma odsłuchów z eksportu, a automat nie zapisuje przewinięć, urządzeń ani krajów. Wybierz wcześniejszy okres albo dodaj nowszy eksport.</p>'
-        : `<div class="habits-empty"><p><b>Wgraj ponownie pełny eksport ze Spotify.</b> Obecny zapis nie zawiera przewinięć, urządzeń ani krajów. Odsłuchy się nie zdublują, dojdą tylko brakujące informacje. Potem wybierz „Zapisz na GitHubie” w menu ⋯, żeby były na każdym urządzeniu.</p>
+        : `<div class="habits-empty"><p><b>Wgraj ponownie pełny eksport ze Spotify.</b> Obecny zapis nie zawiera przewinięć, urządzeń ani krajów, więc nie widać też wyjazdów. Odsłuchy się nie zdublują, dojdą tylko brakujące informacje. Potem wybierz „Zapisz na GitHubie” w menu ⋯, żeby były na każdym urządzeniu.</p>
           <label for="reimport-files" class="btn btn--primary btn--sm">Wybierz plik eksportu</label></div>`;
       enter(document.getElementById('sec-habits'), dataSig());
       return;
     }
-    const kind = state.skipKind;
-    const top = (h.top[kind] ||= A.mostSkipped(slice, kind, { limit: 25 }));
+    const almost = h.when.almost;
+    const kind = state.skipKind === 'almost' && !almost.length ? 'track' : state.skipKind;
+    const top = kind === 'almost' ? almost : (h.top[kind] ||= A.mostSkipped(slice, kind, { limit: 25 }));
     const rows = top.slice(0, listLimit('skip')).map((it, i) => {
+      if (kind === 'almost') return pickedTrackRow(it, i, `${esc(it.artist)} · ${secs(it.left)} przed końcem`, `${nf.format(it.n)} razy`);
       const val = `${pctOf(it.rate)} <small>${nf.format(it.skipped)} z ${nf.format(it.known)}</small>`;
       if (kind === 'track') return pickedTrackRow(it, i, esc(it.artist), val);
       return `<li class="track-row" data-artist="${esc(it.name)}" tabindex="0" role="button" title="Pokaż wykres: ${esc(it.name)}"><span class="track-rank">${i + 1}</span>${artistAvatar(it.name, 'avatar--cover avatar--round')}
         <span class="track-text"><span class="track-name">${esc(it.name)}</span></span><span class="track-val">${val}</span></li>`;
     }).join('');
     const none = '<p class="no-data">Brak tych danych w tym okresie.</p>';
-    const seg = [['track', 'Utwory'], ['artist', 'Wykonawcy']].map(([k, l]) => `<button type="button" data-skip-kind="${k}" class="${k === kind ? 'is-active' : ''}" aria-pressed="${k === kind}">${l}</button>`).join('');
+    const seg = [['track', 'Utwory'], ['artist', 'Wykonawcy'], ...(almost.length ? [['almost', 'Pod koniec']] : [])].map(([k, l]) => `<button type="button" data-skip-kind="${k}" class="${k === kind ? 'is-active' : ''}" aria-pressed="${k === kind}">${l}</button>`).join('');
     el.innerHTML = `${older ? `<p class="habits-older"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>Dane z okresu <b>${fmtSpan(older.from, older.to)}</b>, bo tam kończy się Twój eksport. Automat nie zapisuje przewinięć, urządzeń ani krajów.</span></p>` : ''}<div class="duo">
         <div>
           <h3 class="sub-title">Przewijanie</h3>
           ${h.skip.known ? `<p class="habits-big"><b>${pctOf(h.skip.skipped / h.skip.known)}</b> odsłuchów przewijasz przed końcem <small>${nf.format(h.skip.skipped)} z ${nf.format(h.skip.known)}</small></p>
-          <div class="habits-head"><h4>Najczęściej przewijane</h4><div class="seg seg--sm" role="group" aria-label="Co pokazać">${seg}</div></div>
+          <div class="habits-head"><h4>${kind === 'almost' ? 'Porzucane tuż przed końcem' : 'Najczęściej przewijane'}</h4><div class="seg seg--sm" role="group" aria-label="Co pokazać">${seg}</div></div>
           ${rows ? `<ol class="tracklist">${rows}</ol>${moreButtons('skip', top.length)}` : '<p class="no-data">Nic nie zostało przewinięte co najmniej 3 razy.</p>'}${skipWhen(h.when)}` : none}
         </div>
         <div>
@@ -2702,7 +2703,7 @@
       if (!b) return;
       const { list, dir } = b.dataset;
       state.listLevel[list] = dir === 'less' ? 0 : listLevel(list) + 1;
-      const renderers = { records: renderRecords, discover: renderDiscover, obsess: renderObsess, forgot: renderObsess, skip: renderHabits, almost: renderHabits, compare: renderCompare, kept: renderKept, gone: renderKept, gaps: renderGaps, alwhole: renderAlbums, alfew: renderAlbums, trips: renderTrips, swatA: renderFriend, swatB: renderFriend, first: renderFriend, frA: renderFriend, frT: renderFriend };
+      const renderers = { records: renderRecords, discover: renderDiscover, obsess: renderObsess, forgot: renderObsess, skip: renderHabits, compare: renderCompare, kept: renderKept, gone: renderKept, gaps: renderGaps, alwhole: renderAlbums, alfew: renderAlbums, trips: renderTrips, swatA: renderFriend, swatB: renderFriend, first: renderFriend, frA: renderFriend, frT: renderFriend };
       const rerender = renderers[list] || (() => {
         const { from, to } = currentBounds();
         renderTops(sliceOf(state.rows, from, to));
