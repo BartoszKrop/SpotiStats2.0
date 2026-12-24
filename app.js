@@ -675,8 +675,17 @@
   }
 
   function renderKpis(s, slice, from, to) {
+    // Zmiana względem poprzedniego okresu; bez niej, gdy historia tak daleko nie sięga.
+    const pb = window.SpotiDays.previousBounds(state.rows, state.range, from, to);
+    const prev = pb ? A.summary(sliceOf(state.rows, pb.from, pb.to), pb.from, pb.to) : null;
+    const change = (n, before) => {
+      if (!before) return '';
+      const pct = Math.round(((n - before) / before) * 100);
+      const text = pct > 999 ? '>999%' : `${nf.format(Math.abs(pct))}%`;
+      return `<div class="kpi-delta ${pct > 0 ? 'is-up' : pct < 0 ? 'is-down' : ''}" title="Poprzednio: ${nf.format(before)}">${pct > 0 ? '▲ ' : pct < 0 ? '▼ ' : ''}${esc(text)}</div>`;
+    };
     const num = (label, n) => `<div class="kpi-value" data-count="${n}" data-key="${label}">${nf.format(kpiPrev.has(label) ? kpiPrev.get(label) : n)}</div>`;
-    const kpi = (label, n) => `<div class="kpi-card"><div class="kpi-label">${label}</div>${num(label, n)}</div>`;
+    const kpi = (label, n, key) => `<div class="kpi-card"><div class="kpi-label">${label}</div>${num(label, n)}${prev ? change(n, prev[key]) : ''}</div>`;
     const days = (to - from) / 86_400_000;
     const unit = days <= 62 ? 'day' : days <= 500 ? 'week' : 'month';
     const line = A.timeline(slice, from, to, unit, [{ key: 'ms', match: () => true }]).series[0].values;
@@ -685,10 +694,10 @@
     const est = slice.some((r) => r.est);
     const row = document.getElementById('kpi-row');
     row.innerHTML = `<div class="kpi-card kpi-lead${est ? ' is-est' : ''}"${est ? ' title="Świeże odsłuchy z automatu nie mówią, ile utworu poleciało. Ich minuty szacujemy z Twojej typowej długości odsłuchu."' : ''}>
-        <div><div class="kpi-label">Minuty</div>${num('Minuty', minutes(s.ms))}<div class="kpi-sub">śr. ${nf.format(Math.round(s.minutesPerDay))} min dziennie</div></div>
+        <div><div class="kpi-label">Minuty</div>${num('Minuty', minutes(s.ms))}<div class="kpi-sub">śr. ${nf.format(Math.round(s.minutesPerDay))} min dziennie</div>${prev ? change(minutes(s.ms), minutes(prev.ms)) : ''}</div>
         <div class="kpi-spark" aria-hidden="true">${line.map((v) => `<i style="height:${Math.max(v ? 4 : 1.5, (v / max) * 100).toFixed(1)}%"></i>`).join('')}</div>
-      </div>${kpi('Odtworzenia', s.plays)}${kpi('Wykonawcy', s.artists)}${kpi('Utwory', s.tracks)}${kpi('Albumy', s.albums)}
-      ${est ? '<p class="kpi-note">≈ minuty świeżych odsłuchów są szacowane</p>' : ''}`;
+      </div>${kpi('Odtworzenia', s.plays, 'plays')}${kpi('Wykonawcy', s.artists, 'artists')}${kpi('Utwory', s.tracks, 'tracks')}${kpi('Albumy', s.albums, 'albums')}
+      ${prev || est ? `<p class="kpi-note">${[prev ? `Zmiana względem okresu ${fmtSpan(pb.from, pb.to)}` : '', est ? '≈ minuty świeżych odsłuchów są szacowane' : ''].filter(Boolean).join(' · ')}</p>` : ''}`;
     countUp(row);
   }
 
@@ -696,9 +705,10 @@
 
   /** Pozycje z poprzedniego, równie długiego okresu (do strzałek ▲▼). Dla „cały czas” brak porównania. */
   function previousRanks(kind) {
-    if (state.range === 'all') return null;
     const { from, to } = currentBounds();
-    const prev = sliceOf(state.rows, from - (to - from), from);
+    const pb = window.SpotiDays.previousBounds(state.rows, state.range, from, to);
+    if (!pb) return null;
+    const prev = sliceOf(state.rows, pb.from, pb.to);
     if (!prev.length) return null;
     const map = new Map();
     A.top(prev, kind, { sortBy: state.sortBy, limit: 0 }).forEach((it, i) => map.set(it.key, i + 1));

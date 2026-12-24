@@ -57,3 +57,18 @@ test('onThisDay: ten sam dzień w poprzednich latach, bez pustych i bez samych p
   assert.deepEqual(D.onThisDay(leap, at(2028, 2, 29)).map((e) => e.year), [2024]);
   assert.deepEqual(D.onThisDay([], 0), []);
 });
+
+test('previousBounds: równy okres wstecz, rok do roku i brak porównania bez pełnej historii', () => {
+  const rows = sorted([row(at(2024, 1, 1)), row(at(2026, 12, 24, 20))]);
+  const day = (y, m, d) => at(y, m, d, 0);
+  const p = (...a) => { const r = D.previousBounds(rows, ...a); return r && [r.from, r.to]; };
+  assert.deepEqual(p('28d', day(2026, 11, 27), day(2026, 12, 25)), [day(2026, 10, 30), day(2026, 11, 27)]);
+  assert.deepEqual(p('6m', day(2026, 6, 25), day(2026, 12, 25)), [day(2025, 12, 25), day(2026, 6, 25)]);
+  assert.deepEqual(p('custom', day(2025, 1, 1), day(2026, 1, 1)), [day(2024, 1, 1), day(2025, 1, 1)]);
+  // Trwający rok: porównujemy do tego samego dnia, także gdy zakres sięga dalej niż dane.
+  assert.deepEqual(p('year', day(2026, 1, 1), day(2027, 1, 1)), [day(2025, 1, 1), day(2025, 12, 25)]);
+  // Zmiana czasu w środku nie przesuwa granic o godzinę.
+  assert.deepEqual(p('custom', day(2026, 4, 1), day(2026, 4, 8)), [day(2026, 3, 25), day(2026, 4, 1)]);
+  assert.equal(p('custom', day(2024, 1, 1), day(2025, 1, 1)), null);
+  assert.equal(p('all', day(2024, 1, 1), day(2026, 12, 25)), null);
+});

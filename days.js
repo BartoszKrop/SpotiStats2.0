@@ -129,7 +129,27 @@
     return out;
   }
 
-  const API = { onThisDay, dayIndex, dayStart, dailyTotals, longestStreak, recapYears, featuredYear, yearRecap };
+  /**
+   * Okres do porównania z [from, to): tyle samo dni tuż przed nim, a dla roku liczonego od 1 stycznia te same
+   * dni rok wcześniej. Końcówkę bez danych (stary eksport, przyszłe dni) obcinamy po obu stronach.
+   * Zwraca { from, to, curTo } albo null, gdy historia nie sięga początku tego okresu.
+   */
+  function previousBounds(rows, range, from, to) {
+    if (range === 'all' || !rows.length) return null;
+    const last = rows[rows.length - 1].t;
+    const curTo = range === '7d' ? to : Math.min(to, dayStart(dayIndex(last) + 1));
+    if (curTo <= from) return null;
+    const a = new Date(from), b = new Date(curTo);
+    let prev;
+    if (range === '7d') prev = { from: from - (to - from), to: from };
+    else if (range === '6m') prev = { from: new Date(a.getFullYear(), a.getMonth() - 6, a.getDate()).getTime(), to: from };
+    else if (a.getMonth() === 0 && a.getDate() === 1 && curTo - from > 32 * DAY_MS && curTo - from < 367 * DAY_MS) {
+      prev = { from: new Date(a.getFullYear() - 1, 0, 1).getTime(), to: new Date(b.getFullYear() - 1, b.getMonth(), b.getDate()).getTime() };
+    } else prev = { from: dayStart(dayIndex(from) - (dayIndex(curTo) - dayIndex(from))), to: from };
+    return rows[0].t < prev.from + DAY_MS ? { ...prev, curTo } : null;
+  }
+
+  const API = { previousBounds, onThisDay, dayIndex, dayStart, dailyTotals, longestStreak, recapYears, featuredYear, yearRecap };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiDays = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
