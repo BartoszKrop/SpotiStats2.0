@@ -436,6 +436,8 @@ test('compareRanks: awanse, spadki, nowości i wypadnięcia z topki', () => {
   assert.deepEqual(A.compareRanks([], after, 'artist', { limit: 2 }).b.map((e) => e.status), ['new', 'new']);
 });
 
+/** Ile dni ma ostatni, niepełny tydzień (od poniedziałku). */
+const rowsInLastWeek = (rows) => (new Date(rows.at(-1).t).getDay() + 6) % 7 + 1;
 test('raceFrames: ostatnia klatka zgadza się z topką całej historii, okno roczne gubi stare odsłuchy', () => {
   const D = 86_400_000;
   const t0 = new Date(2020, 0, 6, 12).getTime();
@@ -456,5 +458,12 @@ test('raceFrames: ostatnia klatka zgadza się z topką całej historii, okno roc
   const plays = A.raceFrames(rows, { sortBy: 'plays', depth: 20 });
   assert.ok(!plays.artists.some((a) => a.name === 'Krótki'));
   assert.equal(plays.artists.find((a) => a.name === 'Nowy').values.at(-1), 600);
+  // Pół roku: okno krótsze od rocznego, więc suma na końcu też mniejsza.
+  const half = A.raceFrames(rows, { depth: 3, mode: 'half' });
+  assert.equal(end(half)[0][1], 26 * 7 * 200000 - (7 - rowsInLastWeek(rows)) * 200000);
+  const twin = [mk(0, 'A'), mk(1, 'B'), mk(2, 'B')];
+  const tracks = A.raceFrames(twin, { kind: 'track' });
+  assert.deepEqual(tracks.artists.map((x) => [x.name, x.artist, x.values.at(-1)]), [['x', 'A', 200000], ['x', 'B', 400000]]); // ten sam tytuł, dwa utwory
+  assert.deepEqual(A.raceFrames(twin, { kind: 'album' }).artists, []); // bez nazwy albumu
   assert.deepEqual(A.raceFrames([]), { times: [], artists: [] });
 });

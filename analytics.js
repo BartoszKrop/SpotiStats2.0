@@ -512,31 +512,33 @@
   }
 
   /**
-   * Dane do „Wyścigu wykonawców”: suma każdego wykonawcy na koniec kolejnych tygodni (przy krótkiej historii: dni).
-   * mode: 'total' = od początku historii, 'year' = z ostatnich 365 dni przed daną chwilą.
-   * Zwraca { times: [epoch ms], artists: [{ name, values, framesInTop }] } — tylko ci, którzy choć raz byli w top `depth`.
+   * Dane do „Wyścigu”: suma każdego wykonawcy (utworu, albumu — kind) na koniec kolejnych tygodni (przy krótkiej historii: dni).
+   * mode: 'total' = od początku historii, 'year' i 'half' = z ostatniego roku i pół roku przed daną chwilą.
+   * Zwraca { times: [epoch ms], artists: [{ key, name, artist, album, values, framesInTop }] } — tylko ci, którzy choć raz byli w top `depth`.
    */
-  function raceFrames(rows, { sortBy = 'ms', mode = 'total', depth = 10 } = {}) {
+  function raceFrames(rows, { sortBy = 'ms', mode = 'total', kind = 'artist', depth = 10 } = {}) {
     if (!rows.length) return { times: [], artists: [] };
+    const keyOf = KEYERS[kind];
     const from = rows[0].t, end = rows[rows.length - 1].t;
     const unit = end - from < 120 * DAY_MS ? 'day' : 'week';
-    const windowLen = mode === 'year' ? (unit === 'day' ? 365 : 52) : Infinity;
+    const windowLen = mode === 'total' ? Infinity : Math.floor((unit === 'day' ? 365 : 52) / (mode === 'half' ? 2 : 1));
     const buckets = bucketList(from, end + 1, unit);
     const index = new Map(buckets.map((b, i) => [b, i]));
     const ids = new Map();
-    const names = [];
+    const first = []; // nr -> pierwszy wiersz (stąd nazwa i okładka)
     const added = buckets.map(() => new Map()); // okres -> (nr wykonawcy -> ile doszło)
     for (const r of rows) {
       const v = sortBy === 'plays' ? (r.ms >= MIN_STREAM_MS ? 1 : 0) : r.ms;
-      if (!v) continue;
-      let id = ids.get(r.artist);
-      if (id === undefined) { id = names.length; ids.set(r.artist, id); names.push(r.artist); }
+      if (!v || (kind === 'album' && !r.album)) continue;
+      const key = keyOf(r);
+      let id = ids.get(key);
+      if (id === undefined) { id = first.length; ids.set(key, id); first.push(r); }
       const m = added[index.get(bucketStart(r.t, unit))];
       m.set(id, (m.get(id) || 0) + v);
     }
     /** Przechodzi po okresach z aktualnymi sumami wszystkich wykonawców. */
     const walk = (visit) => {
-      const sums = new Float64Array(names.length);
+      const sums = new Float64Array(first.length);
       for (let i = 0; i < buckets.length; i++) {
         for (const [id, v] of added[i]) sums[id] += v;
         if (i >= windowLen) for (const [id, v] of added[i - windowLen]) sums[id] -= v;
@@ -561,7 +563,9 @@
     walk((sums, i) => picked.forEach((id, k) => { values[k][i] = sums[id]; }));
     return {
       times: buckets.map((b) => Math.min(end, nextBucket(b, unit) - 1)),
-      artists: picked.map((id, k) => ({ name: names[id], values: values[k], framesInTop: inTop.get(id) }))
+      artists: picked.map((id, k) => ({
+        key: keyOf(first[id]), name: first[id][kind], artist: first[id].artist, album: first[id].album, values: values[k], framesInTop: inTop.get(id)
+      }))
     };
   }
 

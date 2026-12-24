@@ -1,5 +1,5 @@
 /*
- * SpotiStats — „Wyścig wykonawców”: animowane słupki topki na osi czasu.
+ * SpotiStats — „Wyścig”: animowane słupki topki na osi czasu.
  * Liczby przygotowuje analytics.js (raceFrames); tu jest tylko odtwarzanie i rysowanie.
  * W każdej klatce zmieniamy wyłącznie transform i opacity (oraz tekst kilka razy na sekundę),
  * dzięki czemu animacja jest płynna także na telefonie.
@@ -17,10 +17,10 @@
   const monthLabel = (ms) => { const d = new Date(ms); return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
 
   /**
-   * el: sekcja, colors: paleta serii, avatar(nazwa) -> HTML, format(wartość) -> tekst,
+   * el: sekcja, colors: paleta serii, avatar(pozycja) -> HTML, attrs(pozycja) -> atrybuty data-*, sub(pozycja) -> dopisek przy nazwie, format(wartość) -> tekst,
    * esc, reduceMotion(), onStop() — wywoływane, gdy odtwarzanie się zatrzyma.
    */
-  function create({ el, colors, avatar, format, esc, reduceMotion, onStop = () => {} }) {
+  function create({ el, colors, avatar, attrs, sub, format, esc, reduceMotion, onStop = () => {} }) {
     const $ = (sel) => el.querySelector(sel);
     const stage = $('.race-stage'), slider = $('.race-slider'), playBtn = $('.race-play');
     const dateEl = $('.race-date'), ticks = $('.race-ticks'), speedBtn = $('.race-speed'), empty = $('.race-empty'), body = $('.race-body');
@@ -44,8 +44,8 @@
       slowUntil = 0;
       lanes = [];
       if (!ok) return;
-      if (!keepPosition || !data.artists.some((a) => colorOf.has(a.name))) colorOf = pickColors();
-      lanes = data.artists.map((a) => ({ name: a.name, values: a.values, color: colorOf.get(a.name) || '', value: 0, y: DEPTH, shown: false, node: null }));
+      colorOf = pickColors(keepPosition ? colorOf : new Map());
+      lanes = data.artists.map((a) => ({ it: a, values: a.values, color: colorOf.get(a.key) || '', value: 0, y: DEPTH, shown: false, node: null }));
       pos = share * last();
       slider.max = String(last());
       drawTicks();
@@ -55,10 +55,14 @@
     }
 
     /** Kolor należy do wykonawcy (też po zmianie widoku): dostaje go obecna czołówka i ci, którzy najdłużej byli w topce. Reszta jest szara. */
-    function pickColors() {
+    function pickColors(before) {
       const leaders = [...data.artists].sort((a, b) => b.values[last()] - a.values[last()]).slice(0, colors.length / 2);
       const longest = [...data.artists].sort((a, b) => b.framesInTop - a.framesInTop);
-      return new Map([...new Set([...leaders, ...longest])].slice(0, colors.length).map((a, i) => [a.name, colors[i]]));
+      const chosen = [...new Set([...leaders, ...longest])].slice(0, colors.length).map((a) => a.key);
+      // Kto miał kolor w poprzednim widoku, ten go zachowuje; reszta bierze wolne.
+      const kept = new Map(chosen.filter((k) => before.has(k)).map((k) => [k, before.get(k)]));
+      const free = colors.filter((c) => ![...kept.values()].includes(c));
+      return new Map(chosen.map((k) => [k, kept.get(k) || free.shift()]));
     }
 
     /** Lata pod suwakiem, w miejscu, w którym się zaczynają; na wąskim ekranie co drugie, gdy jest ciasno. */
@@ -92,14 +96,14 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'race-row';
-      b.dataset.artist = lane.name;
-      b.title = `Pokaż kartę: ${lane.name}`;
-      b.innerHTML = `<span class="race-pic"></span><span class="race-name">${esc(lane.name)}</span><span class="race-val"></span><span class="race-track"><span class="race-bar"${lane.color ? ` style="background:${lane.color}"` : ''}></span></span>`;
+      Object.assign(b.dataset, attrs(lane.it));
+      b.title = `Pokaż kartę: ${lane.it.name}`;
+      b.innerHTML = `<span class="race-pic"></span><span class="race-name">${esc(lane.it.name)}${sub(lane.it) ? ` <small>${esc(sub(lane.it))}</small>` : ''}</span><span class="race-val"></span><span class="race-track"><span class="race-bar"${lane.color ? ` style="background:${lane.color}"` : ''}></span></span>`;
       lane.node = b;
       lane.pic = b.firstChild;
       lane.val = b.querySelector('.race-val');
       lane.bar = b.querySelector('.race-bar');
-      lane.pic.innerHTML = lane.picHtml = avatar(lane.name);
+      lane.pic.innerHTML = lane.picHtml = avatar(lane.it);
       stage.appendChild(b);
       return b;
     }
@@ -107,7 +111,7 @@
     /** Zdjęcia doczytane w międzyczasie. Pyta o wszystkich uczestników, żeby były gotowe przed ich wejściem. */
     function refreshImages() {
       for (const l of lanes) {
-        const html = avatar(l.name);
+        const html = avatar(l.it);
         if (l.node && html !== l.picHtml) l.pic.innerHTML = l.picHtml = html;
       }
     }
