@@ -1,5 +1,5 @@
 /*
- * SpotiStats — „Podsumowanie roku”: karta na Przeglądzie, ekrany jak w relacjach i obrazek 9:16 do wysłania.
+ * SpotiStats — „Podsumowanie roku”: ekrany jak w relacjach i obrazek 9:16 do wysłania.
  * Liczby przygotowuje days.js (yearRecap); tu jest tylko rysowanie.
  */
 (function (root) {
@@ -118,21 +118,14 @@
     // Większe zdjęcie na wierzchu, a zwykłe pod spodem, gdyby większego nie było.
     const photoOf = (url) => (url ? `<div class="recap-photo" style="background-image:${cssUrl(bigUrl(url))},${cssUrl(url)}"></div>` : '');
 
-    // ─────────────────────────────────────────── KARTA NA PRZEGLĄDZIE
+    // ─────────────────────────────────────────── POZYCJA W MENU „⋯”
     let yearsFor = null, years = [];
-    function renderCard(box) {
+    function yearsNow() {
       if (yearsFor !== rows()) { yearsFor = rows(); years = D.recapYears(yearsFor); }
-      const year = D.featuredYear(years, Date.now());
-      if (!year) { box.classList.add('hidden'); return; }
-      const r = recapOf(year);
-      const rest = years.filter((y) => y !== year);
-      box.innerHTML = `<button type="button" class="recap-open" data-recap="${year}">
-          <span class="recap-open__pics" aria-hidden="true">${r.topArtists.slice(0, 3).map((a) => artistAvatar(a.name, 'avatar--lg')).join('')}</span>
-          <span class="recap-open__text"><b>Twój rok ${year}</b><small>Podsumowanie z obrazkiem do wysłania</small></span>
-          <span class="recap-open__go" aria-hidden="true"><svg class="ico"><use href="#i-play"/></svg></span>
-        </button>
-        ${rest.length ? `<div class="recap-years"><span>Inne lata</span>${rest.map((y) => `<button type="button" class="chip" data-recap="${y}" aria-label="Podsumowanie roku ${y}">${y}</button>`).join('')}</div>` : ''}`;
+      return years;
     }
+    /** Pozycja w menu ma sens dopiero, gdy jest co podsumować. */
+    const syncMenu = () => document.getElementById('btn-recap').classList.toggle('hidden', !yearsNow().length);
     let memo = { rows: null, by: null, map: new Map() };
     function recapOf(year) {
       if (memo.rows !== rows() || memo.by !== sortBy()) memo = { rows: rows(), by: sortBy(), map: new Map() };
@@ -150,7 +143,7 @@
       const span = days >= 2 ? `${nf.format(Math.round(days))} ${plural(Math.round(days), 'doba', 'doby', 'dób')} bez przerwy` : `${nf.format(Math.round(days * 24))} godz. bez przerwy`;
       const pct = r.prev ? Math.round(r.prev.change * 100) : 0;
       const out = [];
-      out.push({ cls: 'is-green', html: () => `<div class="recap-mid"><p class="recap-lead">Twój rok w muzyce</p><p class="recap-year">${r.year}</p>${r.partial ? `<p class="recap-note">Stan na ${dayName(r.to - 1)}</p>` : ''}</div>` });
+      out.push({ cls: 'is-green', html: () => `<div class="recap-mid"><p class="recap-lead">Twój rok w muzyce</p><p class="recap-year">${r.year}</p>${r.partial ? `<p class="recap-note">Stan na ${dayName(r.to - 1)}</p>` : ''}</div>${yearsNow().length > 1 ? `<div class="recap-years" role="group" aria-label="Wybierz rok">${yearsNow().map((y) => `<button type="button" data-recap="${y}" aria-pressed="${y === r.year}">${y}</button>`).join('')}</div>` : ''}` });
       out.push({ html: () => `<div class="recap-mid"><p class="recap-lead">Muzyka grała przez</p><p class="recap-big">${num(r.ms)}</p><p class="recap-lead">minut</p>
         <p class="recap-text">To ${span}.${r.prev ? ` ${pct === 0 ? `Prawie tyle samo co w ${r.prev.year}` : `O <b>${nf.format(Math.abs(pct))}% ${pct > 0 ? 'więcej' : 'mniej'}</b> niż w ${r.prev.year}`}${r.partial ? ' o tej porze' : ''}.` : ''}</p></div>` });
       out.push({ html: () => `${photoOf(artistUrl(a.name))}<div class="recap-low">${artistUrl(a.name) ? '' : artistAvatar(a.name, 'recap-face')}<p class="recap-lead">Wykonawca roku</p><p class="recap-name">${esc(a.name)}</p>
@@ -213,9 +206,11 @@
       barsEl.innerHTML = slides.map((x, k) => `<span class="${k < at || (k === at && (x.last || reduceMotion())) ? 'is-done' : k === at ? 'is-now' : ''}"><i></i></span>`).join('');
       nav.prev.disabled = at === 0;
     }
-    function open(year) {
-      const r = recapOf(year);
+    /** Bez roku otwiera ten najbardziej na czasie; przy otwartym podsumowaniu tylko zmienia rok. */
+    function open(year = D.featuredYear(yearsNow(), Date.now())) {
+      const r = year && recapOf(year);
       if (!r) return;
+      const already = isOpen();
       recap = r;
       slides = buildSlides(r);
       // Zdjęcia zamawiamy od razu, żeby były gotowe na swoich ekranach.
@@ -223,13 +218,13 @@
       r.topTracks.forEach((t) => coverUrl(t.artist, t.album));
       if (r.fresh) artistUrl(r.fresh.best.name);
       loadImage(bigUrl(artistUrl(r.topArtists[0].name) || ''));
-      returnFocus = document.activeElement;
+      if (!already) returnFocus = document.getElementById('btn-menu');
       el.classList.remove('hidden', 'is-paused');
       document.body.classList.add('recap-on');
       slideEl.textContent = '';
       show(0);
       makePoster(r);
-      try { history.pushState({ recap: true }, ''); } catch { /* bez cofania gestem */ }
+      if (!already) try { history.pushState({ recap: true }, ''); } catch { /* bez cofania gestem */ }
       nav.next.focus({ preventScroll: true });
     }
     function close(fromHistory) {
@@ -242,7 +237,6 @@
       if (returnFocus && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
     }
 
-    document.addEventListener('click', (e) => { const b = e.target.closest('[data-recap]'); if (b) open(Number(b.dataset.recap)); });
     barsEl.addEventListener('animationend', () => show(at + 1));
     // Przytrzymanie zatrzymuje, krótkie stuknięcie przełącza (jak w relacjach).
     let pressed = 0;
@@ -257,6 +251,8 @@
       b.addEventListener('click', (e) => { if (e.detail && performance.now() - pressed > 350) return; show(at + dir); });
     }
     slideEl.addEventListener('click', (e) => {
+      const y = e.target.closest('[data-recap]');
+      if (y) { open(Number(y.dataset.recap)); return; }
       if (e.target.closest('[data-recap-share]')) share();
       if (e.target.closest('[data-recap-again]')) show(0);
     });
@@ -269,7 +265,7 @@
     });
     window.addEventListener('popstate', () => close(true));
 
-    return { renderCard, open };
+    return { syncMenu, open };
   }
 
   root.SpotiRecap = { create, bigUrl };

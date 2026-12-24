@@ -15,7 +15,7 @@
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
     <link rel="stylesheet" href="./styles.css?v=45" />
-    <link rel="stylesheet" href="./features.css?v=45" />
+    <link rel="stylesheet" href="./features.css?v=46" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -116,6 +116,7 @@
           <div class="hero-actions" id="topbar-actions">
             <button id="btn-menu" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="hero-menu" title="Więcej opcji"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg><span class="sr-only">Więcej opcji</span></button>
             <div id="hero-menu" class="menu hidden" role="menu" aria-label="Opcje konta">
+              <button id="btn-recap" class="menu-item hidden" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span>Podsumowanie roku<small>z obrazkiem do wysłania</small></span></button>
               <button class="menu-item" type="button" role="menuitem" data-edit-profile><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>Edytuj profil<small>nazwa, zdjęcie profilowe, tło</small></span></button>
               <button class="menu-item" type="button" role="menuitem" data-edit-order><svg class="ico" aria-hidden="true"><use href="#i-reorder"/></svg><span>Ułóż sekcje<small>kolejność i ukrywanie w każdej zakładce</small></span></button>
               <button id="btn-random-play" class="menu-item" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span>Odtwórz losowy utwór<small>z Twojej historii, na Spotify</small></span></button>
@@ -192,8 +193,6 @@
           <p id="live-banner" class="live-banner hidden" role="status"></p>
 
           <section id="kpi-row" class="kpi-row" aria-label="Podsumowanie"></section>
-
-          <section id="sec-recap" class="section card recap-card" aria-label="Podsumowanie roku"></section>
 
           <section id="sec-top" class="section card" data-tab="artists">
             <div class="section-head">
@@ -684,9 +683,9 @@
     <script src="./player.js?v=1"></script>
     <script src="./race.js?v=45"></script>
     <script src="./days.js?v=45"></script>
-    <script src="./recap.js?v=45"></script>
+    <script src="./recap.js?v=46"></script>
     <script src="./days-ui.js?v=45"></script>
     <script src="./search.js?v=45"></script>
-    <script src="./app.js?v=45"></script>
+    <script src="./app.js?v=46"></script>
   </body>
 </html>
