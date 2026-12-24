@@ -97,7 +97,8 @@ test('matchmaker poleca nieznane utwory wspólnych wykonawców', () => {
   const me = [...many(9, (i) => row(i, 'Wspolny', 'perla')), ...many(9, (i) => row(i, 'Wspolny', 'znany')), ...many(9, (i) => row(i, 'Obcy', 'o'))];
   const friend = many(9, (i) => row(i + 5, 'Wspolny', 'znany'));
   assert.deepEqual(I.matchmaker(me, friend).map((t) => t.name), ['perla']);
-  const f = I.whoWasFirst(me, friend);
+  assert.equal(I.whoWasFirst(me, friend).list.length, 0); // znajomy słuchał go od początku swoich danych
+  const f = I.whoWasFirst(me, [row(-90, 'Inny', 'i'), ...friend]);
   assert.equal(f.a, 1);
   assert.equal(f.list[0].days, 5);
 });
