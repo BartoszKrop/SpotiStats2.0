@@ -398,10 +398,16 @@
     if (kind === 'album') return spotifySearchUrl(`${album || name} ${artist}`);
     return spotifySearchUrl(name); // wykonawca
   }
-  /** Przycisk „Posłuchaj” — otwiera utwór/album/wykonawcę w appce Spotify (telefon) albo na open.spotify.com. */
+  /**
+   * Przycisk „Posłuchaj”. Domyślnie (i zawsze dla albumu/wykonawcy) otwiera utwór w appce Spotify
+   * (telefon) albo na open.spotify.com. Dla utworu, gdy jesteś połączony w panelu „Odtwarzanie Spotify”,
+   * klik od razu odtwarza go na Twoim aktywnym urządzeniu (patrz wirePlayer/playTrackNow) — bez
+   * aktywnego urządzenia i tak ląduje na zwykłym linku.
+   */
   function listenLink(kind, data, { text = false, cls = '' } = {}) {
     const label = data.name || data.artist || '';
-    return `<a class="listen-btn${text ? ' listen-btn--text' : ''} ${cls}" href="${esc(spotifyUrlFor(kind, data))}" target="_blank" rel="noopener noreferrer" title="Posłuchaj na Spotify" aria-label="Posłuchaj na Spotify: ${esc(label)}" onclick="event.stopPropagation()">
+    const playAttrs = kind === 'track' ? ` data-listen-track="${esc(data.name || '')}" data-listen-artist="${esc(data.artist || '')}" data-listen-uri="${esc(data.uri || '')}"` : '';
+    return `<a class="listen-btn${text ? ' listen-btn--text' : ''} ${cls}" data-kind="${kind}"${playAttrs} href="${esc(spotifyUrlFor(kind, data))}" target="_blank" rel="noopener noreferrer" title="Posłuchaj na Spotify" aria-label="Posłuchaj na Spotify: ${esc(label)}" onclick="event.stopPropagation()">
       <svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>${text ? '<span>Posłuchaj</span>' : ''}</a>`;
   }
   /** Wczytuje zdjęcia w tle; strona przerysowuje się raz, gdy są gotowe (nie co zdjęcie). */
@@ -782,7 +788,6 @@
         ${artistAvatar(it.name, 'avatar--lg')}
         <span class="artist-card__name"><span class="artist-card__rank">${i + 1}.</span> ${esc(it.name)}</span>
         <span class="artist-card__sub">${valueOf(it)} ${delta(prev, it, i)}</span>
-        ${listenLink('artist', { name: it.name }, { cls: 'listen-btn--corner' })}
       </div>`).join('');
   }
 
@@ -3139,7 +3144,7 @@
     const list = document.getElementById('player-devices');
     const devices = state.playerDevices;
     if (!devices) list.innerHTML = state.playerBusy ? '<li class="dev-empty">Szukam urządzeń…</li>' : '<li class="dev-empty">Odśwież, żeby zobaczyć urządzenia.</li>';
-    else if (!devices.length) list.innerHTML = '<li class="dev-empty"><span>Nie widać żadnego urządzenia. Włącz coś w Spotify i wróć tutaj, lista odświeży się sama.</span><a class="btn btn--outline btn--sm" href="https://open.spotify.com/" target="_blank" rel="noopener">Otwórz Spotify</a></li>';
+    else if (!devices.length) list.innerHTML = '<li class="dev-empty"><span>Nie widać żadnego urządzenia. Otwórz appkę Spotify na telefonie na pierwszym planie (samo działanie w tle zwykle nie wystarczy) i wróć tutaj — lista odświeży się sama.</span><a class="btn btn--outline btn--sm" href="https://open.spotify.com/" target="_blank" rel="noopener">Otwórz Spotify</a></li>';
     else {
       list.innerHTML = devices.map((d) => {
         const type = String(d.type || '').toLowerCase();
@@ -3268,6 +3273,34 @@
     });
   }
 
+  /** Klik w „Posłuchaj” przy utworze, gdy jesteś połączony: od razu gra na Twoim aktywnym urządzeniu
+   *  Spotify Connect, zamiast tylko otwierać link. Bez aktywnego urządzenia (albo przy innym błędzie)
+   *  i tak ląduje na zwykłym otwarciu utworu, żeby zawsze coś się działo po kliknięciu. */
+  async function playTrackNow(el) {
+    const P = window.SpotiPlayer;
+    try {
+      const uriAttr = el.dataset.listenUri;
+      const uri = uriAttr && /^spotify:track:/.test(uriAttr) ? uriAttr : await P.searchTrackUri(el.dataset.listenTrack, el.dataset.listenArtist);
+      if (!uri) throw new Error('nie znaleziono utworu');
+      await P.playUris([uri]);
+    } catch {
+      window.open(el.href, '_blank', 'noopener');
+    }
+  }
+  function wireListenButtons() {
+    // Faza przechwytywania (capture): wiersze list wyłączają sobie propagację kliku na „Posłuchaj”
+    // (onclick="event.stopPropagation()", żeby nie otwierały karty utworu) — to zatrzymałoby zwykły,
+    // bąbelkowy nasłuch na document zanim by do niego doszło.
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('a.listen-btn[data-kind="track"]');
+      if (!el) return;
+      const P = window.SpotiPlayer;
+      if (!P || !P.isConnected()) return; // niepołączony — zwykły link otwiera appkę/przeglądarkę sam
+      e.preventDefault();
+      playTrackNow(el);
+    }, true);
+  }
+
   /** Podświetla w menu sekcję, którą akurat czytasz. */
   /** Bez przypadkowego przybliżania: szczypanie i podwójne stuknięcie (iOS ignoruje user-scalable=no). */
   function blockZoom() {
@@ -3366,6 +3399,7 @@
     wireCloud();
     wireDialogs();
     wirePlayer();
+    wireListenButtons();
     if (window.SpotiPlayer && window.SpotiPlayer.isConnected()) playerAfterConnect();
     if (state.playerMsg) openPlayer(); // powrót z logowania: pokaż wynik tam, gdzie się zaczęło
     wireRefresh();
@@ -3380,8 +3414,36 @@
     }).catch(() => {});
   }
 
-  // Otwieranie z pamięci urządzenia i działanie bez internetu (sw.js).
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+  /**
+   * Otwieranie z pamięci urządzenia i działanie bez internetu (sw.js). Nowa wersja pobiera się w tle
+   * (sw.js robi tam skipWaiting), ale strona już otwarta tego nie czuje, dopóki ktoś jej nie odświeży —
+   * stąd widoczny banner, żeby dało się to zrobić jednym dotknięciem (ważne zwłaszcza na telefonie,
+   * gdzie aplikacja dodana do ekranu początkowego sama się nie przeładowuje).
+   */
+  function wireServiceWorker() {
+    if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+    const banner = document.getElementById('update-banner');
+    const showBanner = () => banner && banner.classList.remove('hidden');
+    const track = (worker) => {
+      if (!worker) return;
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) showBanner();
+      });
+    };
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      if (reg.waiting && navigator.serviceWorker.controller) showBanner();
+      track(reg.installing);
+      reg.addEventListener('updatefound', () => track(reg.installing));
+      // Sprawdzenie aktualizacji od razu i przy każdym powrocie do aplikacji — nie czekamy na to,
+      // aż przeglądarka sama zechce sprawdzić (na telefonie bywa to rzadko).
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      window.addEventListener('online', check);
+    }).catch(() => {});
+    const btn = document.getElementById('update-reload');
+    if (btn) btn.addEventListener('click', () => location.reload());
+  }
+  wireServiceWorker();
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
