@@ -351,7 +351,7 @@
   let recap = null; // „Podsumowanie roku” (recap.js)
   let daysUi = null; // „W ten dzień” i kalendarz (days-ui.js)
   let musicUi = null; // półka, gatunki, dekady, sesje (music-ui.js)
-  let topUi = null; // kasety i podium (top-ui.js)
+  let topUi = null; // fale utworów i podium (top-ui.js)
   let searchUi = null; // wyszukiwarka (search.js)
   const warming = new Set();
   function scheduleRender() {
@@ -749,7 +749,7 @@
   function listSteps(list) {
     const phone = isPhone();
     if (list === 'top-artist') return phone ? [9, 27] : [9, 33]; // podium i pełne rzędy: po 3 na telefonie, po 6 na komputerze
-    if (list === 'tapes') return phone ? [8, 25] : [10, 25];
+    if (list === 'top-track') return phone ? [7, 25] : [10, 25];
     if (list === 'records') return phone ? [3, 5] : [5];
     if (list === 'compare') return phone ? [3, 10] : [10];
     if (['obsess', 'forgot', 'skip', 'kept', 'gone', 'alwhole', 'alfew', 'gaps', 'trips', 'swatA', 'swatB', 'first', 'frA', 'frT', 'sesLong', 'sesStart'].includes(list)) return phone ? [3, 10, 25] : [5, 25];
@@ -803,15 +803,14 @@
     };
     const artists = topOf('artist');
     const allTracks = A.top(slice, 'track', { sortBy: state.sortBy, limit: 0 });
-    const trackRanks = previousRanks('track');
+    const { from, to } = currentBounds();
     const albums = topOf('album');
     musicUi.shelf(A.top(slice, 'album', { sortBy: state.sortBy, limit: 24 }), valueOf, state.sortBy);
     topUi.artists(artists.items, previousRanks('artist'), state.sortBy);
     document.getElementById('top-artists-more').innerHTML = artists.more;
-    topUi.tapes(allTracks.slice(0, listLimit('tapes')), allTracks.length, trackRanks, state.sortBy);
-    document.getElementById('top-tracks').innerHTML = trackList(allTracks.slice(0, listLimit('top-track')), 'track', trackRanks) + moreButtons('top-track', allTracks.length);
+    topUi.tracks(allTracks.slice(0, listLimit('top-track')), allTracks.length, previousRanks('track'), state.sortBy, slice, from, to);
     document.getElementById('top-albums').innerHTML = trackList(albums.items, 'album', previousRanks('album')) + albums.more;
-    ['top-artists', 'tape-rack', 'top-tracks', 'top-albums'].forEach((id) => enter(document.getElementById(id), dataSig()));
+    ['top-artists', 'top-tracks', 'top-albums'].forEach((id) => enter(document.getElementById(id), dataSig()));
   }
 
   // ─────────────────────────────────────────────────────── REKORDY
@@ -2754,7 +2753,7 @@
       const el = e.target.closest('[data-artist]');
       if (el) selectArtist(el.dataset.artist, true);
     };
-    for (const id of ['top-artists', 'tape-rack', 'top-tracks', 'top-albums', 'recent-list']) {
+    for (const id of ['top-artists', 'top-tracks', 'top-albums', 'recent-list']) {
       const el = document.getElementById(id);
       if (!el) continue;
       el.addEventListener('click', onArtistPick);
@@ -3616,7 +3615,7 @@
     document.getElementById('btn-recap').addEventListener('click', () => { closeMenu(); recap.open(); });
     daysUi = window.SpotiDaysUi.create(kit);
     musicUi = window.SpotiMusicUi.create({ ...kit, hueOf, listLimit, moreButtons, plural, allRows: kit.rows, info: () => (isDemo() ? DEMO_MUSIC : state.music) });
-    topUi = window.SpotiTopUi.create({ ...kit, hueOf, valueOf, otherValueOf, delta, moreButtons, isPhone, tints, imageColor: SpotiArt.imageColor });
+    topUi = window.SpotiTopUi.create({ ...kit, hueOf, valueOf, otherValueOf, delta, moreButtons, isPhone, trackKey: A.trackKey, tints, imageColor: SpotiArt.imageColor });
     searchUi = window.SpotiSearch.create(kit);
     if (window.SpotiPlayer) nowUi = window.SpotiNow.create({
       rows: kit.rows, nf, esc, player: window.SpotiPlayer,
