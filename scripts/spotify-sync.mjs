@@ -27,7 +27,8 @@ import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/p
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { accountRows, rankMusic, updateMusicInfo } from './muzyka.mjs';
+import { accountRows, norm, rankMusic, updateMusicInfo } from './muzyka.mjs';
+import { updateCovers, wanted } from './okladki.mjs';
 
 const SpotiCrypt = createRequire(import.meta.url)('../crypt.js');
 
@@ -295,7 +296,7 @@ export async function updateArtistImages(root, accessToken, names, { max = IMAGE
     if (res.status === 429) break; // limit zapytań — dokończymy w następnej godzinie
     if (!res.ok) throw new Error(`Spotify search: ${res.status}`);
     const items = (await res.json())?.artists?.items || [];
-    const hit = items.find((a) => a && String(a.name).toLowerCase() === name.toLowerCase());
+    const hit = items.find((a) => a && String(a.name).toLowerCase() === name.toLowerCase()) || items.find((a) => a && norm(name) && norm(a.name) === norm(name));
     const img = hit ? pickImage(hit.images, 300) : null;
     if (img) found++;
     known[name.toLowerCase()] = { name, img, hq: true, at: new Date(now).toISOString() };
@@ -351,66 +352,6 @@ export async function recordFreshImages(root, accessToken, items, { now = Date.n
 
 export const coverKey = (artist, album) => `${String(artist).toLowerCase()}|${String(album).toLowerCase()}`;
 
-/** Okładki albumów (wyszukiwanie po albumie i wykonawcy, tylko dokładne dopasowanie nazwy albumu). */
-export async function updateAlbumCovers(root, accessToken, pairs, { max = IMAGES_PER_RUN, now = Date.now() } = {}) {
-  const path = join(root, 'okladki.json');
-  const known = await readJson(path, {});
-  const retryBefore = now - IMAGE_RETRY_DAYS * 86_400_000;
-  const seen = new Set();
-  const todo = [];
-  for (const { artist, album } of pairs) {
-    if (!artist || !album) continue;
-    const key = coverKey(artist, album);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const e = known[key];
-    if (!e || (!e.img && Date.parse(e.at || 0) < retryBefore)) todo.push({ key, artist, album });
-    if (todo.length >= max) break;
-  }
-  let found = 0;
-  for (const { key, artist, album } of todo) {
-    const q = `album:${album.replace(/"/g, '')} artist:${artist.replace(/"/g, '')}`;
-    const res = await fetch(`${SEARCH_URL}?type=album&limit=5&q=${encodeURIComponent(q)}`, { headers: { Authorization: `Bearer ${accessToken}` } });
-    if (res.status === 429) break;
-    if (!res.ok) throw new Error(`Spotify search: ${res.status}`);
-    const items = (await res.json())?.albums?.items || [];
-    const hit = items.find((a) => a && String(a.name).toLowerCase() === album.toLowerCase());
-    const img = hit ? pickImage(hit.images, 100) : null;
-    if (img) found++;
-    known[key] = { img, at: new Date(now).toISOString() };
-  }
-  if (todo.length) {
-    await writeJson(path, known);
-    console.log(`Okładki albumów: sprawdzono ${todo.length}, znaleziono ${found}.`);
-  }
-  return { checked: todo.length, found };
-}
-
-/** Wykonawcy i albumy z odsłuchów konta, od najczęściej słuchanych. */
-async function listened(dir) {
-  const status = await readJson(join(dir, 'status.json'), {});
-  const artists = new Map();
-  const albums = new Map();
-  for (const f of status.files || []) {
-    for (const r of await readJson(join(dir, f), [])) {
-      const artist = r.master_metadata_album_artist_name;
-      const album = r.master_metadata_album_album_name;
-      if (!artist) continue;
-      artists.set(artist, (artists.get(artist) || 0) + (r.ms_played || 0));
-      if (album) {
-        const key = coverKey(artist, album);
-        const e = albums.get(key) || { artist, album, ms: 0 };
-        e.ms += r.ms_played || 0;
-        albums.set(key, e);
-      }
-    }
-  }
-  return {
-    artists: [...artists.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n),
-    albums: [...albums.values()].sort((a, b) => b.ms - a.ms)
-  };
-}
-
 // ─────────────────────────────────────────────── wiele kont
 
 const exists = (p) => stat(p).then(() => true, () => false);
@@ -454,10 +395,29 @@ export async function connectSlot(root, env = process.env) {
   console.log(`Konto nr ${slot} połączone.`);
 }
 
-/** muzyka.json: lata wydania i gatunki dla muzyki ze wszystkich kont, po kawałku w każdym przebiegu. */
-export async function musicInfo(root, accessToken, opts) {
+/** Cała historia (eksport i automat) każdego konta. */
+async function allHistory(root) {
   const sets = [];
-  for (let slot = 1; slot <= SLOTS; slot++) sets.push(await accountRows((f) => readJson(join(slotDir(root, slot), f), null)));
+  for (let slot = 1; slot <= SLOTS; slot++) sets.push((await accountRows((f) => readJson(join(slotDir(root, slot), f), null))).filter((r) => r.artist && r.track));
+  return sets;
+}
+
+/** Zdjęcia wykonawców i okładki dla całej historii, od czołówek list. */
+export async function historyImages(root, accessToken, sets, opts) {
+  const { albums, artists } = wanted(sets);
+  const path = join(root, 'okladki.json');
+  const covers = await readJson(path, {});
+  const n = await updateCovers(covers, albums, accessToken, opts);
+  if (n.checked) await writeJson(path, covers);
+  if (n.checked || n.note) console.log(`Okładki: sprawdzono ${n.checked}, znaleziono ${n.found}, zostało ${n.left} z ${albums.length}.${n.note ? ` Uwaga: ${n.note}` : ''}`);
+  const top = albums.slice(0, 200);
+  console.log(`Bez okładki w czołówkach: ${top.filter((a) => !covers[a.key]?.img).length} z ${top.length}.`);
+  await updateArtistImages(root, accessToken, artists);
+  return n;
+}
+
+/** muzyka.json: lata wydania i gatunki dla muzyki ze wszystkich kont, po kawałku w każdym przebiegu. */
+export async function musicInfo(root, accessToken, sets, opts) {
   const path = join(root, 'muzyka.json');
   const info = await readJson(path, {});
   const before = JSON.stringify(info);
@@ -481,9 +441,6 @@ export async function syncAll(root, env = process.env) {
       anyToken ||= accessToken;
       try {
         await recordFreshImages(root, accessToken, items);
-        const heard = await listened(dir);
-        await updateArtistImages(root, accessToken, heard.artists);
-        await updateAlbumCovers(root, accessToken, heard.albums);
       } catch (err) {
         console.error(`Zdjęcia i okładki (konto ${slot}): ${err.message}`); // nie psuje synchronizacji
       }
@@ -494,8 +451,14 @@ export async function syncAll(root, env = process.env) {
     }
   }
   if (anyToken) {
+    const sets = await allHistory(root);
     try {
-      await musicInfo(root, anyToken);
+      await historyImages(root, anyToken, sets);
+    } catch (err) {
+      console.error(`Okładki i zdjęcia: ${err.message}`); // nie psuje synchronizacji
+    }
+    try {
+      await musicInfo(root, anyToken, sets);
     } catch (err) {
       console.error(`Gatunki i lata wydania: ${err.message}`); // nie psuje synchronizacji
     }

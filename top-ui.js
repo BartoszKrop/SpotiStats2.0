@@ -39,7 +39,7 @@
     return items.map((x) => v(x) / max);
   }
 
-  function create({ esc, artistAvatar, coverAvatar, artistUrl, coverUrl, hueOf, listenLink, valueOf, otherValueOf, delta, moreButtons, isPhone, trackKey, tints, imageColor }) {
+  function create({ esc, artistAvatar, coverAvatar, artistUrl, coverUrl, hueOf, listenLink, valueOf, otherValueOf, delta, moreButtons, isPhone, trackKey, sortBy: sortOf, tints, imageColor }) {
     const $ = (id) => document.getElementById(id);
 
     // ─────────────────────────────────────────── KOLORY Z OBRAZKÓW
@@ -90,8 +90,8 @@
       const end = Math.min(to, Date.now(), ...(slice.length ? [slice[slice.length - 1].t + 86_400_000] : [])); // trwający rok nie kończy się pustką
       const phone = isPhone();
       const shape = waves(slice, trackKey, items.map((x) => x.key), from, end, phone ? 52 : 110, sortBy);
-      const attrs = (it) => `data-artist="${esc(it.artist)}" data-item="track" data-key="${encodeURIComponent(it.key)}" tabindex="0" role="button" title="Szczegóły: ${esc(it.name)}"${tint(coverUrl(it.artist, it.album), `${it.name} ${it.artist}`)}`;
-      const cover = (it, cls) => coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, cls);
+      const attrs = (it) => `data-artist="${esc(it.artist)}" data-item="track" data-key="${encodeURIComponent(it.key)}" tabindex="0" role="button" title="Szczegóły: ${esc(it.name)}"${tint(coverUrl(it.artist, it.album, it.name), `${it.name} ${it.artist}`)}`;
+      const cover = (it, cls) => coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, cls, it.name);
       const link = (it, text) => listenLink('track', { name: it.name, artist: it.artist, album: it.album, uri: it.uri }, { text });
       const first = (it) => `<li class="wave-top" ${attrs(it)}>${cover(it, 'wave-top__img')}
           <div class="wave-top__text"><span class="wave-top__name">1. ${esc(it.name)}</span><span class="wave-top__artist">${esc(it.artist)}</span>
@@ -99,8 +99,7 @@
           <div class="wave-top__wave">${wave(shape.get(it.key), 84, phone ? 3.6 : 4.5)}<div class="wave-axis" aria-hidden="true">${ticks(from, end).map((t) => `<span>${esc(t)}</span>`).join('')}</div></div></li>`;
       const row = (it, i) => `<li class="wave-row" ${attrs(it)}>${cover(it, 'wave-row__img')}
           <div class="wave-row__main"><div class="wave-row__line"><span class="wave-row__name">${i + 1}. ${esc(it.name)} <small>${esc(it.artist)}</small></span>${delta(prev, it, i)}<span class="wave-row__val" title="${otherValueOf(it)}">${valueOf(it)}</span></div>${wave(shape.get(it.key), 32, phone ? 3 : 4)}</div>${link(it, false)}</li>`;
-      el.innerHTML = `<ol class="wave-list">${items.map((it, i) => (i ? row(it, i) : first(it))).join('')}</ol>${moreButtons('top-track', total)}
-        <p class="hint">Wyższa kreska to więcej słuchania w tym czasie. Każda fala ma swoją skalę, więc utwory porównuj po ${sortBy === 'plays' ? 'odtworzeniach' : 'minutach'}.</p>`;
+      el.innerHTML = `<ol class="wave-list">${items.map((it, i) => (i ? row(it, i) : first(it))).join('')}</ol>${moreButtons('top-track', total)}`;
       loadColors(el);
     }
 
@@ -120,6 +119,23 @@
         <div class="artist-grid">${items.slice(3).map((it, i) => card(it, i + 3)).join('')}</div>`;
       loadColors(el);
     }
+
+    // ─────────────────────────────────────────── „?” PRZY NAGŁÓWKU: CO WIDAĆ NA LIŚCIE
+    const HELP = {
+      artists: (what) => [['Obwódka kółka', `ile ${what} ma wykonawca w porównaniu z nr 1. Pełna to tyle co nr 1, a do połowy to dwa razy mniej.`], ['▲ ▼', 'o ile miejsc awans albo spadek względem poprzedniego, równie długiego okresu.']],
+      tracks: (what) => [['Fala', 'kiedy słuchałeś utworu. Z lewej początek okresu, z prawej koniec, a wyższa kreska to więcej słuchania.'], ['Skala', `każda fala ma własną, więc utwory porównuj po liczbie ${what}.`], ['▲ ▼', 'o ile miejsc awans albo spadek względem poprzedniego, równie długiego okresu.']],
+      albums: (what) => [['Grzbiet płyty', `im grubszy na swojej półce, tym więcej ${what}.`], ['Dotknięcie', 'wysuwa płytę, a dotknięcie okładki otwiera szczegóły albumu.']]
+    };
+    const btn = $('top-help'), tip = $('top-tip');
+    function closeHelp() { tip.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); }
+    btn.addEventListener('click', () => {
+      if (!tip.classList.contains('hidden')) { closeHelp(); return; }
+      tip.innerHTML = HELP[$('sec-top').dataset.tab](sortOf() === 'plays' ? 'odtworzeń' : 'minut').map(([name, text]) => `<p><b>${name}</b> ${text}</p>`).join('');
+      tip.classList.remove('hidden');
+      btn.setAttribute('aria-expanded', 'true');
+    });
+    document.addEventListener('click', (e) => { if (!e.target.closest('#top-help, #top-tip')) closeHelp(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHelp(); });
 
     return { tracks, artists };
   }

@@ -386,9 +386,10 @@
     return imgAvatar(img, name, cls);
   }
   /** Okładka albumu (utworu / albumu), jeśli automat ją zdobył — inaczej kolorowe inicjały. */
-  const coverUrl = (artist, album) => (album ? state.covers.get(`${String(artist).toLowerCase()}|${String(album).toLowerCase()}`) || (art && !isDemo() ? art.cover(artist, album) : null) : null);
-  function coverAvatar(title, artist, album, cls = '') {
-    const img = coverUrl(artist, album);
+  const coverUrl = (artist, album, track) => (album && state.covers.get(`${String(artist).toLowerCase()}|${String(album).toLowerCase()}`)) || (art && !isDemo() ? art.cover(artist, album, track) : null);
+  /** track = tytuł utworu, gdy obrazek jest przy utworze: pomaga znaleźć okładkę, której nie ma pod nazwą albumu. */
+  function coverAvatar(title, artist, album, cls = '', track = '') {
+    const img = coverUrl(artist, album, track);
     if (!img) return avatar(title, cls);
     return imgAvatar(img, title, cls);
   }
@@ -788,7 +789,7 @@
     return `<ol class="tracklist">${items.map((it, i) => {
       return `<li class="track-row" data-artist="${esc(it.artist)}" data-item="${kind}" data-key="${encodeURIComponent(it.key)}" tabindex="0" role="button" title="Szczegóły: ${esc(it.name)}">
         <span class="track-rank">${i + 1}${delta(prev, it, i)}</span>
-        ${coverAvatar(kind === 'album' ? it.name : `${it.name} ${it.artist}`, it.artist, kind === 'album' ? it.name : it.album, 'avatar--cover')}
+        ${coverAvatar(kind === 'album' ? it.name : `${it.name} ${it.artist}`, it.artist, kind === 'album' ? it.name : it.album, 'avatar--cover', kind === 'album' ? '' : it.name)}
         <span class="track-text"><span class="track-name">${esc(it.name)}</span><span class="track-sub">${esc(subOf(it))}</span></span>
         <span class="track-val" title="${otherValueOf(it)}">${valueOf(it)}</span>
         ${listenLink(kind, { name: it.name, artist: it.artist, album: it.album, uri: it.uri })}
@@ -835,7 +836,7 @@
     const r = recordsFor(kind, slice, from, to);
     const el = document.getElementById('records-body');
     if (!r.totalWeeks) { el.innerHTML = '<p class="no-data">Brak odsłuchów.</p>'; return; }
-    const av = (it, cls) => (kind === 'artist' ? artistAvatar(it.name, cls) : coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, cls));
+    const av = (it, cls) => (kind === 'artist' ? artistAvatar(it.name, cls) : coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, cls, it.name));
     const sub = (it) => (kind === 'track' ? `<span class="track-sub">${esc(it.artist)}</span>` : '');
     const itm = (it) => (kind === 'track' && it.key ? ` data-item="track" data-key="${encodeURIComponent(it.key)}"` : '');
     const hero = r.longest;
@@ -856,7 +857,7 @@
       : now.week === lastWeek ? `Nr 1 w ostatnim tygodniu ${periodName}` : `Ostatni nr 1 ${state.range === 'year' ? `w ${state.year}` : 'w tym okresie'}`;
     const nowSub = now ? `${now.run > 1 ? `${plWeeks(now.run)} z rzędu · ` : ''}${state.sortBy === 'plays' ? `${nf.format(now.plays)} odtw.` : `${nf.format(minutes(now.ms))} min`} w tygodniu od ${fmtDate(now.week)}` : '';
     const same = now && now.key === hero.key && now.run === hero.weeks; // trwa właśnie najdłuższa seria
-    const pic = (x) => (kind === 'track' ? coverAvatar(`${x.name} ${x.artist}`, x.artist, x.album || '', 'avatar--cover') : artistAvatar(x.name, 'avatar--cover avatar--round'));
+    const pic = (x) => (kind === 'track' ? coverAvatar(`${x.name} ${x.artist}`, x.artist, x.album || '', 'avatar--cover', x.name) : artistAvatar(x.name, 'avatar--cover avatar--round'));
     const leaders = r.leaders.slice(0, listLimit('records')).map((l, i) => `<li class="rec-row" data-artist="${esc(l.artist)}"${itm(l)} tabindex="0" role="button">
         <span class="track-rank">${i + 1}</span>${pic(l)}
         <span class="track-text"><span class="track-name">${esc(l.name)}</span><span class="track-sub">${kind === 'track' ? `${esc(l.artist)} · ` : ''}najdłużej ${l.longest} z rzędu</span></span>
@@ -1235,7 +1236,7 @@
     const count = Math.max(state.recentCount, base);
     const out = all.slice(0, count);
     el.innerHTML = out.length ? `<ol class="tracklist">${out.map((r) => `<li class="track-row track-row--recent" data-artist="${esc(r.artist)}" data-item="track" data-key="${encodeURIComponent(A.keyOf('track', r))}" tabindex="0" role="button" title="Szczegóły: ${esc(r.track)}">
-        ${coverAvatar(`${r.track} ${r.artist}`, r.artist, r.album, 'avatar--cover')}
+        ${coverAvatar(`${r.track} ${r.artist}`, r.artist, r.album, 'avatar--cover', r.track)}
         <span class="track-text"><span class="track-name">${esc(r.track)}</span><span class="track-sub">${esc(r.artist)}</span></span>
         <span class="track-val track-val--when">${agoLabel(r.t)}</span></li>`).join('')}</ol>` : '<p class="no-data">Brak odsłuchów.</p>';
     more.innerHTML = (all.length > out.length ? `<button type="button" class="more-btn" data-more-recent="more">Pokaż więcej (${out.length} z ${nf.format(all.length)})</button>` : '')
@@ -1693,14 +1694,15 @@
     const auto = to - from > 400 * 86_400_000 ? 'month' : to - from > 70 * 86_400_000 ? 'week' : 'day';
     const unit = pickUnit(state.itemUnit || auto, from, to);
     const title = kind === 'album' ? d.name : `${d.name} ${d.artist}`;
-    tintSheet(coverUrl(d.artist, d.album), title);
+    const ofTrack = kind === 'track' ? d.name : '';
+    tintSheet(coverUrl(d.artist, d.album, ofTrack), title);
     const skipPct = d.plays + d.skips ? Math.round((d.skips / (d.plays + d.skips)) * 100) : 0;
     const life = kind === 'track' ? I.lifeCurve(d.rows, state.rows[state.rows.length - 1].t) : null;
     if (kind === 'track' && !itemCache.after) itemCache.after = I.playedAfter(state.rows, key);
     const after = kind === 'track' ? itemCache.after : null;
     box.innerHTML = `
       <div class="item-head">
-        ${coverAvatar(title, d.artist, d.album, 'avatar--item')}
+        ${coverAvatar(title, d.artist, d.album, 'avatar--item', ofTrack)}
         <div class="item-id">
           <span class="item-kicker">${kind === 'album' ? 'Album' : 'Utwór'}</span>
           <h3 class="artist-name">${esc(d.name)}</h3>

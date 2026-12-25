@@ -13,10 +13,11 @@ test('pickArtist: dokładna nazwa (bez diakrytyków/wielkości liter), odrzuca p
   assert.equal(Art.pickArtist([], 'X'), null);
 });
 
-test('pickAlbum: tytuł + wykonawca, w ostateczności sam tytuł', () => {
+test('pickAlbum: tytuł + wykonawca, dopisek nie przeszkadza, cudzej okładki nie bierze', () => {
   const list = [{ title: 'LP', artist: { name: 'Inny' }, cover_big: 'zly' }, { title: 'LP', artist: { name: 'Ala' }, cover_big: 'dobry' }];
   assert.equal(Art.pickAlbum(list, 'Ala', 'lp'), 'dobry');
-  assert.equal(Art.pickAlbum([{ title: 'LP', artist: { name: 'Inny' }, cover_big: 'jedyny' }], 'Ala', 'LP'), 'jedyny');
+  assert.equal(Art.pickAlbum([{ title: 'LP', artist: { name: 'Inny' }, cover_big: 'jedyny' }], 'Ala', 'LP'), null);
+  assert.equal(Art.pickAlbum([{ title: 'LP (Deluxe)', artist: { name: 'Ala' }, cover_big: 'dlx' }], 'Ala', 'LP'), 'dlx');
 });
 
 test('loader: pobiera raz, zapamiętuje (też brak), po odświeżeniu nie pyta ponownie', async () => {
@@ -77,4 +78,22 @@ test('createTracklists: lista utworów albumu raz z sieci, błąd się nie zapis
   assert.deepEqual(await get('żuk', 'lp'), ['z 2']);
   assert.equal(calls, 3);
   assert.equal(await get('Nikt', 'LP'), null);
+});
+
+test('loader: limit Deezera to nie „brak”, stare braki sprawdza ponownie, okładka znajdzie się po utworze', async () => {
+  const storage = mem();
+  storage.setItem('ss_art_v1', JSON.stringify({ 'c:ala|lp': { u: null, t: Date.now() }, 'a:ala': { u: 'foto', t: 1 } }));
+  let quota = true; const calls = [];
+  const fetchJson = async (u) => { calls.push(u); if (quota) return { error: { code: 4 } }; return u.includes('/track') ? { data: [{ title: 'Hit (feat. X)', artist: { name: 'Ala' }, album: { cover_big: 'okl' } }] } : { data: [] }; };
+  const l = Art.createLoader({ storage, fetchJson, spacingMs: 0 });
+  assert.equal(l.artist('Ala'), 'foto');
+  l.cover('Ala', 'LP', 'Hit'); await l.whenIdle();
+  quota = false;
+  l.cover('Ala', 'LP', 'Hit'); await l.whenIdle();
+  l.cover('Ala', 'LP', 'Hit'); await l.whenIdle();
+  assert.equal(l.cover('Ala', 'LP', 'Hit'), 'okl');
+  assert.equal(l.cover('Ala', 'LP'), null);
+  assert.equal(calls.length, 3);
+  l.cover('Ala', '', 'Hit');
+  assert.equal(l.cover('Ala', '', 'Hit'), 'okl');
 });
