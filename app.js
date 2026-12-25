@@ -351,6 +351,7 @@
   let recap = null; // „Podsumowanie roku” (recap.js)
   let daysUi = null; // „W ten dzień” i kalendarz (days-ui.js)
   let musicUi = null; // półka, gatunki, dekady, sesje (music-ui.js)
+  let topUi = null; // kasety i podium (top-ui.js)
   let searchUi = null; // wyszukiwarka (search.js)
   const warming = new Set();
   function scheduleRender() {
@@ -718,6 +719,9 @@
 
   const valueOf = (it) => (state.sortBy === 'plays' ? `${nf.format(it.plays)} odtw.` : `${nf.format(minutes(it.ms))} min`);
 
+  /** Druga z miar: odtworzenia przy sortowaniu po minutach i odwrotnie. */
+  const otherValueOf = (it) => (state.sortBy === 'plays' ? `${nf.format(minutes(it.ms))} min` : `${nf.format(it.plays)} odtw.`);
+
   /** Pozycje z poprzedniego, równie długiego okresu (do strzałek ▲▼). Dla „cały czas” brak porównania. */
   function previousRanks(kind) {
     const { from, to } = currentBounds();
@@ -744,7 +748,8 @@
   /** Ile pozycji pokazują kolejne stopnie listy. Na telefonie zaczynamy od 3, żeby strona była krótka. */
   function listSteps(list) {
     const phone = isPhone();
-    if (list === 'top-artist') return phone ? [9, 27] : [12, 36]; // pełne rzędy: 3 obok siebie na telefonie, 6 na komputerze
+    if (list === 'top-artist') return phone ? [9, 27] : [9, 33]; // podium i pełne rzędy: po 3 na telefonie, po 6 na komputerze
+    if (list === 'tapes') return phone ? [8, 25] : [10, 25];
     if (list === 'records') return phone ? [3, 5] : [5];
     if (list === 'compare') return phone ? [3, 10] : [10];
     if (['obsess', 'forgot', 'skip', 'kept', 'gone', 'alwhole', 'alfew', 'gaps', 'trips', 'swatA', 'swatB', 'first', 'frA', 'frT', 'sesLong', 'sesStart'].includes(list)) return phone ? [3, 10, 25] : [5, 25];
@@ -781,24 +786,14 @@
   function trackList(items, kind, prev, subOf = (it) => it.artist) {
     if (!items.length) return '<p class="no-data">Brak odsłuchów w tym zakresie.</p>';
     return `<ol class="tracklist">${items.map((it, i) => {
-      const other = state.sortBy === 'plays' ? `${nf.format(minutes(it.ms))} min` : `${nf.format(it.plays)} odtw.`;
       return `<li class="track-row" data-artist="${esc(it.artist)}" data-item="${kind}" data-key="${encodeURIComponent(it.key)}" tabindex="0" role="button" title="Szczegóły: ${esc(it.name)}">
         <span class="track-rank">${i + 1}${delta(prev, it, i)}</span>
         ${coverAvatar(kind === 'album' ? it.name : `${it.name} ${it.artist}`, it.artist, kind === 'album' ? it.name : it.album, 'avatar--cover')}
         <span class="track-text"><span class="track-name">${esc(it.name)}</span><span class="track-sub">${esc(subOf(it))}</span></span>
-        <span class="track-val" title="${other}">${valueOf(it)}</span>
+        <span class="track-val" title="${otherValueOf(it)}">${valueOf(it)}</span>
         ${listenLink(kind, { name: it.name, artist: it.artist, album: it.album, uri: it.uri })}
       </li>`;
     }).join('')}</ol>`;
-  }
-
-  function artistGrid(items, prev) {
-    if (!items.length) return '<p class="no-data">Brak odsłuchów w tym zakresie.</p>';
-    return items.map((it, i) => `<div class="artist-card" data-artist="${esc(it.name)}" tabindex="0" role="button" title="Pokaż wykres: ${esc(it.name)}">
-        ${artistAvatar(it.name, 'avatar--lg')}
-        <span class="artist-card__name"><span class="artist-card__rank">${i + 1}.</span> ${esc(it.name)}</span>
-        <span class="artist-card__sub">${valueOf(it)} ${delta(prev, it, i)}</span>
-      </div>`).join('');
   }
 
   function renderTops(slice) {
@@ -807,14 +802,16 @@
       return { items: all.slice(0, listLimit(`top-${kind}`)), more: moreButtons(`top-${kind}`, all.length) };
     };
     const artists = topOf('artist');
-    const tracks = topOf('track');
+    const allTracks = A.top(slice, 'track', { sortBy: state.sortBy, limit: 0 });
+    const trackRanks = previousRanks('track');
     const albums = topOf('album');
     musicUi.shelf(A.top(slice, 'album', { sortBy: state.sortBy, limit: 24 }), valueOf, state.sortBy);
-    document.getElementById('top-artists').innerHTML = artistGrid(artists.items, previousRanks('artist'));
+    topUi.artists(artists.items, previousRanks('artist'), state.sortBy);
     document.getElementById('top-artists-more').innerHTML = artists.more;
-    document.getElementById('top-tracks').innerHTML = trackList(tracks.items, 'track', previousRanks('track')) + tracks.more;
+    topUi.tapes(allTracks.slice(0, listLimit('tapes')), allTracks.length, trackRanks, state.sortBy);
+    document.getElementById('top-tracks').innerHTML = trackList(allTracks.slice(0, listLimit('top-track')), 'track', trackRanks) + moreButtons('top-track', allTracks.length);
     document.getElementById('top-albums').innerHTML = trackList(albums.items, 'album', previousRanks('album')) + albums.more;
-    ['top-artists', 'top-tracks', 'top-albums'].forEach((id) => enter(document.getElementById(id), dataSig()));
+    ['top-artists', 'tape-rack', 'top-tracks', 'top-albums'].forEach((id) => enter(document.getElementById(id), dataSig()));
   }
 
   // ─────────────────────────────────────────────────────── REKORDY
@@ -2757,11 +2754,15 @@
       const el = e.target.closest('[data-artist]');
       if (el) selectArtist(el.dataset.artist, true);
     };
-    for (const id of ['top-artists', 'top-tracks', 'top-albums', 'recent-list']) {
+    for (const id of ['top-artists', 'tape-rack', 'top-tracks', 'top-albums', 'recent-list']) {
       const el = document.getElementById(id);
       if (!el) continue;
       el.addEventListener('click', onArtistPick);
-      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') onArtistPick(e); });
+      el.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || e.target.closest('a, button')) return; // przyciski i linki działają same
+        e.preventDefault(); // inaczej ten sam Enter „kliknie” przycisk zamykania w otwartej karcie
+        onArtistPick(e);
+      });
     }
 
     document.getElementById('state-data').addEventListener('click', (e) => {
@@ -3615,6 +3616,7 @@
     document.getElementById('btn-recap').addEventListener('click', () => { closeMenu(); recap.open(); });
     daysUi = window.SpotiDaysUi.create(kit);
     musicUi = window.SpotiMusicUi.create({ ...kit, hueOf, listLimit, moreButtons, plural, allRows: kit.rows, info: () => (isDemo() ? DEMO_MUSIC : state.music) });
+    topUi = window.SpotiTopUi.create({ ...kit, hueOf, valueOf, otherValueOf, delta, moreButtons, isPhone, tints, imageColor: SpotiArt.imageColor });
     searchUi = window.SpotiSearch.create(kit);
     if (window.SpotiPlayer) nowUi = window.SpotiNow.create({
       rows: kit.rows, nf, esc, player: window.SpotiPlayer,
