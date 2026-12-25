@@ -26,6 +26,15 @@
     const bare = (s) => norm(String(s || '').replace(/\s*[([].*?[)\]]/g, '').replace(/\s+-\s+.*$/, '')) || norm(s);
     return coverOf(((list || []).find((t) => t && norm(t.artist && t.artist.name) === norm(artist) && bare(t.title) === bare(track) && coverOf(t.album)) || {}).album);
   }
+  /** 30-sekundowy fragment (mp3) z Deezera. Dokładne dopasowanie tytuł+wykonawca, w ostateczności
+   *  pierwszy wynik wyszukiwania (Deezer sortuje po trafności) — lepszy przybliżony fragment niż żaden. */
+  function pickPreview(list, track, artist) {
+    const tr = norm(track), ar = norm(artist);
+    const hit = (list || []).find((t) => t && norm(t.title) === tr && norm(t.artist && t.artist.name) === ar)
+      || (list || []).find((t) => t && norm(t.title) === tr)
+      || (list || [])[0];
+    return (hit && hit.preview) || null;
+  }
 
   /** JSONP (Deezer nie wysyła nagłówków CORS, ale obsługuje wywołanie przez <script>). */
   function jsonp(url, timeoutMs = 7000) {
@@ -119,6 +128,14 @@
         const key = `t:${norm(artist)}|${norm(track)}`;
         if (known(key)) return db[key].u;
         want(key, `https://api.deezer.com/search/track?q=${encodeURIComponent(`artist:"${artist}" track:"${track}"`)}&limit=10`, (list) => pickTrack(list, artist, track));
+        return null;
+      },
+      /** Adres 30-sekundowego fragmentu (mp3) z pamięci (albo null); brakujący zleca do pobrania. */
+      preview(track, artist) {
+        if (!track || !artist) return null;
+        const key = `p:${norm(artist)}|${norm(track)}`;
+        if (known(key)) return db[key].u;
+        want(key, `https://api.deezer.com/search/track?q=${encodeURIComponent(`track:"${track}" artist:"${artist}"`)}&limit=5`, (list) => pickPreview(list, track, artist));
         return null;
       },
       whenIdle() { return running || queue.length ? new Promise((r) => idleResolvers.push(r)) : Promise.resolve(); },
@@ -226,7 +243,7 @@
     };
   }
 
-  const API = { matchAlbum, createTracklists, norm, pickArtist, pickAlbum, pickTrack, jsonp, createLoader, dominantColor, imageColor };
+  const API = { matchAlbum, createTracklists, norm, pickArtist, pickAlbum, pickTrack, pickPreview, jsonp, createLoader, dominantColor, imageColor };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiArt = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
