@@ -70,7 +70,7 @@
     // Większe zdjęcie na wierzchu, a zwykłe pod spodem, gdyby większego nie było.
     const photoOf = (url) => (url ? `<div class="recap-photo" style="background-image:${cssUrl(bigUrl(url))},${cssUrl(url)}"></div>` : '');
 
-    // ─────────────────────────────────────────── POZYCJA W MENU „⋯”
+    // ─── POZYCJA W MENU „⋯”
     let yearsFor = null, years = [];
     function yearsNow() {
       if (yearsFor !== rows()) { yearsFor = rows(); years = D.recapYears(yearsFor); }
@@ -85,7 +85,7 @@
       return memo.map.get(year);
     }
 
-    // ─────────────────────────────────────────── EKRANY
+    // ─── EKRANY
     function list(items, pic, sub) {
       return `<ol class="recap-list">${items.map((it, i) => `<li style="--i:${i}"><span class="recap-list__n">${i + 1}</span>${pic(it)}<span class="recap-list__t"><b>${esc(it.name)}</b><small>${sub(it)}</small></span></li>`).join('')}</ol>`;
     }
@@ -116,7 +116,7 @@
       return out;
     }
 
-    // ─────────────────────────────────────────── OBRAZEK
+    // ─── OBRAZEK
     async function makePoster(r) {
       const mine = ++job;
       if (poster) URL.revokeObjectURL(poster.url);
@@ -133,7 +133,7 @@
       if (await P.send(poster) && status) status.textContent = 'Obrazek zapisany w pobranych.';
     }
 
-    // ─────────────────────────────────────────── NAWIGACJA
+    // ─── NAWIGACJA
     function show(i) {
       const same = i === at && slideEl.childElementCount;
       at = Math.max(0, Math.min(slides.length - 1, i));

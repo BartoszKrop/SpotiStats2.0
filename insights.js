@@ -16,7 +16,7 @@
     return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
   };
 
-  // ────────────────────────────────────────────────────────── MINUTY Z AUTOMATU
+  // ─── MINUTY Z AUTOMATU
 
   /**
    * Automat zna tylko pełną długość utworu, eksport — faktyczny czas słuchania. Żeby świeże tygodnie nie
@@ -54,7 +54,7 @@
     });
   }
 
-  // ────────────────────────────────────────────────────────── CO ZOSTAŁO Z ODKRYĆ
+  // ─── CO ZOSTAŁO Z ODKRYĆ
 
   /**
    * Odkrycia według roku: ilu wykonawców nadal słuchasz po 3 miesiącach.
@@ -95,7 +95,7 @@
     return { years: list, waiting };
   }
 
-  // ────────────────────────────────────────────────────────── KRZYWA ŻYCIA UTWORU
+  // ─── KRZYWA ŻYCIA UTWORU
 
   /**
    * rows = odsłuchy jednego utworu, end = koniec danych. Szczyt to najmocniejsze `win` dni.
@@ -152,7 +152,7 @@
     return { days: lives.length >= 5 ? Math.round(median(lives)) : null, count: lives.length };
   }
 
-  // ────────────────────────────────────────────────────────── KIEDY ODPUSZCZASZ
+  // ─── KIEDY ODPUSZCZASZ
 
   /**
    * Po jakim czasie przewijasz (tylko odsłuchy z informacją o przewinięciu).
@@ -183,7 +183,7 @@
     return { count: skips.length, medianMs: median(skips.map((r) => r.ms)), steps, almost: list };
   }
 
-  // ────────────────────────────────────────────────────────── ALBUM: CAŁOŚĆ CZY SINGLE
+  // ─── ALBUM: CAŁOŚĆ CZY SINGLE
 
   /**
    * Czy album leci w całości, czy wracasz do paru utworów. Całościowy odsłuch = ciąg utworów z jednego albumu
@@ -229,7 +229,7 @@
     return out.sort((a, b) => b.ms - a.ms || a.name.localeCompare(b.name));
   }
 
-  // ────────────────────────────────────────────────────────── WYJAZDY
+  // ─── WYJAZDY
 
   /**
    * Wyjazdy z kraju połączenia. Dom = kraj z największą liczbą minut w danym roku. Wyjazd = kolejne odsłuchy
@@ -276,7 +276,7 @@
   }
   function lower(rows, t) { let lo = 0, hi = rows.length; while (lo < hi) { const m = (lo + hi) >> 1; if (rows[m].t < t) lo = m + 1; else hi = m; } return lo; }
 
-  // ────────────────────────────────────────────────────────── ZWROTY AKCJI W WYŚCIGU
+  // ─── ZWROTY AKCJI W WYŚCIGU
 
   /**
    * Zmiany lidera w danych z raceFrames. Nowy lider liczy się, gdy utrzyma się co najmniej `hold` klatek,
@@ -302,7 +302,7 @@
     return out;
   }
 
-  // ────────────────────────────────────────────────────────── MUZYCZNY SWAT
+  // ─── MUZYCZNY SWAT
 
   /**
    * Co `from` może polecić `to`: utwory często grane przez jedną osobę, których druga nigdy nie włączyła,
@@ -345,7 +345,7 @@
     return { a: list.filter((x) => x.first === 'a').length, b: list.filter((x) => x.first === 'b').length, list: limit ? list.slice(0, limit) : list };
   }
 
-  // ────────────────────────────────────────────────────────── BIAŁE PLAMY
+  // ─── BIAŁE PLAMY
 
   /** Tytuł bez wersji, gości i znaków: „Hit (feat. X) - Remastered 2011” = „hit”. */
   function baseTitle(s) {
