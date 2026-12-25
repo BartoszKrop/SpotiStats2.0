@@ -3461,21 +3461,69 @@
   function cssEsc(s) {
     return window.CSS && CSS.escape ? CSS.escape(s || '') : String(s || '').replace(/["\\]/g, '\\$&');
   }
+  /** Z góry zleca (przez wspólny magazyn SpotiArt — sam pamięta i ogranicza zapytania) pobranie
+   *  30-sekundowych fragmentów (Deezer) dla widocznych utworów, żeby były gotowe od razu na klik. */
+  function prefetchPreviews() {
+    if (!art || isDemo()) return;
+    document.querySelectorAll('a.listen-btn[data-kind="track"]').forEach((el) => {
+      art.preview(el.dataset.listenTrack, el.dataset.listenArtist);
+    });
+  }
   /** Odśwież listę co jakiś czas, gdy strona się zmienia (nowa zakładka, zakres, dane) — bez podpinania
    *  się pod każdą funkcję renderującą z osobna. */
   function wirePrefetchListenUris() {
     let timer = null;
-    const schedule = () => { clearTimeout(timer); timer = setTimeout(prefetchListenUris, 400); };
+    const schedule = () => { clearTimeout(timer); timer = setTimeout(() => { prefetchListenUris(); prefetchPreviews(); }, 400); };
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
     schedule();
   }
 
-  /** Klik w „Posłuchaj” przy utworze, gdy jesteś połączony: od razu gra na Twoim aktywnym urządzeniu
-   *  Spotify Connect, zamiast tylko otwierać link. Bez aktywnego urządzenia (albo przy innym błędzie)
-   *  i tak ląduje na otwarciu TEGO utworu (nie samej wyszukiwarki, nawet jeśli URI znaleziono dopiero
-   *  teraz przez wyszukiwanie) — to najczęstsza ścieżka na iPhonie, gdzie zwykle nie ma aktywnego
-   *  urządzenia. Okno otwieramy od razu, zanim poleci zapytanie do Spotify (await), bo Safari na
-   *  telefonie blokuje window.open wywołane poza bezpośrednią reakcją na klik. */
+  // ─── Odtwarzanie fragmentu w aplikacji (Deezer, 30s) — bez przechodzenia do Spotify ────────
+  let previewEl = null;
+  function previewAudio() {
+    if (!previewEl) {
+      previewEl = new Audio();
+      previewEl.addEventListener('ended', () => setPreviewPlaying(null));
+    }
+    return previewEl;
+  }
+  let previewPlayingKey = null;
+  function setPreviewPlaying(key) {
+    previewPlayingKey = key;
+    document.querySelectorAll('a.listen-btn[data-kind="track"]').forEach((el) => {
+      const use = el.querySelector('use');
+      if (!use) return;
+      const isThis = key && uriCacheKey(el.dataset.listenTrack, el.dataset.listenArtist) === key;
+      use.setAttribute('href', isThis ? '#i-pause' : '#i-play');
+    });
+  }
+  /** Gra 30-sekundowy fragment z Deezera w samej aplikacji — pierwszy wybór na klik w „Posłuchaj”
+   *  przy utworze, bo nie wymaga ani logowania do Spotify, ani przechodzenia do appki/przeglądarki.
+   *  Drugi klik w ten sam utwór zatrzymuje. Zwraca true, jeśli coś się stało (zagrało/zatrzymało) —
+   *  false, gdy fragmentu jeszcze nie znamy (wtedy wireListenButtons leci dalej do Spotify). */
+  function playTrackPreview(el) {
+    if (!art || isDemo()) return false;
+    const track = el.dataset.listenTrack, artist = el.dataset.listenArtist;
+    const key = uriCacheKey(track, artist);
+    const audio = previewAudio();
+    if (previewPlayingKey === key && !audio.paused) { audio.pause(); setPreviewPlaying(null); return true; }
+    const url = art.preview(track, artist); // tylko to, co już w pamięci — bez czekania (patrz prefetchPreviews)
+    if (!url) return false;
+    audio.src = url;
+    audio.play().catch(() => setPreviewPlaying(null));
+    setPreviewPlaying(key);
+    return true;
+  }
+
+  /** Klik w „Posłuchaj” przy utworze — kolejność prób (na prośbę Bartka: najpierw coś w aplikacji,
+   *  Spotify dopiero jak nie da się inaczej, a wyszukiwarka tylko w ostateczności):
+   *  1) fragment z Deezera w samej aplikacji (playTrackPreview) — bez przechodzenia do Spotify;
+   *  2) jeśli jesteś połączony: od razu gra na Twoim aktywnym urządzeniu Spotify Connect;
+   *  3) w ostateczności otwiera TEN utwór w Spotify (nie samą wyszukiwarkę, nawet jeśli URI
+   *     znaleziono dopiero teraz przez wyszukiwanie) — to najczęstsza ścieżka na iPhonie, gdzie
+   *     zwykle nie ma aktywnego urządzenia. Okno otwieramy od razu, zanim poleci zapytanie do
+   *     Spotify (await), bo Safari na telefonie blokuje window.open wywołane poza bezpośrednią
+   *     reakcją na klik. */
   async function playTrackNow(el) {
     const P = window.SpotiPlayer;
     // Jeśli adres już znamy (z eksportu albo z wcześniejszego wyszukania — patrz prefetchListenUris),
@@ -3513,8 +3561,9 @@
     document.addEventListener('click', (e) => {
       const el = e.target.closest('a.listen-btn[data-kind="track"]');
       if (!el) return;
+      if (playTrackPreview(el)) { e.preventDefault(); return; } // zagrało (albo zatrzymało) w aplikacji — koniec
       const P = window.SpotiPlayer;
-      if (!P || !P.isConnected()) return; // niepołączony — zwykły link otwiera appkę/przeglądarkę sam
+      if (!P || !P.isConnected()) return; // ani fragmentu, ani połączenia — zwykły link otwiera appkę/przeglądarkę sam
       e.preventDefault();
       playTrackNow(el);
     }, true);

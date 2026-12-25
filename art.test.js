@@ -20,6 +20,14 @@ test('pickAlbum: tytuł + wykonawca, dopisek nie przeszkadza, cudzej okładki ni
   assert.equal(Art.pickAlbum([{ title: 'LP (Deluxe)', artist: { name: 'Ala' }, cover_big: 'dlx' }], 'Ala', 'LP'), 'dlx');
 });
 
+test('pickPreview: tytuł + wykonawca, w ostateczności pierwszy wynik (Deezer sortuje po trafności)', () => {
+  const list = [{ title: 'X', artist: { name: 'Inny' }, preview: 'zly' }, { title: 'X', artist: { name: 'Ala' }, preview: 'dobry' }];
+  assert.equal(Art.pickPreview(list, 'x', 'Ala'), 'dobry');
+  assert.equal(Art.pickPreview([{ title: 'Remix wersja', artist: { name: 'Ktoś' }, preview: 'jedyny' }], 'X', 'Ala'), 'jedyny');
+  assert.equal(Art.pickPreview([], 'X', 'Ala'), null);
+  assert.equal(Art.pickPreview([{ title: 'X', artist: { name: 'Ala' } }], 'X', 'Ala'), null); // brak pola preview
+});
+
 test('loader: pobiera raz, zapamiętuje (też brak), po odświeżeniu nie pyta ponownie', async () => {
   const storage = mem();
   const calls = [];
@@ -38,6 +46,23 @@ test('loader: pobiera raz, zapamiętuje (też brak), po odświeżeniu nie pyta p
   assert.equal(l2.artist('Ala'), 'https://c/artist/1/500.jpg');
   l2.artist('Nikt'); await l2.whenIdle();
   assert.equal(calls.length, 2); // brak też zapamiętany (ponowna próba dopiero po 14 dniach)
+});
+
+test('loader.preview: pobiera raz, zapamiętuje, osobny klucz niż artist/cover tego samego wykonawcy', async () => {
+  const storage = mem();
+  const calls = [];
+  const fetchJson = async (url) => { calls.push(url); return { data: url.includes('track') ? [{ title: 'X', artist: { name: 'Ala' }, preview: 'https://cdn/p.mp3' }] : [{ name: 'Ala', picture_big: 'https://c/a.jpg' }] };
+  };
+  const l = Art.createLoader({ storage, fetchJson, spacingMs: 0 });
+  assert.equal(l.preview('X', 'Ala'), null);
+  l.artist('Ala'); // ten sam wykonawca, inny magazyn — nie powinien kolidować z kluczem fragmentu
+  await l.whenIdle();
+  assert.equal(l.preview('X', 'Ala'), 'https://cdn/p.mp3');
+  assert.equal(l.artist('Ala'), 'https://c/a.jpg');
+  assert.equal(calls.length, 2);
+  l.preview('X', 'Ala'); // znany — nie pyta drugi raz
+  await l.whenIdle();
+  assert.equal(calls.length, 2);
 });
 
 test('loader: błąd sieci nie zapisuje „braku”, kolejna próba możliwa', async () => {
