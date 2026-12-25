@@ -1,18 +1,36 @@
 /*
- * SpotiStats — rysowanie topek na Przeglądzie: utwory jako kasety w stojaku i podium wykonawców.
- * Kolory kaset i podium pochodzą z okładek i zdjęć. Półka z albumami jest w music-ui.js.
+ * SpotiStats — rysowanie topek na Przeglądzie: utwory jako fale i podium wykonawców.
+ * Fala to historia słuchania utworu w wybranym okresie. Kolory fal i podium pochodzą z okładek i zdjęć. Półka z albumami jest w music-ui.js.
  */
 (function (root) {
   'use strict';
 
-  const VIEW_KEY = 'ss_utwory_widok';
   const COLORS_KEY = 'ss_kolory_v1';
   const MAX_COLORS = 400;
 
-  /** Promień nawiniętej taśmy: jej pole (nie promień) odpowiada udziałowi 0–1. */
-  function reelRadius(share, hub = 13, full = 36) {
-    const f = Math.min(1, Math.max(0, share || 0));
-    return Math.sqrt(hub * hub + f * (full * full - hub * hub));
+  /**
+   * Fale utworów: Map klucz → n wartości 0–1 (szczyt = 1), kolejne równe odcinki czasu od from do to.
+   * Lekko wygładzone, żeby pojedyncze odsłuchy tworzyły falę, a nie igły.
+   */
+  function waves(rows, keyOf, keys, from, to, n, sortBy) {
+    const out = new Map(keys.map((k) => [k, new Array(n).fill(0)]));
+    const step = (to - from) / n;
+    for (const r of rows) {
+      const w = out.get(keyOf(r));
+      if (w && r.t >= from && r.t < to) w[Math.min(n - 1, Math.floor((r.t - from) / step))] += sortBy === 'plays' ? 1 : r.ms;
+    }
+    for (const [k, raw] of out) {
+      const soft = raw.map((v, i) => (v * 2 + (raw[i - 1] || 0) + (raw[i + 1] || 0)) / 4);
+      const max = Math.max(...soft);
+      out.set(k, max > 0 ? soft.map((v) => v / max) : soft);
+    }
+    return out;
+  }
+  /** Podpisy pod falą: 5 chwil w równych odstępach, opisanych tak dokładnie, jak pozwala długość okresu. */
+  function ticks(from, to) {
+    const days = (to - from) / 86_400_000;
+    const opt = days <= 2 ? { hour: '2-digit', minute: '2-digit' } : days <= 8 ? { weekday: 'short' } : days <= 190 ? { day: 'numeric', month: 'short' } : days <= 370 ? { month: 'short' } : { month: 'short', year: 'numeric' };
+    return [0, 1, 2, 3, 4].map((i) => new Date(from + ((to - 1 - from) * i) / 4).toLocaleString('pl-PL', opt));
   }
   /** Udział każdej pozycji względem najwyższej (0–1). */
   function shares(items, sortBy) {
@@ -21,7 +39,7 @@
     return items.map((x) => v(x) / max);
   }
 
-  function create({ nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, hueOf, listenLink, valueOf, otherValueOf, delta, moreButtons, isPhone, tints, imageColor, reduceMotion }) {
+  function create({ esc, artistAvatar, coverAvatar, artistUrl, coverUrl, hueOf, listenLink, valueOf, otherValueOf, delta, moreButtons, isPhone, trackKey, tints, imageColor }) {
     const $ = (id) => document.getElementById(id);
 
     // ─────────────────────────────────────────── KOLORY Z OBRAZKÓW
@@ -58,70 +76,33 @@
       }
     }
 
-    // ─────────────────────────────────────────── UTWORY: STOJAK Z KASETAMI
-    let view = 'tapes', picked = null, last = null;
-    try { view = localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'tapes'; } catch { /* bez pamięci */ }
-
-    const reel = (x, share) => `<circle class="cass__wound" cx="${x}" cy="28" r="${reelRadius(share).toFixed(1)}"/>
-      <g class="cass__hub"><circle cx="${x}" cy="28" r="11"/>${[0, 60, 120, 180, 240, 300].map((a) => `<rect x="${x - 1.4}" y="18.5" width="2.8" height="5" rx="0.8" transform="rotate(${a} ${x} 28)"/>`).join('')}</g>`;
-
-    function cassette(it, i, share, prev) {
-      const url = coverUrl(it.artist, it.album);
-      return `<div class="cass-wrap" data-artist="${esc(it.artist)}" data-item="track" data-key="${encodeURIComponent(it.key)}" tabindex="0" role="button" aria-label="${esc(`Otwórz: ${it.name}, ${it.artist}`)}"${tint(url, `${it.name} ${it.artist}`)}>
-          <div class="cass"><i></i><i></i><i></i><i></i>
-            <div class="cass__label">
-              <div class="cass__paper"><b>${i + 1}</b><span><span class="cass__name">${esc(it.name)}</span><span class="cass__artist">${esc(it.artist)}</span></span></div>
-              <div class="cass__art">${url ? `<img src="${esc(url)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />` : ''}
-                <svg viewBox="0 0 200 56" aria-hidden="true"><defs><clipPath id="cass-window"><rect width="200" height="56" rx="10"/></clipPath></defs>
-                  <g clip-path="url(#cass-window)"><rect class="cass__window" width="200" height="56"/>${reel(52, share)}${reel(148, 1 - share)}</g></svg></div>
-            </div>
-            <div class="cass__foot"></div>
-          </div>
-          <div class="cass-info"><span><b>${valueOf(it)}</b><small>${otherValueOf(it)}</small>${delta(prev, it, i)}</span>
-            ${listenLink('track', { name: it.name, artist: it.artist, album: it.album, uri: it.uri }, { text: true })}</div>
-        </div>`;
-    }
-    function spine(it, i, share, prev, on) {
-      return `<button type="button" class="tape${on ? ' is-on' : ''}" data-tape="${encodeURIComponent(it.key)}"${on ? ' aria-current="true"' : ''}${tint(coverUrl(it.artist, it.album), `${it.name} ${it.artist}`, `--p:${(share * 100).toFixed(1)}%;--dip:${(i * 7) % 4}`)} aria-label="${esc(`Wysuń kasetę ${i + 1}: ${it.name}, ${it.artist}, ${valueOf(it)}`)}">
-          ${coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, 'tape__img')}
-          <span class="tape__n">${i + 1}</span>
-          <span class="tape__text"><span class="tape__name">${esc(it.name)}</span><span class="tape__artist">${esc(it.artist)}</span></span>
-          <span class="tape__val">${valueOf(it)}${delta(prev, it, i)}</span></button>`;
+    // ─────────────────────────────────────────── UTWORY: FALE
+    /** Kreski o zaokrąglonych końcach w jednej ścieżce; rozciąga się na szerokość wiersza bez zniekształcania kresek. */
+    function wave(values, h, thick) {
+      const n = values.length, room = h - thick;
+      const d = values.map((v, i) => { const y = Math.max(0.02, v * room); return `M${i + 0.5} ${((h - y) / 2).toFixed(1)}v${y.toFixed(1)}`; }).join('');
+      return `<svg class="wave" viewBox="0 0 ${n} ${h}" height="${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke-width="${thick}"/></svg>`;
     }
     /** items = utwory od najdłużej słuchanych; total = ile ich jest razem (do „Pokaż więcej”). */
-    function tapes(items, total, prev, sortBy) {
-      last = [items, total, prev, sortBy];
-      document.querySelectorAll('[data-tracks-view]').forEach((b) => { const on = b.dataset.tracksView === view; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); });
-      $('sec-top').dataset.tracks = view;
-      const el = $('tape-rack');
+    function tracks(items, total, prev, sortBy, slice, from, to) {
+      const el = $('top-tracks');
       if (!items.length) { el.innerHTML = '<p class="no-data">Brak odsłuchów w tym zakresie.</p>'; return; }
-      const at = Math.max(0, items.findIndex((x) => x.key === picked));
-      picked = items[at].key;
-      const part = shares(items, sortBy);
-      const inline = isPhone(); // na telefonie kaseta wysuwa się na swoim miejscu, na komputerze leży obok stojaka
-      const out = cassette(items[at], at, part[at], prev);
-      el.innerHTML = `<div class="tapes">${inline ? '' : `<div class="tapes__deck">${out}</div>`}
-          <ol class="tapes__rack">${items.map((it, i) => `<li>${inline && i === at ? out : spine(it, i, part[i], prev, i === at)}</li>`).join('')}</ol></div>${moreButtons('tapes', total)}`;
+      const end = Math.min(to, Date.now(), ...(slice.length ? [slice[slice.length - 1].t + 86_400_000] : [])); // trwający rok nie kończy się pustką
+      const phone = isPhone();
+      const shape = waves(slice, trackKey, items.map((x) => x.key), from, end, phone ? 52 : 110, sortBy);
+      const attrs = (it) => `data-artist="${esc(it.artist)}" data-item="track" data-key="${encodeURIComponent(it.key)}" tabindex="0" role="button" title="Szczegóły: ${esc(it.name)}"${tint(coverUrl(it.artist, it.album), `${it.name} ${it.artist}`)}`;
+      const cover = (it, cls) => coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, cls);
+      const link = (it, text) => listenLink('track', { name: it.name, artist: it.artist, album: it.album, uri: it.uri }, { text });
+      const first = (it) => `<li class="wave-top" ${attrs(it)}>${cover(it, 'wave-top__img')}
+          <div class="wave-top__text"><span class="wave-top__name">1. ${esc(it.name)}</span><span class="wave-top__artist">${esc(it.artist)}</span>
+            <span class="wave-top__val"><b>${valueOf(it)}</b> <span>${otherValueOf(it)}</span> ${delta(prev, it, 0)}</span>${link(it, true)}</div>
+          <div class="wave-top__wave">${wave(shape.get(it.key), 84, phone ? 3.6 : 4.5)}<div class="wave-axis" aria-hidden="true">${ticks(from, end).map((t) => `<span>${esc(t)}</span>`).join('')}</div></div></li>`;
+      const row = (it, i) => `<li class="wave-row" ${attrs(it)}>${cover(it, 'wave-row__img')}
+          <div class="wave-row__main"><div class="wave-row__line"><span class="wave-row__name">${i + 1}. ${esc(it.name)} <small>${esc(it.artist)}</small></span>${delta(prev, it, i)}<span class="wave-row__val" title="${otherValueOf(it)}">${valueOf(it)}</span></div>${wave(shape.get(it.key), 32, phone ? 3 : 4)}</div>${link(it, false)}</li>`;
+      el.innerHTML = `<ol class="wave-list">${items.map((it, i) => (i ? row(it, i) : first(it))).join('')}</ol>${moreButtons('top-track', total)}
+        <p class="hint">Wyższa kreska to więcej słuchania w tym czasie. Każda fala ma swoją skalę, więc utwory porównuj po ${sortBy === 'plays' ? 'odtworzeniach' : 'minutach'}.</p>`;
       loadColors(el);
     }
-    $('sec-top').addEventListener('click', (e) => {
-      const v = e.target.closest('[data-tracks-view]');
-      if (v) {
-        view = v.dataset.tracksView;
-        try { localStorage.setItem(VIEW_KEY, view); } catch { /* bez pamięci */ }
-        tapes(...last);
-        return;
-      }
-      const s = e.target.closest('[data-tape]');
-      if (!s) return;
-      const top = s.getBoundingClientRect().top;
-      picked = decodeURIComponent(s.dataset.tape);
-      tapes(...last);
-      const out = $('tape-rack').querySelector('.cass-wrap');
-      if (!reduceMotion()) out.classList.add('is-out');
-      if (isPhone()) window.scrollBy({ top: out.getBoundingClientRect().top - top, behavior: 'instant' }); // poprzednia kaseta się chowa, a dotknięta zostaje pod palcem
-      out.focus({ preventScroll: true });
-    });
 
     // ─────────────────────────────────────────── WYKONAWCY: PODIUM
     function artists(items, prev, sortBy) {
@@ -140,10 +121,10 @@
       loadColors(el);
     }
 
-    return { tapes, artists };
+    return { tracks, artists };
   }
 
-  const API = { create, reelRadius, shares };
+  const API = { create, waves, ticks, shares };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiTopUi = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
