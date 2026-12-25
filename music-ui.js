@@ -18,7 +18,7 @@
     const WAIT = '<p class="no-data">Automat właśnie zbiera te dane. Pojawią się tu w ciągu kilku godzin.</p>';
     const coverage = (known, what) => (known < 0.97 ? `<p class="hint">${what} znamy dla ${pct(known)} minut z tego okresu.</p>` : '');
 
-    // ─────────────────────────────────────────── PÓŁKA Z ALBUMAMI
+    // ─── PÓŁKA Z ALBUMAMI
     let view = 'shelf', picked = null, shelfItems = [], shelfValue = null;
     try { view = localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'shelf'; } catch { /* bez pamięci */ }
     const phone = () => window.matchMedia('(max-width: 900px)').matches;
@@ -61,7 +61,7 @@
       if (out) { if (!reduceMotion()) out.classList.add('is-out'); out.focus({ preventScroll: true }); }
     });
 
-    // ─────────────────────────────────────────── GATUNKI
+    // ─── GATUNKI
     const genresOf = memo((rows) => M.genres(rows, info(), allRows()));
     let genreRows = null;
     function genres(slice) {
@@ -80,7 +80,7 @@
           <ol class="tracklist">${x.artists.slice(0, 5).map(artist).join('')}</ol></details>`).join('')}</div>${moreButtons('genres', g.list.length)}${coverage(g.known, 'Gatunek')}`;
     }
 
-    // ─────────────────────────────────────────── DEKADY
+    // ─── DEKADY
     const decadesOf = memo((rows) => M.decades(rows, info()));
     let decadeRows = null, decade = null;
     function decades(slice) {
@@ -105,7 +105,7 @@
       if (b) { decade = Number(b.dataset.decade); decades(); }
     });
 
-    // ─────────────────────────────────────────── SESJE
+    // ─── SESJE
     const sessionsOf = memo((rows) => M.sessions(rows));
     let sessionRows = null;
     const span = (ms) => { const m = minutes(ms); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} godz.${m % 60 ? ` ${m % 60} min` : ''}`; };
@@ -124,7 +124,7 @@
         <div class="duo">${col('Najdłuższe ciągi', s.longest, 'sesLong', long, '')}${col('Od czego zaczynasz', s.starts, 'sesStart', start, 'Żaden utwór nie otwierał sesji dwa razy.')}</div>`;
     }
 
-    // ─────────────────────────────────────────── WSPÓLNE POLE ZE ZNAJOMYM
+    // ─── WSPÓLNE POLE ZE ZNAJOMYM
     function venn(mine, other, meName, frName) {
       const v = M.venn(mine, other);
       const spot = (name, x, y, size) => `<span class="venn__a" data-artist="${esc(name)}" tabindex="0" role="button" style="--x:${x}%;--y:${y}%;--s:${size}px">${artistAvatar(name, 'avatar--round')}<span>${esc(name)}</span></span>`;

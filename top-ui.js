@@ -42,7 +42,7 @@
   function create({ esc, artistAvatar, coverAvatar, artistUrl, coverUrl, hueOf, listenLink, valueOf, otherValueOf, delta, moreButtons, isPhone, trackKey, sortBy: sortOf, tints, imageColor }) {
     const $ = (id) => document.getElementById(id);
 
-    // ─────────────────────────────────────────── KOLORY Z OBRAZKÓW
+    // ─── KOLORY Z OBRAZKÓW
     // Zapamiętane na urządzeniu, żeby przy następnym wejściu nic nie zmieniało koloru na oczach.
     try { for (const [url, c] of JSON.parse(localStorage.getItem(COLORS_KEY) || '[]')) if (!tints.has(url)) tints.set(url, c); } catch { /* bez pamięci */ }
     const asked = new Set();
@@ -76,7 +76,7 @@
       }
     }
 
-    // ─────────────────────────────────────────── UTWORY: FALE
+    // ─── UTWORY: FALE
     /** Kreski o zaokrąglonych końcach w jednej ścieżce; rozciąga się na szerokość wiersza bez zniekształcania kresek. */
     function wave(values, h, thick) {
       const n = values.length, room = h - thick;
@@ -103,7 +103,7 @@
       loadColors(el);
     }
 
-    // ─────────────────────────────────────────── WYKONAWCY: PODIUM
+    // ─── WYKONAWCY: PODIUM
     function artists(items, prev, sortBy) {
       const el = $('top-artists');
       if (!items.length) { el.innerHTML = '<p class="no-data">Brak odsłuchów w tym zakresie.</p>'; return; }
@@ -120,7 +120,7 @@
       loadColors(el);
     }
 
-    // ─────────────────────────────────────────── „?” PRZY NAGŁÓWKU: CO WIDAĆ NA LIŚCIE
+    // ─── „?” PRZY NAGŁÓWKU: CO WIDAĆ NA LIŚCIE
     const HELP = {
       artists: (what) => [['Obwódka kółka', `ile ${what} ma wykonawca w porównaniu z nr 1. Pełna to tyle co nr 1, a do połowy to dwa razy mniej.`], ['▲ ▼', 'o ile miejsc awans albo spadek względem poprzedniego, równie długiego okresu.']],
       tracks: (what) => [['Fala', 'kiedy słuchałeś utworu. Z lewej początek okresu, z prawej koniec, a wyższa kreska to więcej słuchania.'], ['Skala', `każda fala ma własną, więc utwory porównuj po liczbie ${what}.`], ['▲ ▼', 'o ile miejsc awans albo spadek względem poprzedniego, równie długiego okresu.']],

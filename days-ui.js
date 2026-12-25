@@ -14,7 +14,7 @@
   const agoLabel = (n) => (n === 1 ? 'rok wcześniej' : n === -1 ? 'rok później' : n > 0 ? `${years(n)} wcześniej` : `${years(-n)} później`);
 
   function create({ rows, nf, esc, coverAvatar, listenLink, stat, fmtDate, pick }) {
-    // ─────────────────────────────────────────── KALENDARZ SŁUCHANIA
+    // ─── KALENDARZ SŁUCHANIA
     const calSec = document.getElementById('sec-cal'), grid = document.getElementById('cal-grid'), dayBox = document.getElementById('cal-day');
     const yearBox = document.getElementById('cal-years'), dateIn = document.getElementById('cal-pick');
     const isPhone = () => window.matchMedia('(max-width: 900px)').matches;

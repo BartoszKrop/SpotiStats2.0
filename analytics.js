@@ -14,7 +14,7 @@
   /** Odsłuch krótszy niż 30 s nie liczy się jako „odtworzenie” (jak w stats.fm), ale minuty tak. */
   const MIN_STREAM_MS = 30_000;
 
-  // ────────────────────────────────────────────────────────── IMPORT
+  // ─── IMPORT
 
   /** Czy plik z paczki Spotify zawiera historię słuchania (a nie np. Userdata.json). */
   function classifyFile(name) {
@@ -130,7 +130,7 @@
     return result;
   }
 
-  // ────────────────────────────────────────────────────────── ZAKRESY
+  // ─── ZAKRESY
 
   function startOfDay(ms) {
     const d = new Date(ms);
@@ -191,7 +191,7 @@
     return out;
   }
 
-  // ────────────────────────────────────────────────────────── TOPKI
+  // ─── TOPKI
 
   /** Ten sam utwór bywa pod kilkoma URI (singiel i album) — łączymy po nazwie i wykonawcy. */
   // Klucz liczy się raz na odsłuch i jest wspólnym napisem dla wszystkich odsłuchów utworu: przy stu tysiącach
@@ -264,7 +264,7 @@
     return { ...c, minutesPerDay: c.ms / 60_000 / days };
   }
 
-  // ────────────────────────────────────────────────────────── OSIE CZASU
+  // ─── OSIE CZASU
 
   /** Początek kubełka: dzień, tydzień (od poniedziałku) albo miesiąc — w czasie lokalnym. */
   // Wiersze zwykle idą po kolei w czasie, więc zapamiętanie ostatniego kubełka oszczędza tysiące obiektów Date.
@@ -662,7 +662,7 @@
     return out;
   }
 
-  // ────────────────────────────────────────────────────────── UTWÓR / ALBUM
+  // ─── UTWÓR / ALBUM
 
   /** Szczegóły utworu lub albumu (kind: 'track' | 'album', key jak w top()). */
   function itemDetails(rows, kind, key) {
@@ -703,7 +703,7 @@
     };
   }
 
-  // ────────────────────────────────────────────────────────── PORÓWNANIE ZE ZNAJOMYM
+  // ─── PORÓWNANIE ZE ZNAJOMYM
 
   /**
    * Porównanie dwóch historii: zgodność gustu (0–100: wspólna część udziałów wykonawców w czasie słuchania),
@@ -745,7 +745,7 @@
     };
   }
 
-  // ────────────────────────────────────────────────────────── PORÓWNANIE OKRESÓW
+  // ─── PORÓWNANIE OKRESÓW
 
   /**
    * Topki z dwóch okresów: `a` (wcześniejszy) i `b` (późniejszy). Pozycje w drugim okresie liczymy
@@ -771,7 +771,7 @@
     return { a, b, dropped: a.filter((e) => e.dropped), entered: b.filter((e) => e.entered) };
   }
 
-  // ────────────────────────────────────────────────────────── TYP SŁUCHACZA
+  // ─── TYP SŁUCHACZA
 
   /**
    * Typ słuchacza z godzin (czas lokalny) i dni tygodnia: nocny marek (22–5), poranny ptaszek (5–10),
@@ -795,7 +795,7 @@
     return { ...best, weekend, isWeekender: weekend >= 0.4 };
   }
 
-  // ────────────────────────────────────────────────────────── ODKRYCIA
+  // ─── ODKRYCIA
 
   const DISCOVERY_WARMUP_MS = 30 * DAY_MS;
   const firstSeenCache = new WeakMap();
@@ -857,7 +857,7 @@
     return { count: found.size, list: limit ? all.slice(0, limit) : all, buckets, values, warmupUntil, warmup: from < warmupUntil };
   }
 
-  // ────────────────────────────────────────────────────────── OBSESJE I ZAPOMNIANE HITY
+  // ─── OBSESJE I ZAPOMNIANE HITY
 
   /**
    * Obsesje: utwory odtworzone (≥ 30 s) co najmniej `minPlays` razy w ciągu `days` kolejnych dni
@@ -913,7 +913,7 @@
     return { list: limit ? list.slice(0, limit) : list, count: list.length, tooShort: false };
   }
 
-  // ────────────────────────────────────────────────────────── PRZEWINIĘCIA, URZĄDZENIA, KRAJE
+  // ─── PRZEWINIĘCIA, URZĄDZENIA, KRAJE
 
   /** Odsłuchy z eksportu, w których wiadomo, czy przewinięto: { known, skipped }. */
   function skipStats(rows) {

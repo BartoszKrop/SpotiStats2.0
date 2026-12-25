@@ -84,22 +84,10 @@ python3 -m http.server 8080   # potem http://localhost:8080
 ## Testy
 
 ```bash
-node --test
+node --test                  # obliczenia i porządek w plikach
+node scripts/podglad.mjs     # strona w przeglądarce na danych przykładowych, ze zrzutami (wymaga Playwrighta)
 ```
 
 ## Pliki
 
-| Plik | Co robi |
-|------|---------|
-| `index.html`, `styles.css` | strona |
-| `app.js` | import, zapis w IndexedDB, renderowanie |
-| `analytics.js` | czyste funkcje: normalizacja, zakresy, topki, osie czasu |
-| `insights.js` | czyste funkcje: szacowanie minut z automatu i wnioski z historii |
-| `charts.js` | wykres liniowy w SVG |
-| `sw.js` | service worker: otwieranie z pamięci urządzenia i działanie offline |
-| `race.js` | animacja „Wyścigu wykonawców” |
-| `jszip.min.js` | odczyt .zip (lokalnie, bez CDN) |
-| `live.js` | odczyt dociągniętych odsłuchów z gałęzi `dane`, ekran hasła (klucz) |
-| `crypt.js`, `szyfr.json` | szyfrowanie danych hasłem (przeglądarka i automat) |
-| `spotify.html` | jednorazowe połączenie automatu ze Spotify |
-| `scripts/spotify-sync.mjs` | skrypt automatu (GitHub Actions) |
+Mapa plików i zasady pracy z kodem są w [CLAUDE.md](CLAUDE.md). W skrócie: `index.html` i style to strona, `app/` to jej logika, pliki `*.js` w katalogu głównym to osobne moduły (liczenie, wykresy, dane), a `scripts/` to automat uruchamiany przez GitHub Actions.

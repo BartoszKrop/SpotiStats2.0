@@ -42,7 +42,7 @@ const IMAGES_PER_RUN = 40;
 const IMAGE_RETRY_DAYS = 30;
 export const SLOTS = 5; // tryb developerski Spotify: właściciel + 4 osoby
 
-// ─────────────────────────────────────────────── szyfrowanie tokenu
+// ─── szyfrowanie tokenu
 
 function keyFrom(secret) {
   return createHash('sha256').update(`spotistats-token:${secret}`).digest();
@@ -61,7 +61,7 @@ export function decryptToken(box, secret) {
   return Buffer.concat([decipher.update(Buffer.from(box.data, 'base64')), decipher.final()]).toString('utf8');
 }
 
-// ─────────────────────────────────────────────── konwersja i scalanie
+// ─── konwersja i scalanie
 
 /** Element z /me/player/recently-played → wiersz w formacie rozszerzonego eksportu. */
 export function itemToRow(item) {
@@ -100,7 +100,7 @@ export function redirectUri(repository) {
   return `https://${owner.toLowerCase()}.github.io/${repo}/spotify.html`;
 }
 
-// ─────────────────────────────────────────────── Spotify
+// ─── Spotify
 
 async function tokenRequest(params, env) {
   const res = await fetch(TOKEN_URL, {
@@ -120,7 +120,7 @@ async function tokenRequest(params, env) {
   return body;
 }
 
-// ─────────────────────────────────────────────── odczyt/zapis (z szyfrowaniem)
+// ─── odczyt/zapis (z szyfrowaniem)
 
 /** Klucz z hasła (SPOTISTATS_HASLO) — null = zapis jawny. */
 let dataKey = null;
@@ -268,7 +268,7 @@ export async function sync(dir, env = process.env, accessToken = null) {
   }
 }
 
-// ─────────────────────────────────────────────── zdjęcia wykonawców
+// ─── zdjęcia wykonawców
 
 /** Najmniejsze zdjęcie, które ma co najmniej `min` px (Spotify zwraca je od największego). */
 export function pickImage(images, min = 320) {
@@ -352,7 +352,7 @@ export async function recordFreshImages(root, accessToken, items, { now = Date.n
 
 export const coverKey = (artist, album) => `${String(artist).toLowerCase()}|${String(album).toLowerCase()}`;
 
-// ─────────────────────────────────────────────── wiele kont
+// ─── wiele kont
 
 const exists = (p) => stat(p).then(() => true, () => false);
 const slotDir = (root, slot) => join(root, 'konta', String(slot));

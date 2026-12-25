@@ -14,8 +14,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
-    <link rel="stylesheet" href="./styles.css?v=60" />
-    <link rel="stylesheet" href="./features.css?v=60" />
+    <link rel="stylesheet" href="./styles.css?v=61" />
+    <link rel="stylesheet" href="./features.css?v=61" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -51,11 +51,11 @@
         <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       </defs>
     </svg>
-    <!-- ─── NOWA WERSJA STRONY (service worker) ─────────────── -->
+    <!-- ─── NOWA WERSJA STRONY (service worker) ─── -->
     <p id="update-banner" class="live-banner live-banner--update hidden" role="status">
       Jest nowa wersja aplikacji. <button type="button" id="update-reload" class="link-btn">Odśwież</button>
     </p>
-    <!-- ─── HASŁO (pierwsze wejście na urządzeniu) ─────────── -->
+    <!-- ─── HASŁO (pierwsze wejście na urządzeniu) ─── -->
     <section id="gate" class="who gate hidden" aria-labelledby="gate-title">
       <form id="gate-form" class="who-inner gate-inner" autocomplete="on">
         <span class="brand"><span class="brand-mark" aria-hidden="true"><img src="./ikony/icon.svg" width="26" height="26" alt="" /></span><span class="brand-name">SpotiStats</span></span>
@@ -69,7 +69,7 @@
       </form>
     </section>
 
-    <!-- ─── KTO SŁUCHA? (wybór konta) ─────────────────────── -->
+    <!-- ─── KTO SŁUCHA? (wybór konta) ─── -->
     <section id="who" class="who hidden" aria-labelledby="who-title">
       <div class="who-inner">
         <span class="brand"><span class="brand-mark" aria-hidden="true"><img src="./ikony/icon.svg" width="26" height="26" alt="" /></span><span class="brand-name">SpotiStats</span></span>
@@ -81,7 +81,7 @@
     </section>
 
     <div class="layout">
-      <!-- ─── PASEK BOCZNY ─────────────────────────────────── -->
+      <!-- ─── PASEK BOCZNY ─── -->
       <aside class="sidebar" aria-label="Nawigacja">
         <a class="brand" href="./">
           <span class="brand-mark" aria-hidden="true"><img src="./ikony/icon.svg" width="22" height="22" alt="" /></span>
@@ -104,7 +104,7 @@
       </aside>
 
       <main class="main">
-        <!-- ─── NAGŁÓWEK PROFILU ─────────────────────────────── -->
+        <!-- ─── NAGŁÓWEK PROFILU ─── -->
         <header class="hero" id="hero">
           <div class="hero-bg" aria-hidden="true"></div>
           <div id="hero-avatar" class="avatar avatar--xl" aria-hidden="true"></div>
@@ -126,13 +126,13 @@
           </div>
         </header>
 
-        <!-- ─── ŁADOWANIE ────────────────────────────────────── -->
+        <!-- ─── ŁADOWANIE ─── -->
         <section id="state-loading" class="state-loading hidden" aria-live="polite">
           <span class="spinner" aria-hidden="true"></span>
           <p id="loading-text">Wczytuję Twoją historię…</p>
         </section>
 
-        <!-- ─── IMPORT / PUSTE KONTO ─────────────────────────── -->
+        <!-- ─── IMPORT / PUSTE KONTO ─── -->
         <section id="state-empty" class="state-empty hidden">
           <div class="import-hero">
             <h2 class="import-hero__title" id="empty-title">Wczytaj swoją historię ze Spotify</h2>
@@ -156,7 +156,7 @@
           </div>
         </section>
 
-        <!-- ─── PANEL ────────────────────────────────────────── -->
+        <!-- ─── PANEL ─── -->
         <div id="state-data" class="state-data hidden">
           <header id="page-head" class="page-head hidden"><h1 id="page-title" class="page-title"></h1><p id="page-lead" class="page-lead"></p></header>
           <div class="toolbar" role="group" aria-label="Zakres i sortowanie">
@@ -461,7 +461,7 @@
       </main>
     </div>
 
-    <!-- ─── DOLNE MENU (telefon) ─────────────────────────── -->
+    <!-- ─── DOLNE MENU (telefon) ─── -->
     <nav id="tabbar" class="tabbar" aria-label="Zakładki">
       <button type="button" class="tab-btn" data-go="home"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span>Przegląd</span></button>
       <button type="button" class="tab-btn" data-go="discover"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span>Odkrycia</span></button>
@@ -470,7 +470,7 @@
       <button type="button" class="tab-btn" data-go="friends"><svg class="ico" aria-hidden="true"><use href="#i-friends"/></svg><span>Znajomi</span></button>
     </nav>
 
-    <!-- ─── WŁASNY ZAKRES CZASU ──────────────────────────── -->
+    <!-- ─── WŁASNY ZAKRES CZASU ─── -->
     <div id="range-dialog" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="rd-title">
       <div class="sheet__backdrop" data-rd-close></div>
       <div class="sheet__panel pd">
@@ -503,7 +503,7 @@
       </div>
     </div>
 
-    <!-- ─── KOLEJNOŚĆ SEKCJI ─────────────────────────────── -->
+    <!-- ─── KOLEJNOŚĆ SEKCJI ─── -->
     <div id="order-dialog" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="od-title">
       <div class="sheet__backdrop" data-od-close></div>
       <div class="sheet__panel pd">
@@ -522,7 +522,7 @@
       </div>
     </div>
 
-    <!-- ─── ODTWARZANIE SPOTIFY ──────────────────────────── -->
+    <!-- ─── ODTWARZANIE SPOTIFY ─── -->
     <div id="player-panel" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="player-title">
       <div class="sheet__backdrop" data-dlg-close></div>
       <div class="sheet__panel pd">
@@ -567,7 +567,7 @@
       </div>
     </div>
 
-    <!-- ─── DANE I KONTO ─────────────────────────────────── -->
+    <!-- ─── DANE I KONTO ─── -->
     <div id="data-panel" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="data-title">
       <div class="sheet__backdrop" data-dlg-close></div>
       <div class="sheet__panel pd">
@@ -592,7 +592,7 @@
       </div>
     </div>
 
-    <!-- ─── ZAPIS NA GITHUBIE ────────────────────────────── -->
+    <!-- ─── ZAPIS NA GITHUBIE ─── -->
     <div id="cloud-panel" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="cloud-title">
       <div class="sheet__backdrop" data-dlg-close></div>
       <div class="sheet__panel pd">
@@ -626,7 +626,7 @@
       </div>
     </div>
 
-    <!-- ─── EDYCJA PROFILU ───────────────────────────────── -->
+    <!-- ─── EDYCJA PROFILU ─── -->
     <div id="profile-dialog" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="pd-title">
       <div class="sheet__backdrop" data-pd-close></div>
       <div class="sheet__panel pd">
@@ -659,7 +659,7 @@
       </div>
     </div>
 
-    <!-- ─── WYSZUKIWARKA ─────────────────────────────────── -->
+    <!-- ─── WYSZUKIWARKA ─── -->
     <div id="search" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Szukaj w historii">
       <div class="sheet__backdrop" data-search-close></div>
       <div class="sheet__panel search-panel">
@@ -671,7 +671,7 @@
       </div>
     </div>
 
-    <!-- ─── KARTA WYKONAWCY (na wierzchu) ─────────────────── -->
+    <!-- ─── KARTA WYKONAWCY (na wierzchu) ─── -->
     <div id="artist-sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Wykonawca">
       <div class="sheet__backdrop" data-sheet-close></div>
       <div class="sheet__panel">
@@ -706,8 +706,8 @@
       </div>
     </div>
 
-    <!-- ─── PODSUMOWANIE ROKU (na cały ekran) ─────────────── -->
-    <!-- ─── OBRAZEK WYKONAWCY ────────────────────────────── -->
+    <!-- ─── PODSUMOWANIE ROKU (na cały ekran) ─── -->
+    <!-- ─── OBRAZEK WYKONAWCY ─── -->
     <div id="share-panel" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="share-title">
       <div class="sheet__backdrop" data-dlg-close></div>
       <div class="sheet__panel pd">
@@ -734,24 +734,41 @@
     </div>
 
     <script src="./jszip.min.js"></script>
-    <script src="./analytics.js?v=60"></script>
-    <script src="./insights.js?v=60"></script>
-    <script src="./music.js?v=60"></script>
-    <script src="./charts.js?v=60"></script>
-    <script src="./art.js?v=60"></script>
-    <script src="./crypt.js?v=1"></script>
-    <script src="./cloud.js?v=30"></script>
-    <script src="./live.js?v=31"></script>
-    <script src="./player.js?v=1"></script>
-    <script src="./race.js?v=60"></script>
-    <script src="./days.js?v=60"></script>
-    <script src="./poster.js?v=60"></script>
-    <script src="./recap.js?v=60"></script>
-    <script src="./now.js?v=60"></script>
-    <script src="./days-ui.js?v=60"></script>
-    <script src="./music-ui.js?v=60"></script>
-    <script src="./top-ui.js?v=60"></script>
-    <script src="./search.js?v=60"></script>
-    <script src="./app.js?v=60"></script>
+    <script src="./analytics.js?v=61"></script>
+    <script src="./insights.js?v=61"></script>
+    <script src="./music.js?v=61"></script>
+    <script src="./charts.js?v=61"></script>
+    <script src="./art.js?v=61"></script>
+    <script src="./crypt.js?v=61"></script>
+    <script src="./cloud.js?v=61"></script>
+    <script src="./live.js?v=61"></script>
+    <script src="./player.js?v=61"></script>
+    <script src="./race.js?v=61"></script>
+    <script src="./days.js?v=61"></script>
+    <script src="./poster.js?v=61"></script>
+    <script src="./recap.js?v=61"></script>
+    <script src="./now.js?v=61"></script>
+    <script src="./days-ui.js?v=61"></script>
+    <script src="./music-ui.js?v=61"></script>
+    <script src="./top-ui.js?v=61"></script>
+    <script src="./search.js?v=61"></script>
+    <!-- Główna aplikacja: wspólny zasięg, core.js pierwszy, start.js ostatni -->
+    <script src="./app/core.js?v=61"></script>
+    <script src="./app/images.js?v=61"></script>
+    <script src="./app/accounts.js?v=61"></script>
+    <script src="./app/render.js?v=61"></script>
+    <script src="./app/home.js?v=61"></script>
+    <script src="./app/discover.js?v=61"></script>
+    <script src="./app/habits.js?v=61"></script>
+    <script src="./app/time.js?v=61"></script>
+    <script src="./app/friends.js?v=61"></script>
+    <script src="./app/sheet.js?v=61"></script>
+    <script src="./app/artist-card.js?v=61"></script>
+    <script src="./app/settings.js?v=61"></script>
+    <script src="./app/sync.js?v=61"></script>
+    <script src="./app/playback.js?v=61"></script>
+    <script src="./app/demo.js?v=61"></script>
+    <script src="./app/events.js?v=61"></script>
+    <script src="./app/start.js?v=61"></script>
   </body>
 </html>

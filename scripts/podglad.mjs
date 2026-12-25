@@ -1,0 +1,102 @@
+/*
+ * Sprawdzenie strony w prawdziwej przeglądarce na danych przykładowych (bez hasła i bez internetu).
+ * Otwiera wszystkie zakładki, karty i okna, robi zrzuty i kończy się błędem, jeśli strona zgłosiła jakikolwiek błąd.
+ *
+ *   node scripts/podglad.mjs                       telefon, zrzuty w /tmp/podglad
+ *   node scripts/podglad.mjs --komputer            szeroki ekran
+ *   node scripts/podglad.mjs --tylko home,karta    wybrane widoki (nazwy: VIEWS poniżej)
+ *   node scripts/podglad.mjs --do /tmp/przed       inny katalog
+ *
+ * Obok każdego zrzutu zapisuje HTML widoku. Zegar jest stały, więc po porządkach w kodzie
+ * `diff -r /tmp/przed /tmp/po --exclude='*.png'` pokazuje, czy coś się zmieniło.
+ * Wymaga Playwrighta (w kontenerze Claude'a jest gotowy).
+ */
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const args = process.argv.slice(2);
+const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
+const OUT = opt('--do') || '/tmp/podglad';
+const ONLY = opt('--tylko') && opt('--tylko').split(',');
+const DESKTOP = args.includes('--komputer');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+
+const click = (page, sel) => page.evaluate((s) => document.querySelector(s).click(), sel);
+const tab = (id) => (page) => page.evaluate((t) => document.querySelector(`[data-go="${t}"]`).click(), id);
+/** Nazwa widoku -> jak do niego dojść ze świeżo otwartej strony. */
+const VIEWS = {
+  home: tab('home'),
+  discover: tab('discover'),
+  habits: tab('habits'),
+  time: tab('time'),
+  friends: tab('friends'),
+  okresy: async (page) => { await tab('time')(page); await click(page, '#sec-time [data-view="compare"]'); },
+  szukaj: (page) => click(page, '#btn-search'),
+  karta: (page) => click(page, '#sec-top [data-artist]'),
+  utwor: async (page) => { await click(page, '#ta-tabs [data-tab="tracks"]'); await click(page, '#sec-top [data-item="track"]'); },
+  albumy: (page) => click(page, '#ta-tabs [data-tab="albums"]'),
+  zakres: (page) => click(page, '[data-range="custom"]'),
+  menu: (page) => click(page, '#btn-menu'),
+  dane: (page) => click(page, '#btn-data'),
+  odtwarzanie: (page) => click(page, '#btn-player'),
+  profil: (page) => click(page, '[data-edit-profile]'),
+  uklad: (page) => click(page, '[data-edit-order]'),
+  rok: (page) => click(page, '#btn-recap')
+};
+
+const server = createServer(async (req, res) => {
+  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  try {
+    const body = await readFile(join(ROOT, path === '/' ? 'index.html' : path));
+    res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'text/html' }).end(body);
+  } catch { res.writeHead(404).end(); }
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}/`;
+await mkdir(OUT, { recursive: true });
+
+const browser = await chromium.launch();
+const problems = [];
+async function shoot([name, go]) {
+  const context = await browser.newContext({
+    viewport: DESKTOP ? { width: 1280, height: 900 } : { width: 390, height: 844 }, isMobile: !DESKTOP, hasTouch: !DESKTOP,
+    serviceWorkers: 'block', reducedMotion: 'reduce', locale: 'pl-PL', timezoneId: 'Europe/Warsaw'
+  });
+  await context.route('**/*', (r) => {
+    const url = r.request().url();
+    if (url.includes('szyfr.json')) return r.fulfill({ body: 'null', contentType: 'application/json' }); // bez ekranu hasła
+    return url.startsWith(base) ? r.continue() : r.abort();
+  });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(new Date('2026-12-15T18:00:00Z'));
+  page.on('pageerror', (e) => problems.push(`${name}: ${e.message}`));
+  page.on('response', (r) => { if (r.url().startsWith(base) && r.status() >= 400) problems.push(`${name}: ${r.status()} ${r.url()}`); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push(`${name}: ${m.text()}`); });
+  try {
+    await page.addInitScript(() => {
+      localStorage.setItem('ss_profile', '1');
+      let seed = 1;
+      Math.random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647); // te same id wykresów za każdym razem
+    });
+    await page.goto(base);
+    await page.waitForTimeout(400);
+    await click(page, '#btn-load-demo');
+    await page.waitForTimeout(300);
+    await go(page);
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
+    await writeFile(join(OUT, `${name}.html`), (await page.evaluate(() => { document.querySelectorAll('script').forEach((x) => x.remove()); return document.body.outerHTML; })).replace(/></g, '>\n<').replaceAll(base, '/'));
+  } catch (e) { problems.push(`${name}: ${e.message.split('\n')[0]}`); }
+  await context.close();
+}
+const queue = Object.entries(VIEWS).filter(([name]) => !ONLY || ONLY.includes(name));
+await Promise.all([1, 2, 3, 4].map(async () => { while (queue.length) await shoot(queue.shift()); })); // cztery naraz
+await browser.close();
+server.close();
+console.log(problems.length ? `BŁĘDY:\n${problems.join('\n')}` : `OK, zrzuty w ${OUT}`);
+process.exitCode = problems.length ? 1 : 0;
