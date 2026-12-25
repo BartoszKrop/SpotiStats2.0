@@ -280,7 +280,6 @@ body.search-on { overflow: hidden; }
 .wave-row__name small { font-size: 0.82rem; font-weight: 400; color: var(--text-2); margin-left: 0.2rem; }
 .wave-row__line .delta { margin: 0; }
 .wave-row__val { font-size: 0.85rem; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pane-tracks .hint { margin-top: 0.8rem; }
 .wave-row:focus-within .listen-btn { opacity: 1; transform: scale(1); }
 .wave-top:focus-visible, .wave-row:focus-visible { background: var(--card-hover); outline: none; }
 @media (hover: hover) { .wave-top:hover, .wave-row:hover { background: var(--card-hover); } .wave-row:hover .listen-btn { opacity: 1; transform: scale(1); } }
@@ -322,3 +321,14 @@ body.search-on { overflow: hidden; }
 .star:focus-visible { outline-offset: 4px; border-radius: 8px; }
 @media (hover: hover) { .star .ring { transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); } .star:hover .ring { transform: translateY(-6px); } }
 .is-entering .star, .is-entering .wave-top, .is-entering .wave-row { animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* ══ „?” przy nagłówku i dymek z wyjaśnieniem ══ */
+#sec-top .section-head { position: relative; }
+.title-help { display: flex; align-items: center; gap: 0.45rem; }
+.help-btn { position: relative; width: 18px; height: 18px; padding: 0; border: 1px solid var(--text-3); border-radius: 50%; background: transparent; color: var(--text-3); font-size: 0.68rem; font-weight: 700; line-height: 1; cursor: pointer; }
+.help-btn::after { content: ''; position: absolute; inset: -13px; } /* palec trafia bez powiększania znaczka */
+.help-btn[aria-expanded='true'] { border-color: var(--text); color: var(--text); }
+@media (hover: hover) { .help-btn:hover { border-color: var(--text); color: var(--text); } }
+.help-tip { position: absolute; z-index: 5; top: calc(100% + 0.5rem); left: 0; width: min(330px, 100%); display: grid; gap: 0.55rem; padding: 0.85rem 1rem; border-radius: var(--radius); background: #333; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); font-size: 0.85rem; line-height: 1.4; color: #dcdcdc; }
+.help-tip b { color: #fff; }
+.help-tip b::after { content: ':'; }

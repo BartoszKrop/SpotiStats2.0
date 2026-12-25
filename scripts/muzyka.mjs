@@ -16,9 +16,9 @@ const RETRY_DAYS = 30; // nieznaleziony album albo wykonawca bez gatunku
 const NO_GENRES_DAYS = 14;
 const PROBE = 10; // tylu wykonawców bez gatunków z rzędu = Spotify ich nie podaje
 
-const norm = (s) => String(s || '').toLowerCase().replace(/ł/g, 'l').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+export const norm = (s) => String(s || '').toLowerCase().replace(/ł/g, 'l').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 /** Tytuł bez dopisków o wydaniu: „Discovery (Deluxe Edition)” = „Discovery”. */
-const plain = (s) => norm(String(s || '').replace(/\s*[([][^)\]]*(?:deluxe|remaster|edition|edycja|version|bonus|expanded|anniversary)[^)\]]*[)\]]/gi, '')
+export const plain = (s) => norm(String(s || '').replace(/\s*[([][^)\]]*(?:deluxe|remaster|edition|edycja|version|bonus|expanded|anniversary)[^)\]]*[)\]]/gi, '')
   .replace(/\s+-\s+.*(?:deluxe|remaster|edition|version).*$/i, ''));
 
 /** Najlepszy album z wyników Deezera: ten sam wykonawca i tytuł (dokładny, a potem bez dopisków). */
@@ -53,13 +53,13 @@ export async function accountRows(read) {
   for (const f of (exp && exp.files) || []) parts.push(await read(f));
   const rows = decodeRows(parts.filter(Boolean));
   for (const f of (status && status.files) || []) {
-    for (const r of (await read(f)) || []) rows.push({ artist: r.master_metadata_album_artist_name, album: r.master_metadata_album_album_name, ms: r.ms_played || 0 });
+    for (const r of (await read(f)) || []) rows.push({ t: Date.parse(r.ts) || 0, artist: r.master_metadata_album_artist_name || '', track: r.master_metadata_track_name || '', album: r.master_metadata_album_album_name || '', ms: r.ms_played || 0 });
   }
-  return rows;
+  return rows.sort((a, b) => a.t - b.t);
 }
 
 /** Uzupełnia info (treść muzyka.json) w miejscu. Zwraca liczby do logu. */
-export async function updateMusicInfo(info, { artists, albums }, accessToken, { now = Date.now(), maxAlbums = 250, maxArtists = 40, topAlbums = 1500, topArtists = 600, spacingMs = 120, budgetMs = 120_000 } = {}) {
+export async function updateMusicInfo(info, { artists, albums }, accessToken, { now = Date.now(), maxAlbums = 250, maxArtists = 40, topAlbums = 1500, topArtists = 600, spacingMs = 120, budgetMs = 100_000 } = {}) {
   info.albumy ||= {}; info.wykonawcy ||= {};
   const at = new Date(now).toISOString().slice(0, 10);
   const old = (e, days) => !e || Date.parse(e.at || 0) < now - days * DAY_MS;

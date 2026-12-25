@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
 
-  const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   /** Deezer zwraca „pusty” obrazek, gdy nie ma zdjęcia (adres z podwójnym ukośnikiem) — traktujemy go jak brak. */
   const real = (url) => (url && !/\/(artist|cover)\/\/[^/]*$/.test(url) ? url : null);
 
@@ -16,11 +16,15 @@
     const hit = (list || []).find((a) => a && norm(a.name) === n);
     return hit ? real(hit.picture_big) || real(hit.picture_medium) : null;
   }
+  const coverOf = (a) => (a ? real(a.cover_big) || real(a.cover_medium) : null);
   function pickAlbum(list, artist, album) {
-    const al = norm(album), ar = norm(artist);
-    const hit = (list || []).find((a) => a && norm(a.title) === al && norm(a.artist && a.artist.name) === ar)
-      || (list || []).find((a) => a && norm(a.title) === al);
-    return hit ? real(hit.cover_big) || real(hit.cover_medium) : null;
+    return coverOf(matchAlbum(list, artist, album));
+  }
+
+  /** Okładka po samym utworze: gdy eksport nie zna albumu albo Deezer nie ma go pod tą nazwą. */
+  function pickTrack(list, artist, track) {
+    const bare = (s) => norm(String(s || '').replace(/\s*[([].*?[)\]]/g, '').replace(/\s+-\s+.*$/, '')) || norm(s);
+    return coverOf(((list || []).find((t) => t && norm(t.artist && t.artist.name) === norm(artist) && bare(t.title) === bare(track) && coverOf(t.album)) || {}).album);
   }
 
   /** JSONP (Deezer nie wysyła nagłówków CORS, ale obsługuje wywołanie przez <script>). */
@@ -38,9 +42,16 @@
   }
 
   function createLoader({ storage, fetchJson = jsonp, onChange = () => {}, now = Date.now, spacingMs = 130, parallel = 3, retryDays = 14 }) {
-    const KEY = 'ss_art_v1';
+    // v2: starsze „nie ma obrazka” mogło być skutkiem limitu Deezera, więc z v1 bierzemy tylko znalezione.
+    const KEY = 'ss_art_v2';
     let db = {};
-    try { db = JSON.parse(storage.getItem(KEY) || '{}') || {}; } catch { db = {}; }
+    try {
+      db = JSON.parse(storage.getItem(KEY) || 'null');
+      if (!db) {
+        db = Object.fromEntries(Object.entries(JSON.parse(storage.getItem('ss_art_v1') || '{}')).filter(([, e]) => e && e.u));
+        if (storage.removeItem) storage.removeItem('ss_art_v1');
+      }
+    } catch { db = {}; }
     const queue = [];
     const queued = new Set();
     let running = 0, lastStart = 0, notifyTimer = null, idleResolvers = [], dirty = false;
@@ -65,7 +76,7 @@
         const { key, url, pick } = queue.shift();
         running++;
         Promise.resolve().then(() => fetchJson(url))
-          .then((d) => pick((d && d.data) || []))
+          .then((d) => { if (!d || d.error) throw new Error('deezer'); return pick(d.data || []); }) // limit zapytań to nie „brak obrazka”
           .catch(() => undefined) // błąd sieci: nie zapamiętujemy, spróbujemy przy następnej wizycie
           .then((u) => {
             if (u !== undefined) { db[key] = { u: u || null, t: now() }; dirty = true; notify(); }
@@ -93,12 +104,21 @@
         want(key, `https://api.deezer.com/search/artist?q=${encodeURIComponent(name)}&limit=5`, (list) => pickArtist(list, name));
         return null;
       },
-      /** Adres okładki albumu z pamięci (albo null); brakujące zleca do pobrania. */
-      cover(artist, album) {
-        if (!artist || !album) return null;
-        const key = cKey(artist, album);
+      /** Adres okładki albumu z pamięci (albo null); brakujące zleca do pobrania. Bez albumu szuka po utworze. */
+      cover(artist, album, track) {
+        if (!artist || (!album && !track)) return null;
+        if (album) {
+          const key = cKey(artist, album);
+          if (known(key)) return db[key].u;
+          if (!fresh(key)) {
+            want(key, `https://api.deezer.com/search/album?q=${encodeURIComponent(`artist:"${artist}" album:"${album}"`)}&limit=10`, (list) => pickAlbum(list, artist, album));
+            return null;
+          }
+        }
+        if (!track) return null;
+        const key = `t:${norm(artist)}|${norm(track)}`;
         if (known(key)) return db[key].u;
-        want(key, `https://api.deezer.com/search/album?q=${encodeURIComponent(`artist:"${artist}" album:"${album}"`)}&limit=5`, (list) => pickAlbum(list, artist, album));
+        want(key, `https://api.deezer.com/search/track?q=${encodeURIComponent(`artist:"${artist}" track:"${track}"`)}&limit=10`, (list) => pickTrack(list, artist, track));
         return null;
       },
       whenIdle() { return running || queue.length ? new Promise((r) => idleResolvers.push(r)) : Promise.resolve(); },
@@ -206,7 +226,7 @@
     };
   }
 
-  const API = { matchAlbum, createTracklists, norm, pickArtist, pickAlbum, jsonp, createLoader, dominantColor, imageColor };
+  const API = { matchAlbum, createTracklists, norm, pickArtist, pickAlbum, pickTrack, jsonp, createLoader, dominantColor, imageColor };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiArt = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

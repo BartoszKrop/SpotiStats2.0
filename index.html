@@ -14,8 +14,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
-    <link rel="stylesheet" href="./styles.css?v=59" />
-    <link rel="stylesheet" href="./features.css?v=59" />
+    <link rel="stylesheet" href="./styles.css?v=60" />
+    <link rel="stylesheet" href="./features.css?v=60" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -191,7 +191,8 @@
 
           <section id="sec-top" class="section card" data-tab="artists">
             <div class="section-head">
-              <h2 class="section-title">Top</h2>
+              <div class="title-help"><h2 class="section-title">Top</h2><button type="button" id="top-help" class="help-btn" aria-label="Co tu widać?" aria-expanded="false" aria-controls="top-tip">?</button></div>
+              <div id="top-tip" class="help-tip hidden" role="note"></div>
               <div class="seg" id="ta-tabs" role="tablist" aria-label="Wykonawcy, utwory czy albumy">
                 <button type="button" role="tab" data-tab="artists">Wykonawcy</button>
                 <button type="button" role="tab" data-tab="tracks">Utwory</button>
@@ -733,24 +734,24 @@
     </div>
 
     <script src="./jszip.min.js"></script>
-    <script src="./analytics.js?v=59"></script>
-    <script src="./insights.js?v=59"></script>
-    <script src="./music.js?v=59"></script>
-    <script src="./charts.js?v=59"></script>
-    <script src="./art.js?v=59"></script>
+    <script src="./analytics.js?v=60"></script>
+    <script src="./insights.js?v=60"></script>
+    <script src="./music.js?v=60"></script>
+    <script src="./charts.js?v=60"></script>
+    <script src="./art.js?v=60"></script>
     <script src="./crypt.js?v=1"></script>
     <script src="./cloud.js?v=30"></script>
     <script src="./live.js?v=31"></script>
     <script src="./player.js?v=1"></script>
-    <script src="./race.js?v=59"></script>
-    <script src="./days.js?v=59"></script>
-    <script src="./poster.js?v=59"></script>
-    <script src="./recap.js?v=59"></script>
-    <script src="./now.js?v=59"></script>
-    <script src="./days-ui.js?v=59"></script>
-    <script src="./music-ui.js?v=59"></script>
-    <script src="./top-ui.js?v=59"></script>
-    <script src="./search.js?v=59"></script>
-    <script src="./app.js?v=59"></script>
+    <script src="./race.js?v=60"></script>
+    <script src="./days.js?v=60"></script>
+    <script src="./poster.js?v=60"></script>
+    <script src="./recap.js?v=60"></script>
+    <script src="./now.js?v=60"></script>
+    <script src="./days-ui.js?v=60"></script>
+    <script src="./music-ui.js?v=60"></script>
+    <script src="./top-ui.js?v=60"></script>
+    <script src="./search.js?v=60"></script>
+    <script src="./app.js?v=60"></script>
   </body>
 </html>
