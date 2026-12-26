@@ -34,7 +34,9 @@ Nigdy nie otwieraj `jszip.min.js`. `styles.css`, `index.html` i `analytics.js` s
 | `app/friends.js` | Znajomi: porównanie, swat |
 | `app/sheet.js` | okno karty na wierzchu, karta utworu i albumu, obrazek wykonawcy (okno) |
 | `app/artist-card.js` | karta wykonawcy, porównanie wykonawców, lista wyboru wykonawcy |
-| `app/settings.js` | „Ułóż sekcje”, własny zakres dat, `openDialog`/`closeDialog` |
+| `app/settings.js` | `openDialog`/`closeDialog` i przyciski w nagłówkach okien |
+| `app/order.js` | „Ułóż sekcje”: kolejność, ukrywanie, przeciąganie |
+| `app/range.js` | okno własnego zakresu z kalendarzem |
 | `app/sync.js` | wczytanie konta, odświeżanie z gałęzi `dane`, zapis eksportu na GitHubie |
 | `app/playback.js` | okno „Odtwarzanie Spotify”, playlista, działanie „Posłuchaj” |
 | `app/capsule.js` | „Kapsuła czasu” i „Wspólna playlista” |
@@ -66,7 +68,7 @@ Wiersz odsłuchu: `{ t, artist, track, album, uri, ms }`, z eksportu także `ski
 
 ## Typowe zmiany
 
-- **Nowa sekcja:** `<section id="sec-…" class="section card">` w `index.html`, id w `TABS[…].secs` i funkcja w `TABS[…].parts` (`app/render.js`), nazwa w `ORDER_NAMES` (`app/settings.js`), kliknięcia w `wire()`. Rysuje się tylko otwarta zakładka.
+- **Nowa sekcja:** `<section id="sec-…" class="section card">` w `index.html`, id w `TABS[…].secs` i funkcja w `TABS[…].parts` (`app/render.js`), nazwa w `ORDER_NAMES` (`app/order.js`), kliknięcia w `wire()`. Rysuje się tylko otwarta zakładka.
 - **Nowe liczenie:** czysta funkcja w `analytics.js`, `insights.js`, `days.js` albo `music.js`, dopisana do `API`, z testem. Ciężkie wyniki z całej historii przez `cached()`, ew. `warmUp()`: historia ma ponad 100 tys. wierszy.
 - **Nowy plik:** `<script>` w `index.html`, `FILES` w `sw.js`, wiersz w mapie powyżej (pilnują testy).
 - **Nowa lista:** `trackList()` albo klasy `tracklist` + `track-row`; na telefonie najpierw 3 pozycje (`listSteps`).

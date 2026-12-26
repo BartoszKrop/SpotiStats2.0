@@ -57,6 +57,11 @@ function renderAccounts() {
 function wireProfile() {
   const dlg = document.getElementById('profile-dialog');
   document.addEventListener('click', (e) => { if (e.target.closest('[data-edit-profile]')) { e.preventDefault(); openProfile(); } });
+  document.getElementById('pd-name-btn').addEventListener('click', (e) => {
+    e.currentTarget.classList.add('hidden');
+    document.getElementById('pd-name-field').classList.remove('hidden');
+    document.getElementById('pd-name').focus();
+  });
   dlg.addEventListener('click', (e) => {
     if (e.target.closest('[data-pd-close]')) closeProfile();
     if (e.target.closest('[data-pd-cloud]')) { closeProfile(); openCloud(); }
@@ -157,6 +162,9 @@ function readImage(file, w, h, quality) {
     img.src = url;
   });
 }
+const pdSignature = () => JSON.stringify([document.getElementById('pd-name').value.trim(), pd.draft.avatar, pd.draft.cover]);
+/** „Zapisz” działa dopiero, gdy coś się zmieniło. */
+function pdDirty() { document.getElementById('pd-save').disabled = pdSignature() === pd.before; }
 function pdPreview() {
   const d = pd.draft;
   const name = document.getElementById('pd-name').value.trim() || accountName(state.slot) || 'Ty';
@@ -169,6 +177,8 @@ function pdPreview() {
   av.style.setProperty('--h', hueOf(name));
   av.innerHTML = d.avatar ? `<img src="${d.avatar}" alt="" />` : esc(initials(name));
   av.classList.toggle('has-img', Boolean(d.avatar));
+  document.getElementById('pd-name-text').textContent = name;
+  if (pd.before) pdDirty();
 }
 function openProfile() {
   if (isDemo() || !state.slot) return;
@@ -177,8 +187,12 @@ function openProfile() {
   pd.draft = { avatar: p.avatar || '', cover: p.cover || '' };
   document.getElementById('pd-name').value = accountName(state.slot) || '';
   document.getElementById('pd-status').textContent = '';
-  document.getElementById('pd-save').disabled = false;
+  document.getElementById('pd-name-field').classList.add('hidden');
+  document.getElementById('pd-name-btn').classList.remove('hidden');
+  pd.before = '';
   pdPreview();
+  pd.before = pdSignature();
+  pdDirty();
   openDialog('profile-dialog');
 }
 const closeProfile = () => closeDialog('profile-dialog');
@@ -205,5 +219,5 @@ async function saveProfile() {
     setTimeout(closeProfile, 900);
   } catch (e) {
     status.textContent = `Zapisano tylko na tym urządzeniu — GitHub: ${e.message || e}`;
-  } finally { btn.disabled = false; }
+  } finally { pd.before = pdSignature(); pdDirty(); }
 }

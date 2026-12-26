@@ -338,7 +338,6 @@ body.search-on { overflow: hidden; }
 .chip:not(.chip--select):not(.chip--sm)::after, .seg button::after, .btn--sm::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
 .chip--sm { min-height: 44px; }
 .rd-years, .card-controls, .copy-row, .compare-add { row-gap: 12px; }
-.od-item button, .od-item button[data-hide] { width: 44px; height: 44px; }
 .cmp-whole { align-self: flex-start; margin-bottom: 0.75rem; }
 .chart-tip__lead .ico { vertical-align: -0.15em; }
 
@@ -454,3 +453,56 @@ body.has-mini { padding-bottom: calc(var(--tabbar) + 88px + env(safe-area-inset-
 .kpi-spark i.is-est, .est-key { background-image: repeating-linear-gradient(45deg, transparent 0 2px, rgba(0, 0, 0, 0.65) 2px 4px); }
 .est-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.75rem; color: var(--text-2); margin-top: 8px; }
 .est-legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -2px; border-radius: 2px; background-color: var(--green); }
+
+/* ─── pola z podpisem ─── */
+.lbl { display: block; font-size: 13px; font-weight: 700; color: var(--text-2); margin-bottom: 4px; }
+.cmp-dates .lbl { flex: 1 1 8.5rem; min-width: 0; }
+.cmp-dates .lbl input { display: block; margin-top: 4px; }
+/* ─── nagłówek okna z formularzem ─── */
+.sheet__bar--form { display: grid; grid-template-columns: 1fr auto 1fr; }
+.sheet__bar--form .sheet__title { text-align: center; }
+.bar-btn { min-height: 44px; min-width: 44px; padding: 0 8px; border: none; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; justify-self: start; }
+.bar-btn--primary { justify-self: end; color: var(--green); font-weight: 800; }
+.bar-btn:disabled { color: var(--text-3); cursor: default; }
+.saved { min-height: 1.2em; font-size: 0.8rem; color: var(--green); margin: 0; }
+/* ─── trzy rozmiary okien na telefonie ─── */
+@media (max-width: 700px) {
+  .sheet--dialog { align-items: flex-end; padding: 8px; }
+  .sheet--dialog .sheet__panel { display: flex; flex-direction: column; width: 100%; max-height: calc(96dvh - env(safe-area-inset-top)); border-radius: 20px; }
+  .sheet--dialog .sheet__bar { flex: none; min-height: 56px; box-sizing: border-box; }
+  .sheet--dialog .sheet__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; max-height: none; }
+  .sheet--sm .sheet__panel { max-height: 35dvh; }
+  .sheet--md .sheet__panel { height: 60dvh; }
+  .sheet--lg .sheet__panel { height: calc(96dvh - env(safe-area-inset-top)); }
+}
+#cloud-send { position: sticky; bottom: 0; flex: none; }
+/* ─── kalendarz zakresu ─── */
+.cal-range { flex: none; height: 270px; overflow-y: auto; overscroll-behavior: contain; position: relative; }
+.cal-month { content-visibility: auto; contain-intrinsic-size: auto 300px; }
+.cal-month h3 { font-size: 0.85rem; margin: 8px 0; }
+.cal-month > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; }
+.day { height: 44px; border: none; background: none; color: var(--text); font: inherit; cursor: pointer; padding: 0; }
+.day.is-empty, .day:disabled { color: var(--text-3); opacity: 0.55; }
+.day.is-in { background: var(--elev-hover); }
+.day.is-end { background: var(--green); color: #000; font-weight: 800; border-radius: 10px; opacity: 1; }
+/* ─── układ sekcji ─── */
+.od-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.od-item { display: flex; align-items: center; gap: 8px; min-height: 52px; background: var(--elev); border-radius: 10px; font-weight: 700; }
+.od-item > span { flex: 1; min-width: 0; }
+.od-item button { flex: none; border: none; background: none; color: var(--text-2); width: 44px; height: 44px; cursor: pointer; }
+.od-item button .ico { width: 1.15rem; height: 1.15rem; vertical-align: middle; }
+.od-item .od-grip { width: 52px; height: 52px; touch-action: none; cursor: grab; letter-spacing: -2px; user-select: none; -webkit-user-select: none; }
+.od-list.is-sorting .od-item { transition: transform 0.25s; }
+.od-list.is-sorting .od-item.is-drag { transition: none; position: relative; z-index: 1; background: var(--elev-hover); }
+/* ─── profil jako podgląd ─── */
+.pd-cover__actions .btn { min-height: 44px; }
+.pd-photo { position: relative; width: 124px; height: 124px; margin: -62px auto 0; flex: none; }
+.pd-avatar { width: 124px; height: 124px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: 2.4rem; font-weight: 800; background: hsl(var(--h, 0) 40% 35%); border: 4px solid var(--card); box-sizing: border-box; }
+.pd-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.pd-pencil { position: absolute; right: -4px; bottom: -4px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--elev-hover); cursor: pointer; }
+.pd-pencil .ico { width: 1.2rem; height: 1.2rem; }
+.pd-del { align-self: center; min-height: 44px; flex: none; }
+.pd-name-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; border: none; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.pd-name-btn b { font-size: 1.3rem; }
+.pd-name-btn small { color: var(--text-2); }
+@media (prefers-reduced-motion: reduce) { .od-list.is-sorting .od-item { transition: none; } }

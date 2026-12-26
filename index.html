@@ -42,7 +42,8 @@
         <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
         <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
         <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-        <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+        <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
         <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.2 12 4l8 7.2V20h-5.5v-5.5h-5V20H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
         <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l2.1 5.9 5.9 2.1-5.9 2.1L12 19.5l-2.1-5.9L4 11.5l5.9-2.1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
         <symbol id="i-friends" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19.5c.7-3.6 3.1-5.2 6.2-5.2s5.5 1.6 6.2 5.2M15.5 5.3a3.5 3.5 0 0 1 0 6.4M17.8 14.8c1.9.7 3 2.3 3.4 4.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -62,7 +63,8 @@
         <h1 id="gate-title" class="who-title">Podaj hasło</h1>
         <p id="gate-hint" class="gate-hint"></p>
         <input type="text" name="username" value="SpotiStats" autocomplete="username" hidden />
-        <input id="gate-input" class="field-input gate-input" type="password" name="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-label="Hasło" aria-describedby="gate-hint gate-msg" />
+        <label class="lbl" for="gate-input">Hasło</label>
+            <input id="gate-input" class="field-input gate-input" type="password" name="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-label="Hasło" aria-describedby="gate-hint gate-msg" />
         <button id="gate-btn" class="btn btn--primary" type="submit">Wejdź</button>
         <p id="gate-msg" class="gate-msg" role="alert" aria-live="polite"></p>
         <p class="who-note">Hasło wpisujesz raz — zapamiętam je na tym urządzeniu.</p>
@@ -410,13 +412,15 @@
               </div>
               <div class="cmp-picks">
                 <div class="cmp-pick cmp-pick--a">
-                  <select class="cmp-select" data-side="a" aria-label="Pierwszy okres"></select>
-                  <div class="cmp-dates hidden" data-dates="a"><input type="date" data-side="a" data-end="from" aria-label="Pierwszy okres od"><input type="date" data-side="a" data-end="to" aria-label="Pierwszy okres do"></div>
+                  <label class="lbl" for="cmp-a">Pierwszy okres</label>
+                  <select id="cmp-a" class="cmp-select" data-side="a"></select>
+                  <div class="cmp-dates hidden" data-dates="a"><label class="lbl">Od<input type="date" data-side="a" data-end="from" aria-label="Pierwszy okres od"></label><label class="lbl">Do<input type="date" data-side="a" data-end="to" aria-label="Pierwszy okres do"></label></div>
                 </div>
                 <span class="cmp-vs" aria-hidden="true">vs</span>
                 <div class="cmp-pick cmp-pick--b">
-                  <select class="cmp-select" data-side="b" aria-label="Drugi okres"></select>
-                  <div class="cmp-dates hidden" data-dates="b"><input type="date" data-side="b" data-end="from" aria-label="Drugi okres od"><input type="date" data-side="b" data-end="to" aria-label="Drugi okres do"></div>
+                  <label class="lbl" for="cmp-b">Drugi okres</label>
+                  <select id="cmp-b" class="cmp-select" data-side="b"></select>
+                  <div class="cmp-dates hidden" data-dates="b"><label class="lbl">Od<input type="date" data-side="b" data-end="from" aria-label="Drugi okres od"></label><label class="lbl">Do<input type="date" data-side="b" data-end="to" aria-label="Drugi okres do"></label></div>
                 </div>
               </div>
               <div id="cmp-body" class="cmp"></div>
@@ -457,40 +461,34 @@
     </nav>
 
     <!-- ─── WŁASNY ZAKRES CZASU ─── -->
-    <div id="range-dialog" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="rd-title">
+    <div id="range-dialog" class="sheet sheet--dialog sheet--md hidden" role="dialog" aria-modal="true" aria-labelledby="rd-title">
       <div class="sheet__backdrop" data-rd-close></div>
       <div class="sheet__panel pd">
-        <div class="sheet__bar">
-          <button type="button" class="icon-btn" data-rd-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Zamknij</span></button>
-          <span class="sheet__title" id="rd-title">Własny zakres czasu</span>
+        <div class="sheet__bar sheet__bar--form">
+          <button type="button" class="bar-btn" data-rd-close>Anuluj</button>
+          <span class="sheet__title" id="rd-title">Zakres</span>
+          <button type="submit" form="rd-form" class="bar-btn bar-btn--primary" id="rd-apply" disabled>Pokaż</button>
         </div>
         <form class="sheet__body pd-body" id="rd-form" novalidate>
-          <div class="rd-sec">
-            <p class="rd-h">Rok (wpisze daty, możesz je jeszcze zmienić)</p>
-            <div class="rd-years" id="rd-years"></div>
-          </div>
-          <p class="rd-h">Własne daty</p>
+          <div class="rd-years" id="rd-years"></div>
+          <div class="cal-range" id="rd-cal" role="group" aria-label="Kalendarz: dotknij początku i końca"></div>
           <div class="rd-grid">
             <div>
-              <label class="rd-lbl" for="rd-from">Od</label>
+              <label class="lbl" for="rd-from">Od</label>
               <input id="rd-from" class="field-input" type="date" required />
             </div>
             <div>
-              <label class="rd-lbl" for="rd-to">Do (włącznie)</label>
+              <label class="lbl" for="rd-to">Do (włącznie)</label>
               <input id="rd-to" class="field-input" type="date" required />
             </div>
           </div>
           <p id="rd-status" class="rd-error" role="alert" aria-live="polite"></p>
-          <div class="pd-actions">
-            <button type="button" class="btn btn--ghost btn--sm" data-rd-close>Anuluj</button>
-            <button type="submit" class="btn btn--primary btn--sm" id="rd-apply">Pokaż</button>
-          </div>
         </form>
       </div>
     </div>
 
     <!-- ─── KOLEJNOŚĆ SEKCJI ─── -->
-    <div id="order-dialog" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="od-title">
+    <div id="order-dialog" class="sheet sheet--dialog sheet--lg hidden" role="dialog" aria-modal="true" aria-labelledby="od-title">
       <div class="sheet__backdrop" data-od-close></div>
       <div class="sheet__panel pd">
         <div class="sheet__bar">
@@ -498,18 +496,16 @@
           <span class="sheet__title" id="od-title">Ułóż sekcje</span>
         </div>
         <div class="sheet__body pd-body">
-          <p class="pd-note">Strzałki zmieniają kolejność, oko ukrywa sekcję. Ustawienie zostaje na tym urządzeniu.</p>
+          <p class="pd-note">Przeciągnij uchwyt, żeby zmienić kolejność w tej zakładce. Oko ukrywa sekcję.</p>
+          <p id="od-saved" class="saved" role="status"></p>
           <div id="od-list"></div>
-          <div class="pd-actions">
-            <button type="button" class="btn btn--ghost btn--sm" id="od-reset">Przywróć domyślną</button>
-            <button type="button" class="btn btn--primary btn--sm" data-od-close>Gotowe</button>
-          </div>
+          <button type="button" class="btn btn--ghost" id="od-reset">Przywróć domyślną</button>
         </div>
       </div>
     </div>
 
     <!-- ─── ODTWARZANIE SPOTIFY ─── -->
-    <div id="player-panel" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="player-title">
+    <div id="player-panel" class="sheet sheet--dialog sheet--md hidden" role="dialog" aria-modal="true" aria-labelledby="player-title">
       <div class="sheet__backdrop" data-dlg-close></div>
       <div class="sheet__panel pd">
         <div class="sheet__bar">
@@ -527,7 +523,7 @@
             <details class="how" id="player-redirect-hint">
               <summary>Spotify pokazuje błąd „redirect URI”?</summary>
               <p>W <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">panelu Spotify</a> otwórz swoją aplikację, wejdź w Settings i dopisz ten adres do Redirect URIs:</p>
-              <span class="copy-row"><input id="player-redirect-uri" class="field-input" readonly aria-label="Adres do wklejenia" /><button id="player-redirect-copy" class="btn btn--outline btn--sm" type="button">Kopiuj</button></span>
+              <label class="lbl" for="player-redirect-uri">Adres do wklejenia</label><span class="copy-row"><input id="player-redirect-uri" class="field-input" readonly aria-label="Adres do wklejenia" /><button id="player-redirect-copy" class="btn btn--outline btn--sm" type="button">Kopiuj</button></span>
             </details>
           </div>
           <div id="player-connected-box" class="panel-group hidden">
@@ -582,7 +578,7 @@
     </div>
 
     <!-- ─── DANE I KONTO ─── -->
-    <div id="data-panel" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="data-title">
+    <div id="data-panel" class="sheet sheet--dialog sheet--md hidden" role="dialog" aria-modal="true" aria-labelledby="data-title">
       <div class="sheet__backdrop" data-dlg-close></div>
       <div class="sheet__panel pd">
         <div class="sheet__bar">
@@ -598,7 +594,7 @@
     </div>
 
     <!-- ─── ZAPIS NA GITHUBIE ─── -->
-    <div id="cloud-panel" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="cloud-title">
+    <div id="cloud-panel" class="sheet sheet--dialog sheet--lg hidden" role="dialog" aria-modal="true" aria-labelledby="cloud-title">
       <div class="sheet__backdrop" data-dlg-close></div>
       <div class="sheet__panel pd">
         <div class="sheet__bar">
@@ -615,6 +611,7 @@
               <li><b>Permissions → Repository permissions → Contents → Read and write</b>. Kliknij „Generate token” i skopiuj go.</li>
               <li>Wklej token poniżej. Zostaje <b>tylko w tej przeglądarce</b>.</li>
             </ol>
+            <label class="lbl" for="cloud-token">Token z GitHuba</label>
             <input id="cloud-token" class="field-input" type="password" placeholder="github_pat_…" aria-label="Token z GitHuba" autocomplete="off" spellcheck="false" />
           </div>
           <div id="cloud-name-box" class="cloud-name hidden">
@@ -632,40 +629,40 @@
     </div>
 
     <!-- ─── EDYCJA PROFILU ─── -->
-    <div id="profile-dialog" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="pd-title">
+    <div id="profile-dialog" class="sheet sheet--dialog sheet--md hidden" role="dialog" aria-modal="true" aria-labelledby="pd-title">
       <div class="sheet__backdrop" data-pd-close></div>
       <div class="sheet__panel pd">
-        <div class="sheet__bar">
-          <button type="button" class="icon-btn" data-pd-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Zamknij</span></button>
-          <span class="sheet__title" id="pd-title">Edytuj profil</span>
+        <div class="sheet__bar sheet__bar--form">
+          <button type="button" class="bar-btn" data-pd-close>Anuluj</button>
+          <span class="sheet__title" id="pd-title">Profil</span>
+          <button type="button" class="bar-btn bar-btn--primary" id="pd-save" disabled>Zapisz</button>
         </div>
         <div class="sheet__body pd-body">
           <div class="pd-cover" id="pd-cover">
             <div class="pd-cover__img" id="pd-cover-img"></div>
             <div class="pd-cover__actions">
-              <label class="btn btn--outline btn--sm pd-btn">Zmień tło<input id="pd-cover-file" type="file" accept="image/*" class="sr-only" /></label>
-              <button type="button" class="btn btn--ghost btn--sm pd-btn" id="pd-cover-del">Usuń</button>
+              <label class="btn btn--outline pd-btn">Tło<input id="pd-cover-file" type="file" accept="image/*" class="sr-only" /></label>
+              <button type="button" class="btn btn--ghost pd-btn" id="pd-cover-del">Usuń tło</button>
             </div>
+          </div>
+          <div class="pd-photo">
             <div class="pd-avatar" id="pd-avatar"></div>
+            <label class="pd-pencil" title="Zmień zdjęcie"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg><span class="sr-only">Zmień zdjęcie</span><input id="pd-avatar-file" type="file" accept="image/*" class="sr-only" /></label>
           </div>
-          <div class="pd-avatar-actions">
-            <label class="btn btn--outline btn--sm">Zmień profilowe<input id="pd-avatar-file" type="file" accept="image/*" class="sr-only" /></label>
-            <button type="button" class="btn btn--ghost btn--sm" id="pd-avatar-del">Usuń</button>
+          <button type="button" class="link-btn pd-del" id="pd-avatar-del">Usuń zdjęcie</button>
+          <button type="button" class="pd-name-btn" id="pd-name-btn"><b id="pd-name-text"></b><small>Dotknij, żeby zmienić nazwę</small></button>
+          <div id="pd-name-field" class="hidden">
+            <label class="lbl" for="pd-name">Nazwa</label>
+            <input id="pd-name" class="field-input pd-name" type="text" maxlength="40" placeholder="np. Bartek" autocomplete="off" />
           </div>
-          <label class="pd-label" for="pd-name">Nazwa</label>
-          <input id="pd-name" class="field-input pd-name" type="text" maxlength="40" placeholder="np. Bartek" autocomplete="off" />
-          <p class="pd-note">Bez tła w profilu pokazuje się rozmyte zdjęcie Twojego nr 1 wykonawcy. Profil zapisuje się na GitHubie razem z danymi (widać go na każdym urządzeniu, a plik jest zaszyfrowany hasłem strony).</p>
+          <p class="pd-note">Profil zapisuje się na tym urządzeniu, a z tokenem GitHuba także w zaszyfrowanej kopii.</p>
           <p id="pd-status" class="cloud-status" role="status" aria-live="polite"></p>
-          <div class="pd-actions">
-            <button type="button" class="btn btn--ghost btn--sm" data-pd-close>Anuluj</button>
-            <button type="button" class="btn btn--primary btn--sm" id="pd-save">Zapisz</button>
-          </div>
         </div>
       </div>
     </div>
 
     <!-- ─── KAPSUŁA CZASU, WSPÓLNA PLAYLISTA, PODSUMOWANIA ─── -->
-    <div id="capsule-panel" class="sheet sheet--dialog sheet--full hidden" role="dialog" aria-modal="true" aria-labelledby="capsule-panel-title">
+    <div id="capsule-panel" class="sheet sheet--dialog sheet--lg hidden" role="dialog" aria-modal="true" aria-labelledby="capsule-panel-title">
       <div class="sheet__backdrop" data-dlg-close></div>
       <div class="sheet__panel pd">
         <div class="sheet__bar">
@@ -676,7 +673,7 @@
       </div>
     </div>
 
-    <div id="shared-panel" class="sheet sheet--dialog sheet--full hidden" role="dialog" aria-modal="true" aria-labelledby="shared-panel-title">
+    <div id="shared-panel" class="sheet sheet--dialog sheet--lg hidden" role="dialog" aria-modal="true" aria-labelledby="shared-panel-title">
       <div class="sheet__backdrop" data-dlg-close></div>
       <div class="sheet__panel pd">
         <div class="sheet__bar">
@@ -687,7 +684,7 @@
       </div>
     </div>
 
-    <div id="recaps-panel" class="sheet sheet--dialog sheet--full hidden" role="dialog" aria-modal="true" aria-labelledby="recaps-panel-title">
+    <div id="recaps-panel" class="sheet sheet--dialog sheet--lg hidden" role="dialog" aria-modal="true" aria-labelledby="recaps-panel-title">
       <div class="sheet__backdrop" data-dlg-close></div>
       <div class="sheet__panel pd">
         <div class="sheet__bar">
@@ -698,7 +695,7 @@
       </div>
     </div>
 
-    <div id="how-panel" class="sheet sheet--dialog sheet--full hidden" role="dialog" aria-modal="true" aria-labelledby="how-title">
+    <div id="how-panel" class="sheet sheet--dialog sheet--lg hidden" role="dialog" aria-modal="true" aria-labelledby="how-title">
       <div class="sheet__backdrop" data-dlg-close></div>
       <div class="sheet__panel pd">
         <div class="sheet__bar">
@@ -823,6 +820,8 @@
     <script src="./app/sheet.js?v=61"></script>
     <script src="./app/artist-card.js?v=61"></script>
     <script src="./app/settings.js?v=61"></script>
+    <script src="./app/order.js?v=61"></script>
+    <script src="./app/range.js?v=61"></script>
     <script src="./app/sync.js?v=61"></script>
     <script src="./app/playback.js?v=61"></script>
     <script src="./app/capsule.js?v=61"></script>

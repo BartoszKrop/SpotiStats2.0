@@ -110,7 +110,7 @@ function renderArtist(rangeFrom, rangeTo) {
       ${compared.length ? `<div class="legend" aria-label="Legenda — kliknij, by pokazać lub ukryć">${legendHtml(all.map((a) => ({ ...a, on: !state.compareHidden.has(a.name), removable: !a.main })), { removable: true })}</div>` : ''}
       ${canAdd ? `<div class="compare-add"><span class="compare-label">Porównaj z</span>
         ${quick.map((n) => `<button type="button" class="chip chip--sm" data-add="${esc(n)}">+ ${esc(n)}</button>`).join('')}
-        <div class="combo combo--sm"><input id="compare-input" class="field-input field-input--sm" data-combo="compare" placeholder="inny wykonawca…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-label="Dodaj wykonawcę do porównania" /></div></div>` : ''}`;
+        <div class="combo combo--sm"><label class="lbl" for="compare-input">Porównaj z kimś jeszcze</label><input id="compare-input" class="field-input" data-combo="compare" placeholder="inny wykonawca…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-label="Dodaj wykonawcę do porównania" /></div></div>` : ''}`;
 
   const shown = all.filter((a) => !state.compareHidden.has(a.name));
   const names = new Set(shown.map((a) => a.name));

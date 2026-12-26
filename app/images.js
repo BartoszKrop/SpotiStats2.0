@@ -97,6 +97,24 @@ function listenLink(kind, data, { text = false, cls = '' } = {}) {
   return `<a class="listen-btn${text ? ' listen-btn--text' : ''} ${cls}" data-kind="${kind}"${playAttrs} href="${esc(spotifyUrlFor(kind, data))}" target="_blank" rel="noopener noreferrer" title="Posłuchaj na Spotify" aria-label="Posłuchaj na Spotify: ${esc(label)}" onclick="event.stopPropagation()">
       <svg class="ico" aria-hidden="true"><use href="#${playing ? 'i-pause' : 'i-play'}"/></svg>${text ? '<span>Posłuchaj</span>' : ''}</a>`;
 }
+/** Zdjęcia zapisane przez sw.js są „gotowe” jeszcze przed pierwszym rysowaniem (bez wjeżdżania od nowa). */
+async function markCachedImages() {
+  try {
+    if (!('caches' in window)) return;
+    for (const k of await (await caches.open('ss-img-v1')).keys()) state.imagesReady.add(k.url);
+  } catch { /* brak pamięci podręcznej */ }
+}
+/** W wolnej chwili: zdjęcia 30 wykonawców i 30 okładek (28 dni i całość) do pamięci na zapas. */
+function warmImages(rows) {
+  if (isDemo() || (navigator.connection && navigator.connection.saveData) || !rows.length) return;
+  const last = rows[rows.length - 1].t;
+  const urls = [];
+  for (const slice of [sliceOf(rows, last - 28 * 86_400_000, last + 1), rows]) {
+    for (const a of A.top(slice, 'artist', { limit: 30 })) urls.push(artistUrl(a.name));
+    for (const t of A.top(slice, 'track', { limit: 30 })) urls.push(coverUrl(t.artist, t.album, t.name));
+  }
+  preloadImages(urls.filter((u) => u && !state.imagesReady.has(u)), 120, 20_000);
+}
 /** Wczytuje zdjęcia w tle; strona przerysowuje się raz, gdy są gotowe (nie co zdjęcie). */
 function preloadImages(urls, limit = 200, timeoutMs = 6000) {
   const jobs = [...new Set(urls)].slice(0, limit).map((url) => new Promise((resolve) => {

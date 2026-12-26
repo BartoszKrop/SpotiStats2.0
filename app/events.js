@@ -273,6 +273,7 @@ function wire() {
   wireRange();
   wireItem();
   wireCapsule();
+  saveTokenOnBlur();
   wirePull();
   wireStatus();
   wireSummaries();

@@ -225,6 +225,15 @@ function setCloudMsg(text, warn = false) {
   renderLiveBanner();
 }
 
+function saveTokenOnBlur() {
+  const el = document.getElementById('cloud-token');
+  el.addEventListener('change', () => {
+    if (!el.value.trim()) return;
+    setToken(el.value.trim());
+    cloudTokenState = 'unknown';
+    setCloudMsg('Token zapisany w tej przeglądarce.');
+  });
+}
 function renderCloud() {
   const acc = accountOf(state.slot);
   const token = getToken();

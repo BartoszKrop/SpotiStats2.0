@@ -102,6 +102,8 @@ function* warmJobs(rows) {
   if (!favCache.has(rows)) favCache.set(rows, yield* I.favouriteAlbumSteps(rows));
   yield;
   if (searchUi) yield* searchUi.warm();
+  yield;
+  warmImages(rows);
 }
 
 // ─── ZAKŁADKI (dolne menu / pasek boczny)

@@ -46,12 +46,28 @@ const VIEWS = {
   karta: (page) => click(page, '#sec-top [data-artist]'),
   utwor: async (page) => { await click(page, '#ta-tabs [data-tab="tracks"]'); await click(page, '#sec-top [data-item="track"]'); },
   albumy: (page) => click(page, '#ta-tabs [data-tab="albums"]'),
-  zakres: (page) => click(page, '[data-range="custom"]'),
+  zakres: async (page) => {
+    await click(page, '[data-range="custom"]');
+    await page.waitForTimeout(400);
+    const days = page.locator('#rd-cal .cal-month:last-child .day:not(:disabled)');
+    await days.nth(9).click(); await days.nth(2).click();
+    const text = await page.locator('#rd-apply').textContent();
+    if (text !== 'Pokaż 8 dni') throw new Error(`zaznaczenie w kalendarzu: ${text}`);
+  },
   menu: (page) => click(page, '#btn-menu'),
   dane: async (page) => { await click(page, '#btn-menu'); await click(page, '#btn-data'); },
   odtwarzanie: (page) => click(page, '#btn-player'),
-  profil: (page) => click(page, '[data-edit-profile]'),
-  uklad: (page) => click(page, '[data-edit-order]'),
+  profil: async (page) => { await page.evaluate(() => { state.meta = { ...state.meta, demo: false }; }); await click(page, '[data-edit-profile]'); },
+  uklad: async (page) => {
+    await click(page, '[data-edit-order]');
+    await page.waitForTimeout(400);
+    const order = () => page.evaluate(() => [...document.querySelectorAll('#od-list .od-item')].map((li) => li.dataset.id).join());
+    const before = await order();
+    const box = await page.locator('#od-list .od-grip').first().boundingBox();
+    await page.mouse.move(box.x + 26, box.y + 26); await page.mouse.down();
+    await page.mouse.move(box.x + 26, box.y + 90, { steps: 8 }); await page.mouse.up();
+    if (before === await order()) throw new Error('przeciąganie nie zmieniło kolejności');
+  },
   rok: (page) => click(page, '#btn-recap'),
   kapsula: async (page) => { await tab('discover')(page); await click(page, '[data-open-capsule]'); },
   miesiac: async (page) => { await tab('discover')(page); await click(page, '[data-open-capsule]'); await click(page, '#capsule-body [data-month]'); },

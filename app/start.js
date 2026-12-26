@@ -110,6 +110,7 @@ async function init() {
   wireRefresh();
   renderAccounts();
   if (!state.profile) showWho();
+  await markCachedImages();
   await loadSlot(state.slot);
   loadAccounts();
   // Konta zapisane tylko w tej przeglądarce (do „Ty i znajomy”) — same klucze, bez wczytywania danych.
