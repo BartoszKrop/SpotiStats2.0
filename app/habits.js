@@ -133,7 +133,7 @@ function renderHabits(slice) {
     const any = cached(extrasCache, state.rows, () => ({ v: state.rows.some(hasExtras) })).v;
     el.innerHTML = any
       ? '<p class="no-data">W tym okresie nie ma odsłuchów z eksportu, a automat nie zapisuje przewinięć, urządzeń ani krajów. Wybierz wcześniejszy okres albo dodaj nowszy eksport.</p>'
-      : `<div class="habits-empty"><p><b>Wgraj ponownie pełny eksport ze Spotify.</b> Obecny zapis nie zawiera przewinięć, urządzeń ani krajów, więc nie widać też wyjazdów. Odsłuchy się nie zdublują, dojdą tylko brakujące informacje. Potem wybierz „Zapisz na GitHubie” w menu ⋯ → Dane i konto, żeby były na każdym urządzeniu.</p>
+      : `<div class="habits-empty"><p><b>Wgraj ponownie pełny eksport ze Spotify.</b> Obecny zapis nie zawiera przewinięć, urządzeń ani krajów, więc nie widać też wyjazdów. Odsłuchy się nie zdublują, dojdą tylko brakujące informacje. Potem w menu ⋯ → Automat i kopia zapisz kopię na GitHubie, żeby były na każdym urządzeniu.</p>
           <label for="reimport-files" class="btn btn--primary btn--sm">Wybierz plik eksportu</label></div>`;
     enter(document.getElementById('sec-habits'), dataSig());
     return;

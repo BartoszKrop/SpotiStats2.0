@@ -60,6 +60,7 @@ const state = {
   playerWho: null, // { display_name } konta zalogowanego do odtwarzania
   playerDevices: null, // z /me/player/devices, null = jeszcze nie pobrano
   addedSince: 0, // czas ostatniego odsłuchu sprzed pociągnięcia: nowsze wiersze się animują
+  textSize: '1', // „Wielkość tekstu”: mnożnik --ts
   recentCount: 0, // 0 = tyle, ile na start (telefon 3, komputer 10)
   timeView: 'trend', // zakładka „W czasie”: 'trend' = ranking, 'compare' = dwa okresy
   raceMode: 'total', // Wyścig: 'total' = od początku, 'year' i 'half' = z ostatnich 12 i 6 miesięcy
@@ -82,7 +83,7 @@ const state = {
 
 /** Wybory z zamkniętej listy: nieznane wartości (np. z nowszej wersji) są ignorowane. */
 const PREF_VALUES = {
-  tab: ['home', 'discover', 'habits', 'time', 'friends'], taTab: ['artists', 'tracks', 'albums'],
+  tab: ['home', 'discover', 'habits', 'time', 'friends'], taTab: ['artists', 'tracks', 'albums'], textSize: ['0.9', '1', '1.15', '1.32'],
   raceKind: ['artist', 'track', 'album'], raceMode: ['total', 'year', 'half'], recordsKind: ['artist', 'track']
 };
 const PREF_KEYS = ['range', 'year', 'sortBy', 'topKind', 'artist', 'artistSpan', 'slot', 'customFrom', 'customTo', 'timeView', ...Object.keys(PREF_VALUES)];

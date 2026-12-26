@@ -63,7 +63,7 @@ function wire() {
   document.getElementById('reimport-files').addEventListener('change', (e) => { closeDialog('data-panel'); handleImport(e.target.files); e.target.value = ''; });
 
   document.getElementById('btn-clear-data').addEventListener('click', async () => {
-    if (!confirm('Usunąć wczytaną historię z tej przeglądarki?')) return;
+    if (!await askRemove({ title: 'Usunąć historię z tego telefonu?', plays: state.exportRows.length, ...removalFacts('phone'), remove: 'Usuń z telefonu' })) return;
     try { await clearData(state.slot); } catch { /* ignoruj */ }
     closeDialog('data-panel');
     state.meta = null;
@@ -273,6 +273,9 @@ function wire() {
   wireRange();
   wireItem();
   wireCapsule();
+  wireTextSize();
+  wireHints();
+  wireConfirm();
   saveTokenOnBlur();
   wirePull();
   wireStatus();

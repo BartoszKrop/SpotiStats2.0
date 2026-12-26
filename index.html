@@ -14,8 +14,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
-    <link rel="stylesheet" href="./styles.css?v=61" />
-    <link rel="stylesheet" href="./features.css?v=61" />
+    <link rel="stylesheet" href="./styles.css?v=62" />
+    <link rel="stylesheet" href="./features.css?v=62" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -209,6 +209,8 @@
                 <button type="button" role="tab" data-tab="albums">Albumy</button>
               </div>
             </div>
+            <p class="coach coach--up hidden">Przełącz na utwory albo albumy</p>
+            <div class="coach coach--down hidden"><p>Dotknij kogoś z podium, żeby otworzyć kartę</p><button type="button" class="btn btn--primary btn--sm" id="coach-ok">Rozumiem</button></div>
             <div class="top-pane pane-artists">
               <div id="top-artists"></div>
               <div id="top-artists-more" class="more-wrap"></div>
@@ -566,11 +568,14 @@
             <button type="button" class="menu-act" data-logout><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>Zmień osobę</span></button>
           </div>
           <div class="set-list">
+            <div class="set-row set-row--size"><span id="text-size-label">Wielkość tekstu<small id="text-saved" role="status"></small></span>
+              <div class="seg" id="text-size" role="group" aria-labelledby="text-size-label"><button type="button" data-size="0.9" style="font-size:13px" aria-label="mały">A</button><button type="button" data-size="1" style="font-size:16px" aria-label="zwykły">A</button><button type="button" data-size="1.15" style="font-size:19px" aria-label="duży">A</button><button type="button" data-size="1.32" style="font-size:22px" aria-label="bardzo duży">A</button></div></div>
             <button type="button" class="set-row" data-edit-order><svg class="ico" aria-hidden="true"><use href="#i-reorder"/></svg><span>Układ sekcji<small>kolejność i ukrywanie</small></span></button>
             <button type="button" class="set-row" id="btn-player"><svg class="ico" aria-hidden="true"><use href="#i-speaker"/></svg><span>Połączenie ze Spotify<small>playlista, graj na urządzeniu</small></span></button>
             <label class="set-row" tabindex="0"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg><span>Nowy eksport<small>dołoży się bez dublowania</small></span>
               <input id="reimport-files" type="file" accept=".zip,.json,application/json,application/zip" multiple class="sr-only" tabindex="-1" /></label>
             <button type="button" class="set-row" id="btn-data"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg><span>Automat i kopia<small>stan danych i połączeń</small></span></button>
+            <button type="button" class="set-row" id="btn-hints"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span>Pokaż wskazówki ponownie<small>dwa podpisy na podium</small></span></button>
             <button type="button" class="set-row hidden" id="btn-lock"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span>Hasło<small>zapomnij je na tym urządzeniu</small></span></button>
           </div>
         </div>
@@ -712,6 +717,18 @@
       </div>
     </div>
 
+    <div id="confirm-dialog" class="sheet sheet--dialog sheet--sm hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="sheet__backdrop" data-dlg-close></div>
+      <div class="sheet__panel pd">
+        <div class="sheet__bar"><span class="sheet__title sheet__title--wrap" id="confirm-title"></span></div>
+        <div class="sheet__body pd-body panel" id="confirm-body"></div>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn--primary btn--wide" id="confirm-keep">Zostaw</button>
+          <button type="button" class="btn btn--ghost btn--wide confirm-remove" id="confirm-remove"></button>
+        </div>
+      </div>
+    </div>
+
     <!-- ─── WYSZUKIWARKA ─── -->
     <div id="search" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Szukaj w historii">
       <div class="sheet__backdrop" data-search-close></div>
@@ -787,49 +804,52 @@
     </div>
 
     <script src="./jszip.min.js"></script>
-    <script src="./analytics.js?v=61"></script>
-    <script src="./insights.js?v=61"></script>
-    <script src="./music.js?v=61"></script>
-    <script src="./charts.js?v=61"></script>
-    <script src="./art.js?v=61"></script>
-    <script src="./crypt.js?v=61"></script>
-    <script src="./cloud.js?v=61"></script>
-    <script src="./live.js?v=61"></script>
-    <script src="./player.js?v=61"></script>
-    <script src="./race.js?v=61"></script>
-    <script src="./days.js?v=61"></script>
-    <script src="./poster.js?v=61"></script>
-    <script src="./recap.js?v=61"></script>
-    <script src="./now.js?v=61"></script>
-    <script src="./days-ui.js?v=61"></script>
-    <script src="./music-ui.js?v=61"></script>
-    <script src="./top-ui.js?v=61"></script>
-    <script src="./search.js?v=61"></script>
+    <script src="./analytics.js?v=62"></script>
+    <script src="./insights.js?v=62"></script>
+    <script src="./music.js?v=62"></script>
+    <script src="./charts.js?v=62"></script>
+    <script src="./art.js?v=62"></script>
+    <script src="./crypt.js?v=62"></script>
+    <script src="./cloud.js?v=62"></script>
+    <script src="./live.js?v=62"></script>
+    <script src="./player.js?v=62"></script>
+    <script src="./race.js?v=62"></script>
+    <script src="./days.js?v=62"></script>
+    <script src="./poster.js?v=62"></script>
+    <script src="./recap.js?v=62"></script>
+    <script src="./now.js?v=62"></script>
+    <script src="./days-ui.js?v=62"></script>
+    <script src="./music-ui.js?v=62"></script>
+    <script src="./top-ui.js?v=62"></script>
+    <script src="./search.js?v=62"></script>
     <!-- Główna aplikacja: wspólny zasięg, core.js pierwszy, start.js ostatni -->
-    <script src="./app/core.js?v=61"></script>
-    <script src="./app/nav.js?v=61"></script>
-    <script src="./app/images.js?v=61"></script>
-    <script src="./app/accounts.js?v=61"></script>
-    <script src="./app/render.js?v=61"></script>
-    <script src="./app/motion.js?v=61"></script>
-    <script src="./app/home.js?v=61"></script>
-    <script src="./app/discover.js?v=61"></script>
-    <script src="./app/habits.js?v=61"></script>
-    <script src="./app/time.js?v=61"></script>
-    <script src="./app/friends.js?v=61"></script>
-    <script src="./app/sheet.js?v=61"></script>
-    <script src="./app/artist-card.js?v=61"></script>
-    <script src="./app/settings.js?v=61"></script>
-    <script src="./app/order.js?v=61"></script>
-    <script src="./app/range.js?v=61"></script>
-    <script src="./app/sync.js?v=61"></script>
-    <script src="./app/playback.js?v=61"></script>
-    <script src="./app/capsule.js?v=61"></script>
-    <script src="./app/summaries.js?v=61"></script>
-    <script src="./app/menu.js?v=61"></script>
-    <script src="./app/pull.js?v=61"></script>
-    <script src="./app/demo.js?v=61"></script>
-    <script src="./app/events.js?v=61"></script>
-    <script src="./app/start.js?v=61"></script>
+    <script src="./app/core.js?v=62"></script>
+    <script src="./app/nav.js?v=62"></script>
+    <script src="./app/images.js?v=62"></script>
+    <script src="./app/accounts.js?v=62"></script>
+    <script src="./app/render.js?v=62"></script>
+    <script src="./app/motion.js?v=62"></script>
+    <script src="./app/home.js?v=62"></script>
+    <script src="./app/discover.js?v=62"></script>
+    <script src="./app/habits.js?v=62"></script>
+    <script src="./app/time.js?v=62"></script>
+    <script src="./app/friends.js?v=62"></script>
+    <script src="./app/sheet.js?v=62"></script>
+    <script src="./app/artist-card.js?v=62"></script>
+    <script src="./app/settings.js?v=62"></script>
+    <script src="./app/order.js?v=62"></script>
+    <script src="./app/range.js?v=62"></script>
+    <script src="./app/sync.js?v=62"></script>
+    <script src="./app/playback.js?v=62"></script>
+    <script src="./app/capsule.js?v=62"></script>
+    <script src="./app/summaries.js?v=62"></script>
+    <script src="./app/menu.js?v=62"></script>
+    <script src="./app/confirm.js?v=62"></script>
+    <script src="./app/hints.js?v=62"></script>
+    <script src="./app/textsize.js?v=62"></script>
+    <script src="./app/pull.js?v=62"></script>
+    <script src="./app/demo.js?v=62"></script>
+    <script src="./app/events.js?v=62"></script>
+    <script src="./app/start.js?v=62"></script>
   </body>
 </html>

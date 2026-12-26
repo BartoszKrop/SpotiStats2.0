@@ -6,6 +6,7 @@
  *   node scripts/podglad.mjs --komputer            szeroki ekran
  *   node scripts/podglad.mjs --tylko home,karta    wybrane widoki (nazwy: VIEWS poniżej)
  *   node scripts/podglad.mjs --do /tmp/przed       inny katalog
+ *   node scripts/podglad.mjs --szer 360 --tekst 1.32   wąski telefon i duży tekst
  *
  * Obok każdego zrzutu zapisuje HTML widoku. Zegar jest stały, więc po porządkach w kodzie
  * `diff -r /tmp/przed /tmp/po --exclude='*.png'` pokazuje, czy coś się zmieniło.
@@ -24,18 +25,21 @@ const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null
 const OUT = opt('--do') || '/tmp/podglad';
 const ONLY = opt('--tylko') && opt('--tylko').split(',');
 const DESKTOP = args.includes('--komputer');
+const WIDTH = Number(opt('--szer')) || 390;
+const SIZE = opt('--tekst'); // wielkość tekstu, np. 1.32
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 const click = (page, sel) => page.evaluate((s) => document.querySelector(s).click(), sel);
 const tab = (id) => (page) => page.evaluate((t) => document.querySelector(`[data-go="${t}"]`).click(), id);
 /** Nazwa widoku -> jak do niego dojść ze świeżo otwartej strony. */
 const VIEWS = {
-  pusty: null,
+  pusty: null, // ekran pierwszego wejścia (bez danych przykładowych)
+  usun: async (page) => { await page.evaluate(() => { state.exportRows = state.rows; document.getElementById('btn-clear-data').click(); }); },
   jak: async (page) => { await tab('habits')(page); await page.evaluate(() => drawUpTo('sec-trips')); await click(page, '[data-how=wyjazdy]'); },
   szacowane: async (page) => { await page.evaluate(() => { const n = state.rows.length; state.rows.slice(n - 120).forEach((r) => { r.est = 1; }); render(); }); },
   miejsca: async (page) => { await tab('time')(page); await click(page, '#time-view [data-view=places]'); },
   sesje: async (page) => { await page.evaluate(() => drawUpTo('sec-recent')); await click(page, '#recent-list summary'); await page.evaluate(() => document.getElementById('sec-recent').scrollIntoView()); },
-  wyjazdy: async (page) => { await tab('habits')(page); await page.waitForTimeout(200); await page.evaluate(() => { drawUpTo('sec-trips'); document.getElementById('sec-trips').scrollIntoView(); }); }, // ekran pierwszego wejścia (bez danych przykładowych)
+  wyjazdy: async (page) => { await tab('habits')(page); await page.waitForTimeout(200); await page.evaluate(() => { drawUpTo('sec-trips'); document.getElementById('sec-trips').scrollIntoView(); }); },
   home: tab('home'),
   discover: tab('discover'),
   habits: tab('habits'),
@@ -108,7 +112,7 @@ const browser = await chromium.launch();
 const problems = [];
 async function shoot([name, go]) {
   const context = await browser.newContext({
-    viewport: DESKTOP ? { width: 1280, height: 900 } : { width: 390, height: 844 }, isMobile: !DESKTOP, hasTouch: !DESKTOP,
+    viewport: DESKTOP ? { width: 1280, height: 900 } : { width: WIDTH, height: 844 }, isMobile: !DESKTOP, hasTouch: !DESKTOP,
     serviceWorkers: 'block', reducedMotion: 'reduce', locale: 'pl-PL', timezoneId: 'Europe/Warsaw'
   });
   await context.route('**/*', (r) => {
@@ -128,6 +132,7 @@ async function shoot([name, go]) {
       Math.random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647); // te same id wykresów za każdym razem
     });
     await page.goto(base);
+    if (SIZE) await page.evaluate((v) => { state.textSize = v; applyTextSize(); }, SIZE);
     await page.waitForTimeout(400);
     if (go) {
       await click(page, '#btn-load-demo');
@@ -138,6 +143,14 @@ async function shoot([name, go]) {
     // Sekcje rysują się, gdy zbliżają się do ekranu — przed zrzutem przewijamy całą stronę.
     for (let y = 0; y < await page.evaluate(() => document.body.scrollHeight); y += 600) { await page.evaluate((v) => window.scrollTo(0, v), y); await page.waitForTimeout(40); }
     await page.evaluate(() => window.scrollTo(0, 0));
+    // Nic nie może wystawać poza ekran w poziomie (poza własnymi przewijanymi paskami).
+    const wide = await page.evaluate(() => [...document.querySelectorAll('#state-data *, .sheet.is-open *')].filter((el) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || r.right <= innerWidth + 1) return false;
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)) return false;
+      return true;
+    }).slice(0, 3).map((el) => `${el.tagName}.${el.className}`));
+    if (wide.length && !DESKTOP) problems.push(`${name}: wystaje poza ekran: ${wide.join(' | ')}`);
     await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
     await writeFile(join(OUT, `${name}.html`), (await page.evaluate(() => { document.querySelectorAll('script').forEach((x) => x.remove()); return document.body.outerHTML; })).replace(/></g, '>\n<').replaceAll(base, '/'));
   } catch (e) { problems.push(`${name}: ${e.message.split('\n')[0]}`); }

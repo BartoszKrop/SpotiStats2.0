@@ -5,7 +5,7 @@
 'use strict';
 
 // ─── OKNA NA WIERZCHU
-const DIALOGS = ['menu-dialog', 'player-panel', 'cloud-panel', 'data-panel', 'share-panel', 'capsule-panel', 'shared-panel', 'recaps-panel', 'how-panel', 'range-dialog', 'order-dialog', 'profile-dialog'];
+const DIALOGS = ['menu-dialog', 'player-panel', 'cloud-panel', 'data-panel', 'share-panel', 'capsule-panel', 'shared-panel', 'recaps-panel', 'how-panel', 'confirm-dialog', 'range-dialog', 'order-dialog', 'profile-dialog'];
 const dialogOpen = (id) => document.getElementById(id).classList.contains('is-open');
 /** Każde okno to wpis na stosie widoków (nav.js), więc „wstecz” zamyka okno, a nie apkę. */
 function openDialog(id) {
@@ -26,6 +26,7 @@ function openDialog(id) {
 function hideDialog(id, back) {
   const dlg = document.getElementById(id);
   dlg._view = null;
+  if (id === 'confirm-dialog') answerConfirm(false); // zamknięte bez „Usuń”
   dlg.classList.remove('is-open');
   if (!DIALOGS.some(dialogOpen)) document.body.classList.remove('dialog-open');
   dlg._closeTimer = setTimeout(() => dlg.classList.add('hidden'), reduceMotion() ? 0 : 200);
@@ -94,7 +95,7 @@ async function cloudSend() {
 async function cloudRemove() {
   const token = getToken() || document.getElementById('cloud-token').value.trim();
   if (!token) { setCloudMsg('Wklej token z GitHuba, żeby usunąć eksport.', true); return; }
-  if (!confirm('Usunąć eksport tego konta z GitHuba? (Wgrane w przeglądarce zostaje.)')) return;
+  if (!await askRemove({ title: 'Usunąć kopię z GitHuba?', plays: (accountOf(state.slot).export || {}).rows || state.exportRows.length, ...removalFacts('cloud'), remove: 'Usuń z GitHuba' })) return;
   state.cloudBusy = true;
   try {
     await window.SpotiCloud.remove({ token, repo: cloudRepo(), slot: state.slot, key: dataKey() });
