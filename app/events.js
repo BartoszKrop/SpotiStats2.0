@@ -112,25 +112,6 @@ function wire() {
     savePrefs();
     render();
   });
-  document.getElementById('top-mode').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-mode]');
-    if (!b || b.dataset.mode === state.topMode) return;
-    state.topMode = b.dataset.mode;
-    savePrefs();
-    redrawTrend();
-  });
-  document.getElementById('top-smooth').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-smooth]');
-    if (!b || b.dataset.smooth === state.topSmooth) return;
-    state.topSmooth = b.dataset.smooth;
-    savePrefs();
-    redrawTrend();
-  });
-  document.getElementById('top-window').addEventListener('input', (e) => {
-    state.topWindow = Number(e.target.value);
-    savePrefs();
-    redrawTrend();
-  });
   document.getElementById('time-view').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-view]');
     if (!b || b.dataset.view === state.timeView) return;
@@ -139,12 +120,6 @@ function wire() {
     const { from, to } = currentBounds();
     renderTime(sliceOf(state.rows, from, to), from, to);
   });
-  const gear = document.getElementById('trend-gear');
-  const pop = document.getElementById('trend-settings');
-  const setPop = (open) => { pop.classList.toggle('hidden', !open); gear.setAttribute('aria-expanded', String(open)); };
-  gear.addEventListener('click', (e) => { e.stopPropagation(); setPop(pop.classList.contains('hidden')); });
-  document.addEventListener('click', (e) => { if (!pop.classList.contains('hidden') && !pop.contains(e.target)) setPop(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setPop(false); });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('[data-open-days]')) return;
     goTab('habits');
@@ -156,15 +131,8 @@ function wire() {
     const b = e.target.closest('button[data-more-recent]');
     if (!b) return;
     const less = b.dataset.moreRecent === 'less';
-    const shown = document.querySelectorAll('#recent-list li').length;
-    state.recentCount = less ? 0 : shown < 10 ? 10 : shown + 25;
+    state.recentCount = less ? 0 : (state.recentCount || (isPhone() ? 3 : 8)) + 10;
     resizeList(document.getElementById('sec-recent'), renderRecent, less);
-  });
-  document.getElementById('top-unit').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b || b.disabled) return;
-    state.topUnit = b.dataset.unit;
-    render();
   });
   document.getElementById('top-legend').addEventListener('click', (e) => {
     const b = e.target.closest('.legend-item');
@@ -305,6 +273,7 @@ function wire() {
   wireRange();
   wireItem();
   wireCapsule();
+  wirePull();
   wireStatus();
   wireSummaries();
   wireShare();

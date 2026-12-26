@@ -40,6 +40,7 @@ Nigdy nie otwieraj `jszip.min.js`. `styles.css`, `index.html` i `analytics.js` s
 | `app/capsule.js` | „Kapsuła czasu” i „Wspólna playlista” |
 | `app/summaries.js` | kafel podsumowania na Przeglądzie i ekran „Twoje podsumowania” |
 | `app/menu.js` | okno menu „⋯” i „Stan danych” |
+| `app/pull.js` | „Pociągnij, żeby odświeżyć” |
 | `app/demo.js` | dane przykładowe |
 | `app/events.js` | `wire()`: podpięcie przełączników i kliknięć |
 | `app/start.js` | hasło, `init()`, service worker (musi być ostatni) |

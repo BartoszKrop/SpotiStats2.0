@@ -51,3 +51,12 @@ test('wspólne pole: podobny udział w środku, reszta po stronie tego, kto słu
   const v = M.venn(a, b);
   assert.deepEqual([v.a, v.both, v.b].map((l) => l.map((x) => x.name)), [['Mój'], ['Wspólny'], ['Jej']]);
 });
+
+test('recentSessions: od najnowszej, a pojedyncze odsłuchy obok siebie w jednej grupie', () => {
+  const at = (min) => ({ t: 1e12 + min * 60_000, artist: 'A', track: `t${min}`, album: '', ms: 60_000 });
+  const rows = [at(0), at(100), at(200), at(202), at(204)];
+  const r = M.recentSessions(rows, { limit: 5 });
+  assert.deepEqual(r.groups.map((g) => [g.plays.length, g.single]), [[3, false], [2, true]]);
+  assert.equal(r.more, false);
+  assert.equal(M.recentSessions(rows, { limit: 1 }).more, true);
+});

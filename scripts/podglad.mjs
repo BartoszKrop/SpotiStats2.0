@@ -30,7 +30,10 @@ const click = (page, sel) => page.evaluate((s) => document.querySelector(s).clic
 const tab = (id) => (page) => page.evaluate((t) => document.querySelector(`[data-go="${t}"]`).click(), id);
 /** Nazwa widoku -> jak do niego dojść ze świeżo otwartej strony. */
 const VIEWS = {
-  pusty: null, // ekran pierwszego wejścia (bez danych przykładowych)
+  pusty: null,
+  miejsca: async (page) => { await tab('time')(page); await click(page, '#time-view [data-view=places]'); },
+  sesje: async (page) => { await page.evaluate(() => drawUpTo('sec-recent')); await click(page, '#recent-list summary'); await page.evaluate(() => document.getElementById('sec-recent').scrollIntoView()); },
+  wyjazdy: async (page) => { await tab('habits')(page); await page.waitForTimeout(200); await page.evaluate(() => { drawUpTo('sec-trips'); document.getElementById('sec-trips').scrollIntoView(); }); }, // ekran pierwszego wejścia (bez danych przykładowych)
   home: tab('home'),
   discover: tab('discover'),
   habits: tab('habits'),

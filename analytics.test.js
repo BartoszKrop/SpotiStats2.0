@@ -467,3 +467,14 @@ test('raceFrames: ostatnia klatka zgadza się z topką całej historii, okno roc
   assert.deepEqual(A.raceFrames(twin, { kind: 'album' }).artists, []); // bez nazwy albumu
   assert.deepEqual(A.raceFrames([]), { times: [], artists: [] });
 });
+
+test('wersje utworu: remaster, goście i edycja radiowa to jeden utwór; koncert, akustyk i remiks osobno', () => {
+  const same = ['Hit', 'Hit - Remastered 2011', 'Hit (2011 Remaster)', 'Hit (feat. Ktoś)', 'Hit - Radio Edit'];
+  const other = ['Hit - Live', 'Hit (Acoustic)', 'Hit - Ktoś Remix'];
+  const rows = [...same, ...other].map((track, i) => ({ t: 1e12 + i * 2e5, artist: 'A', track, album: '', uri: '', ms: 60_000 }));
+  const top = A.top(rows, 'track', { sortBy: 'plays', limit: 0 });
+  assert.equal(top.length, 4);
+  assert.equal(top[0].plays, 5);
+  assert.equal(top[0].name, 'Hit');
+  assert.equal(top[0].titles.size, 5);
+});

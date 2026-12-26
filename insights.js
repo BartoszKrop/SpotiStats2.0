@@ -8,7 +8,7 @@
 
   const A = root.SpotiAnalytics || (typeof require === 'function' ? require('./analytics.js') : null);
   const DAY_MS = 86_400_000;
-  const { MIN_STREAM_MS, trackKey } = A;
+  const { MIN_STREAM_MS, trackKey, baseTitle } = A;
   const isPlay = (r) => r.ms >= MIN_STREAM_MS;
   const median = (list) => {
     if (!list.length) return null;
@@ -268,7 +268,7 @@
       const plays = c.rows.filter(isPlay).length;
       if (days.size < minDays || plays < minPlays) continue;
       list.push({
-        cc: c.cc, from: c.from, to: c.to, plays, ms: c.rows.reduce((a, r) => a + r.ms, 0),
+        cc: c.cc, from: c.from, to: c.to, plays, days: days.size, spanDays: Math.round((A.bucketStart(c.to, 'day') - A.bucketStart(c.from, 'day')) / DAY_MS) + 1, ms: c.rows.reduce((a, r) => a + r.ms, 0),
         artist: A.top(c.rows, 'artist', { limit: 1 })[0], tracks: A.top(c.rows, 'track', { sortBy: 'plays', limit: 5 })
       });
     }
@@ -410,15 +410,6 @@
   }
 
   // ─── BIAŁE PLAMY
-
-  /** Tytuł bez wersji, gości i znaków: „Hit (feat. X) - Remastered 2011” = „hit”. */
-  function baseTitle(s) {
-    const cut = String(s || '').replace(/\s*[([](?:feat|ft|with|prod|remaster|deluxe|bonus|explicit|radio edit|album version)[^)\]]*[)\]]/gi, '')
-      .replace(/\s+-\s+(?:remaster\w*|\d{4} remaster\w*|bonus|deluxe|radio edit|single version|album version|explicit|feat|ft)\b.*$/i, '')
-      .replace(/\s+(?:feat|ft)\.?\s.*$/i, '');
-    const norm = (x) => x.toLowerCase().replace(/ł/g, 'l').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-    return norm(cut) || norm(String(s || ''));
-  }
 
   /** Albumy warte sprawdzenia: ulubione (wg czasu), z których znasz co najmniej `minTracks` utworów. */
   function favouriteAlbums(rows, opts) {

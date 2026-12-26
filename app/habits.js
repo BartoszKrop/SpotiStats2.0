@@ -56,9 +56,10 @@ function renderAlbums(slice) {
 }
 
 // ─── ŚCIEŻKI DŹWIĘKOWE WYJAZDÓW
-const flagOf = (cc) => String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0)));
+/** Kod kraju w ramce zamiast emoji; kolor z kodu, więc ten sam kraj zawsze wygląda tak samo. */
+const flagOf = (cc) => `<svg class="flag" viewBox="0 0 32 22" aria-hidden="true" style="--h:${hueOf(cc)}"><rect width="32" height="22" rx="4"/><text x="16" y="15.5">${esc(cc)}</text></svg>`;
 const tripsCache = new WeakMap();
-const REUPLOAD = `<div class="habits-empty"><p><b>Wgraj ponownie pełny eksport ze Spotify.</b> Obecny zapis nie zawiera krajów. Odsłuchy się nie zdublują, dojdą tylko brakujące informacje. Potem wybierz „Zapisz na GitHubie” w menu ⋯ → Dane i konto, żeby były na każdym urządzeniu.</p>
+const REUPLOAD = `<div class="habits-empty"><p><b>Wgraj ponownie pełny eksport ze Spotify.</b> Obecny zapis nie zawiera krajów. Odsłuchy się nie zdublują, dojdą tylko brakujące informacje. Potem w menu ⋯ → Automat i kopia zapisz kopię na GitHubie, żeby były na każdym urządzeniu.</p>
     <label for="reimport-files" class="btn btn--primary btn--sm">Wybierz plik eksportu</label></div>`;
 function renderTrips() {
   const el = document.getElementById('trips-body');
@@ -69,10 +70,16 @@ function renderTrips() {
   if (!t.known) { el.innerHTML = REUPLOAD; return; }
   if (!t.list.length) { el.innerHTML = '<p class="no-data">Nie widać żadnego wyjazdu za granicę z muzyką.</p>'; return; }
   const open = new Set([...el.querySelectorAll('details[open]')].map((d) => d.dataset.trip));
-  el.innerHTML = `<div class="folds">${t.list.slice(0, listLimit('trips')).map((x) => `<details class="fold" data-trip="${x.from}"${open.has(String(x.from)) ? ' open' : ''}><summary><span class="fold-flag" aria-hidden="true">${flagOf(x.cc)}</span>
-        <span class="track-text"><span class="track-name">${esc(countryName(x.cc))}</span><span class="track-sub">${fmtSpan(x.from, x.to + 1)}</span></span>
+  const shown = t.list.slice(0, listLimit('trips'));
+  const years = [...new Set(shown.map((x) => new Date(x.from).getFullYear()))];
+  const byArtist = new Map();
+  for (const x of t.list) byArtist.set(x.artist.name, (byArtist.get(x.artist.name) || 0) + x.artist.ms);
+  const total = t.list.reduce((a, x) => a + x.spanDays, 0);
+  el.innerHTML = `<div class="axis">${years.map((y) => `<h3 class="axis__year">${y}</h3>${shown.filter((x) => new Date(x.from).getFullYear() === y).map((x) => `<details class="fold axis__trip" data-trip="${x.from}"${open.has(String(x.from)) ? ' open' : ''}><summary>${flagOf(x.cc)}
+        <span class="track-text"><span class="track-name">${esc(countryName(x.cc))}</span><span class="track-sub">${plDays(x.spanDays)} · ${fmtSpan(x.from, x.to + 1)}</span></span>
         <span class="fold-val"><b>${esc(x.artist.name)}</b><small>${nf.format(minutes(x.ms))} min muzyki</small></span></summary>
-        <ol class="tracklist">${x.tracks.map((it, i) => pickedTrackRow(it, i, esc(it.artist), `${nf.format(it.plays)} odtw.`)).join('')}</ol></details>`).join('')}</div>${moreButtons('trips', t.list.length)}`;
+        <ol class="tracklist">${x.tracks.map((it, i) => pickedTrackRow(it, i, esc(it.artist), `${nf.format(it.plays)} odtw.`)).join('')}</ol></details>`).join('')}`).join('')}</div>${moreButtons('trips', t.list.length)}
+    <dl class="stats stats--2">${stat('Dni za granicą', nf.format(total), `wyjazdy: ${nf.format(t.list.length)}`)}${stat('Grał najczęściej', esc([...byArtist].sort((a, b) => b[1] - a[1])[0][0]), 'na wyjazdach')}</dl>`;
 }
 
 // ─── PRZEWIJANIE, URZĄDZENIA, KRAJE

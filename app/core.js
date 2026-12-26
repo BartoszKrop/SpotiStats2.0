@@ -39,7 +39,6 @@ const state = {
   year: null,
   sortBy: 'ms',
   topKind: 'artist',
-  topUnit: null, // null = automatycznie
   visible: new Map(), // key -> kolor (dla wykresu top 10)
   visibleFor: '',
   artist: '',
@@ -60,13 +59,11 @@ const state = {
   playerBusy: false,
   playerWho: null, // { display_name } konta zalogowanego do odtwarzania
   playerDevices: null, // z /me/player/devices, null = jeszcze nie pobrano
-  topSmooth: 'avg',
-  topWindow: null,
+  addedSince: 0, // czas ostatniego odsłuchu sprzed pociągnięcia: nowsze wiersze się animują
   recentCount: 0, // 0 = tyle, ile na start (telefon 3, komputer 10)
   timeView: 'trend', // zakładka „W czasie”: 'trend' = ranking, 'compare' = dwa okresy
   raceMode: 'total', // Wyścig: 'total' = od początku, 'year' i 'half' = z ostatnich 12 i 6 miesięcy
   raceKind: 'artist', // kto się ściga: 'artist', 'track' albo 'album'
-  topMode: 'ms', // Ranking w czasie: 'ms' = minuty, 'rank' = pozycja w rankingu
   compare: [], // dodatkowi wykonawcy na wykresie w karcie wykonawcy
   compareHidden: new Set(), // null = automatycznie (tygodnie do roku, dłużej miesiące)
   slot: 1,
@@ -88,7 +85,7 @@ const PREF_VALUES = {
   tab: ['home', 'discover', 'habits', 'time', 'friends'], taTab: ['artists', 'tracks', 'albums'],
   raceKind: ['artist', 'track', 'album'], raceMode: ['total', 'year', 'half'], recordsKind: ['artist', 'track']
 };
-const PREF_KEYS = ['range', 'year', 'sortBy', 'topKind', 'artist', 'artistSpan', 'slot', 'topMode', 'customFrom', 'customTo', 'timeView', ...Object.keys(PREF_VALUES)];
+const PREF_KEYS = ['range', 'year', 'sortBy', 'topKind', 'artist', 'artistSpan', 'slot', 'customFrom', 'customTo', 'timeView', ...Object.keys(PREF_VALUES)];
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');

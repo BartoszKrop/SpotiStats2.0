@@ -199,7 +199,7 @@
 
           <section id="sec-top" class="section card" data-tab="artists">
             <div class="section-head">
-              <div class="title-help"><h2 class="section-title">Top</h2><button type="button" id="top-help" class="help-btn" aria-label="Co tu widać?" aria-expanded="false" aria-controls="top-tip">?</button></div>
+              <div class="title-help"><h2 class="section-title">Kogo słuchasz najwięcej?</h2><button type="button" id="top-help" class="help-btn" aria-label="Co tu widać?" aria-expanded="false" aria-controls="top-tip">?</button></div>
               <div id="top-tip" class="help-tip hidden" role="note"></div>
               <div class="seg" id="ta-tabs" role="tablist" aria-label="Wykonawcy, utwory czy albumy">
                 <button type="button" role="tab" data-tab="artists">Wykonawcy</button>
@@ -221,7 +221,7 @@
 
           <section id="sec-records" class="section card">
             <div class="section-head">
-              <h2 class="section-title">Na szczycie</h2>
+              <h2 class="section-title">Kto najdłużej był numerem 1?</h2>
               <div class="card-controls">
                 <div class="seg" id="records-kind" role="group" aria-label="Co pokazać">
                   <button type="button" data-kind="artist">Wykonawcy</button>
@@ -275,20 +275,20 @@
           </section>
 
           <section id="sec-kept" class="section card">
-            <div class="section-head"><h2 class="section-title">Co zostało z odkryć</h2><span class="section-hint">Cała historia</span></div>
+            <div class="section-head"><h2 class="section-title">Kto z nowych został z Tobą?</h2><span class="section-hint">Cała historia</span></div>
             <div id="kept-body"></div>
             <details class="hint how"><summary>Jak to liczymy?</summary><p>Odkrycie to wykonawca z co najmniej 3 odtworzeniami w pierwszych 3 miesiącach. Został, jeśli po tych 3 miesiącach leciał jeszcze w co najmniej 2 różne dni. Rok to rok odkrycia.</p></details>
           </section>
 
           <section id="sec-gaps" class="section card">
-            <div class="section-head"><h2 class="section-title">Białe plamy</h2><span class="section-hint">Cała historia</span></div>
+            <div class="section-head"><h2 class="section-title">Czego nie znasz z ulubionych płyt?</h2><span class="section-hint">Cała historia</span></div>
             <p class="duo-lead">Utwory z ulubionych albumów, których nie ma w Twojej historii.</p>
             <div id="gaps-body"></div>
             <details class="hint how"><summary>Skąd to wiemy?</summary><p>Pełną listę utworów podaje Deezer (dostaje tylko nazwę wykonawcy i albumu). Sprawdzamy 15 albumów, których słuchasz najdłużej i znasz z nich co najmniej 4 utwory. Ten sam utwór z singla albo innego wydania liczy się jako znany, ale nietypowe wersje tytułów mogą się czasem nie zgadzać.</p></details>
           </section>
 
           <section id="sec-obsess" class="section card">
-            <div class="section-head"><h2 class="section-title">Obsesje i zapomniane hity</h2><button type="button" class="btn btn--quiet btn--sm" data-open-capsule><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Kapsuła czasu</button></div>
+            <div class="section-head"><h2 class="section-title">Co grało w kółko?</h2><button type="button" class="btn btn--quiet btn--sm" data-open-capsule><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Kapsuła czasu</button></div>
             <p id="obsess-life" class="when-type hidden"></p>
             <div class="duo">
               <div>
@@ -331,18 +331,18 @@
           </section>
 
           <section id="sec-habits" class="section card">
-            <div class="section-head"><h2 class="section-title">Przewijanie i urządzenia</h2></div>
+            <div class="section-head"><h2 class="section-title">Co przewijasz?</h2></div>
             <div id="habits-body"></div>
           </section>
 
           <section id="sec-albums" class="section card">
-            <div class="section-head"><h2 class="section-title">Album: całość czy single</h2></div>
+            <div class="section-head"><h2 class="section-title">Słuchasz płyt w całości?</h2></div>
             <div id="albums-body"></div>
             <details class="hint how"><summary>Jak to liczymy?</summary><p>Album słuchany w całości to taki, którego co najmniej 40% czasu poleciało ciągiem: minimum 4 różne utwory i 60% tych, które z niego znasz, bez przerwy dłuższej niż pół godziny. „Dla dwóch utworów” znaczy, że dwa najczęstsze to co najmniej 65% odtworzeń. Liczą się albumy z co najmniej 12 odtworzeniami i 4 znanymi utworami w wybranym okresie.</p></details>
           </section>
 
           <section id="sec-trips" class="section card">
-            <div class="section-head"><h2 class="section-title">Ścieżki dźwiękowe wyjazdów</h2><span class="section-hint">Cała historia</span></div>
+            <div class="section-head"><h2 class="section-title">Co grało na wyjazdach?</h2><span class="section-hint">Cała historia</span></div>
             <div id="trips-body"></div>
             <details class="hint how"><summary>Jak to liczymy?</summary><p>Eksport zapisuje kraj połączenia. Wyjazd to co najmniej 2 dni i 8 odtworzeń w innym kraju niż ten, w którym w danym roku słuchasz najwięcej. VPN może udawać podróż. Automat nie zna kraju, więc najnowsze wyjazdy pojawią się po dodaniu nowego eksportu.</p></details>
           </section>
@@ -393,37 +393,15 @@
           <section id="sec-time" class="section card" data-view="trend">
             <div class="seg seg--wide" id="time-view" role="group" aria-label="Co pokazać">
               <button type="button" data-view="trend">Ranking</button>
+              <button type="button" data-view="places">Miejsca</button>
               <button type="button" data-view="compare">Dwa okresy</button>
             </div>
             <div id="sec-trend" class="time-pane">
               <div class="section-head">
-                <span id="trend-summary" class="section-hint"></span>
-                <button type="button" id="trend-gear" class="gear-btn" aria-haspopup="true" aria-expanded="false" aria-label="Ustawienia wykresu" title="Ustawienia wykresu"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></button>
-                  <div id="trend-settings" class="popover hidden" role="group" aria-label="Ustawienia wykresu">
-                    <div class="pop-row"><span class="pop-label">Wykres</span>
-                      <div class="seg" id="top-mode" role="group" aria-label="Co na wykresie">
-                        <button type="button" data-mode="ms">Minuty</button>
-                        <button type="button" data-mode="rank">Pozycja</button>
-                      </div></div>
-                    <div class="pop-row"><span class="pop-label">Co</span>
-                      <div class="seg" id="top-kind" role="group" aria-label="Co pokazać">
-                        <button type="button" data-kind="artist">Wykonawcy</button>
-                        <button type="button" data-kind="track">Utwory</button>
-                      </div></div>
-                    <div class="pop-row"><span class="pop-label">Okres</span>
-                      <div class="seg" id="top-unit" role="group" aria-label="Agregacja">
-                        <button type="button" data-unit="day">Dni</button>
-                        <button type="button" data-unit="week">Tygodnie</button>
-                        <button type="button" data-unit="month">Miesiące</button>
-                      </div></div>
-                    <div class="pop-row"><span class="pop-label">Wartości</span>
-                      <div class="seg" id="top-smooth" role="group" aria-label="Wygładzanie">
-                        <button type="button" data-smooth="avg">Średnia ruchoma</button>
-                        <button type="button" data-smooth="exact">Dokładnie</button>
-                      </div></div>
-                    <div class="pop-row" id="top-window-row"><span class="pop-label">Okno</span>
-                      <input type="range" id="top-window" min="2" max="12" step="1" aria-label="Długość okna średniej">
-                      <output id="top-window-out" for="top-window"></output></div>
+                <h2 class="section-title">Jak zmieniała się topka?</h2>
+                <div class="seg" id="top-kind" role="group" aria-label="Co pokazać">
+                  <button type="button" data-kind="artist">Wykonawcy</button>
+                  <button type="button" data-kind="track">Utwory</button>
                 </div>
               </div>
               <div id="top-legend" class="legend" aria-label="Legenda — kliknij, by pokazać lub ukryć"></div>
@@ -470,7 +448,16 @@
     </div>
 
     <!-- ─── DOLNE MENU (telefon) ─── -->
+    <div id="mini-player" class="mini" role="region" aria-label="Odtwarzany fragment">
+      <span id="mini-cover"></span>
+      <span class="mini__text"><b id="mini-title"></b><small>fragment 30 s z Deezera</small></span>
+      <a id="mini-full" class="btn btn--quiet btn--sm" href="https://open.spotify.com/" target="_blank" rel="noopener">Cały w Spotify</a>
+      <button type="button" class="icon-btn" id="mini-stop" title="Zatrzymaj"><svg class="ico" aria-hidden="true"><use href="#i-pause"/></svg><span class="sr-only">Zatrzymaj</span></button>
+      <span class="mini__bar"><span id="mini-progress"></span></span>
+    </div>
+    <div id="pull" class="pull" role="status" aria-live="polite"></div>
     <nav id="tabbar" class="tabbar" aria-label="Zakładki">
+      <span class="tab-ind" aria-hidden="true"></span>
       <button type="button" class="tab-btn" data-go="home"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span>Przegląd</span></button>
       <button type="button" class="tab-btn" data-go="discover"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span>Odkrycia</span></button>
       <button type="button" class="tab-btn" data-go="habits"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>Nawyki</span></button>
@@ -833,6 +820,7 @@
     <script src="./app/capsule.js?v=61"></script>
     <script src="./app/summaries.js?v=61"></script>
     <script src="./app/menu.js?v=61"></script>
+    <script src="./app/pull.js?v=61"></script>
     <script src="./app/demo.js?v=61"></script>
     <script src="./app/events.js?v=61"></script>
     <script src="./app/start.js?v=61"></script>

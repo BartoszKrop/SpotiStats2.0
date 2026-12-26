@@ -29,6 +29,7 @@ function recombine() {
 }
 
 function render(scrollTo) {
+  markTab();
   const has = state.rows.length > 0;
   // Zanim dojdą dane z GitHuba, pokazujemy ładowanie — a nie ekran „wgraj plik”, który by tylko mignął.
   const loading = !has && (state.booting || state.cloudLoading === state.slot);
@@ -186,15 +187,19 @@ function renderTabShell() {
   document.getElementById('tab-empty').classList.toggle('hidden', tab.secs.some((id) => !off.has(id)));
 }
 const tabScroll = {};
+/** Kreska w dolnym menu pod otwartą zakładką. */
+const markTab = () => document.getElementById('tabbar').style.setProperty('--tab', Math.max(0, Object.keys(TABS).indexOf(state.tab)));
 function goTab(id) {
   if (!TABS[id]) return;
   if (id === state.tab) { window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return; }
   tabScroll[state.tab] = window.scrollY;
+  const ids = Object.keys(TABS), dir = Math.sign(ids.indexOf(id) - ids.indexOf(state.tab));
   state.tab = id;
   savePrefs();
   render(tabScroll[id] || 0);
   const box = document.getElementById('state-data');
   box.classList.remove('tab-in');
+  box.style.setProperty('--dx', `${dir * 36}px`);
   void box.offsetWidth;
   box.classList.add('tab-in');
   window.scrollTo({ top: tabScroll[id] || 0, behavior: 'instant' });
@@ -242,13 +247,26 @@ function resizeList(section, rerender, collapse) {
 }
 
 /** Lista w stylu tracklisty: numer, okładka, tytuł + wykonawca, wartość. */
+const versionNote = (it) => (it.titles ? ` · ${it.titles.size} ${plural(it.titles.size, 'wersja', 'wersje', 'wersji')}` : '');
+/** Karta utworu: ile z sumy przypada na każdy zapis tytułu. */
+function versionsHtml(rows) {
+  const by = new Map();
+  for (const r of rows) {
+    const k = r.track.toLowerCase();
+    const e = by.get(k) || by.set(k, { name: r.track, plays: 0, ms: 0 }).get(k);
+    e.ms += r.ms;
+    if (r.ms >= A.MIN_STREAM_MS) e.plays++;
+  }
+  if (by.size < 2) return '';
+  return `<div class="versions"><h4 class="sub-title">Wersje</h4><ul>${[...by.values()].sort((a, b) => b.ms - a.ms).map((v) => `<li><span>${esc(v.name)}</span><span>${nf.format(v.plays)} odtw. · ${nf.format(minutes(v.ms))} min</span></li>`).join('')}</ul></div>`;
+}
 function trackList(items, kind, prev, subOf = (it) => it.artist) {
   if (!items.length) return '<p class="no-data">Brak odsłuchów w tym zakresie.</p>';
   return `<ol class="tracklist">${items.map((it, i) => {
     return `<li class="track-row" data-artist="${esc(it.artist)}" data-item="${kind}" data-key="${encodeURIComponent(it.key)}" tabindex="0" role="button" title="Szczegóły: ${esc(it.name)}">
         <span class="track-rank">${i + 1}${delta(prev, it, i)}</span>
         ${coverAvatar(kind === 'album' ? it.name : `${it.name} ${it.artist}`, it.artist, kind === 'album' ? it.name : it.album, 'avatar--cover', kind === 'album' ? '' : it.name)}
-        <span class="track-text"><span class="track-name">${esc(it.name)}</span><span class="track-sub">${esc(subOf(it))}</span></span>
+        <span class="track-text"><span class="track-name">${esc(it.name)}</span><span class="track-sub">${esc(subOf(it))}${versionNote(it)}</span></span>
         <span class="track-val" title="${otherValueOf(it)}">${valueOf(it)}</span>
         ${listenLink(kind, { name: it.name, artist: it.artist, album: it.album, uri: it.uri })}
       </li>`;

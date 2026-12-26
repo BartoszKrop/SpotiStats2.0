@@ -154,7 +154,43 @@
     return { a: cut(onlyA, 2), both: cut(both, 3), b: cut(onlyB, 2) };
   }
 
-  const API = { venn, genreName, genres, decades, sessions, albumKey };
+  /**
+   * Ostatnie sesje od najnowszej (przerwa gapMin). Pojedyncze odsłuchy obok siebie łączy w jedną grupę (single).
+   * Zwraca { groups: [{ from, to, plays: [wiersze od najnowszego], single, artist }], more }.
+   */
+  function recentSessions(rows, { gapMin = 20, limit = 5 } = {}) {
+    const groups = [];
+    let s = [], start = 0;
+    const close = () => {
+      if (!s.length) return;
+      const single = s.length === 1, last = groups[groups.length - 1];
+      if (single && last && last.single) { last.plays.push(s[0]); last.from = start; }
+      else groups.push({ from: start, to: s[0].t, plays: s, single });
+      s = [];
+    };
+    let i = rows.length - 1;
+    for (; i >= 0; i--) {
+      const r = rows[i];
+      if (!isPlay(r)) continue;
+      if (s.length && start - r.t > gapMin * 60_000) {
+        close();
+        if (groups.length > limit) break;
+      }
+      s.push(r);
+      start = r.t - r.ms;
+    }
+    close();
+    const more = groups.length > limit || i >= 0;
+    const out = groups.slice(0, limit);
+    for (const g of out) {
+      const by = new Map();
+      for (const r of g.plays) by.set(r.artist, (by.get(r.artist) || 0) + r.ms);
+      g.artist = [...by].sort((a, b) => b[1] - a[1])[0][0];
+    }
+    return { groups: out, more };
+  }
+
+  const API = { recentSessions, venn, genreName, genres, decades, sessions, albumKey };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiMusic = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

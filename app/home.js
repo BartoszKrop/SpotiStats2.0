@@ -168,20 +168,35 @@ function renderRecords(slice, from, to) {
 }
 
 // ─── OSTATNIO SŁUCHANE
+const dayPart = (t) => { const h = new Date(t).getHours(); return h < 5 ? 'W nocy' : h < 11 ? 'Rano' : h < 14 ? 'W południe' : h < 18 ? 'Po południu' : h < 23 ? 'Wieczorem' : 'W nocy'; };
+const clock = (t) => new Date(t).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+function recentRow(r, first) {
+  const seen = first.get(A.keyOf('track', r));
+  return `<li class="track-row track-row--recent${state.addedSince && r.t > state.addedSince ? ' is-added' : ''}" data-artist="${esc(r.artist)}" data-item="track" data-key="${encodeURIComponent(A.keyOf('track', r))}" tabindex="0" role="button" title="Szczegóły: ${esc(r.track)}">
+      ${coverAvatar(`${r.track} ${r.artist}`, r.artist, r.album, 'avatar--cover', r.track)}
+      <span class="track-text"><span class="track-name">${esc(r.track)}</span><span class="track-sub">${esc(r.artist)}${seen && seen.t === r.t ? ' · <b class="first-time">pierwszy raz</b>' : ''}</span></span>
+      <span class="track-val track-val--when">${clock(r.t)}</span></li>`;
+}
 function renderRecent() {
   const el = document.getElementById('recent-list');
   const more = document.getElementById('recent-more');
-  const all = [];
-  for (let i = state.rows.length - 1; i >= 0; i--) if (state.rows[i].ms >= 30_000) all.push(state.rows[i]);
   document.querySelector('[data-open-days]').classList.toggle('hidden', getHidden().has('sec-cal'));
-  const base = isPhone() ? 3 : 10;
+  const base = isPhone() ? 3 : 8;
   const count = Math.max(state.recentCount, base);
-  const out = all.slice(0, count);
-  el.innerHTML = out.length ? `<ol class="tracklist">${out.map((r) => `<li class="track-row track-row--recent" data-artist="${esc(r.artist)}" data-item="track" data-key="${encodeURIComponent(A.keyOf('track', r))}" tabindex="0" role="button" title="Szczegóły: ${esc(r.track)}">
-        ${coverAvatar(`${r.track} ${r.artist}`, r.artist, r.album, 'avatar--cover', r.track)}
-        <span class="track-text"><span class="track-name">${esc(r.track)}</span><span class="track-sub">${esc(r.artist)}</span></span>
-        <span class="track-val track-val--when">${agoLabel(r.t)}</span></li>`).join('')}</ol>` : '<p class="no-data">Brak odsłuchów.</p>';
-  more.innerHTML = (all.length > out.length ? `<button type="button" class="more-btn" data-more-recent="more">Pokaż więcej (${out.length} z ${nf.format(all.length)})</button>` : '')
-    + (count > base && out.length > base ? '<button type="button" class="more-btn" data-more-recent="less">Pokaż mniej</button>' : '');
-  enter(el, `${state.slot}|${out.length ? out[0].t : 0}`);
+  const res = window.SpotiMusic.recentSessions(state.rows, { limit: count });
+  const first = A.firstSeen(state.rows, 'track');
+  const open = new Set([...el.querySelectorAll('details[open]')].map((d) => d.dataset.session));
+  el.innerHTML = res.groups.length ? res.groups.map((g) => {
+    const covers = [...new Map(g.plays.map((r) => [r.album || r.track, r])).values()].slice(0, 3);
+    const n = g.plays.length;
+    const added = state.addedSince && g.to > state.addedSince;
+    return `<details class="fold session${added ? ' is-added' : ''}" data-session="${g.to}"${open.has(String(g.to)) ? ' open' : ''}><summary>
+        <span class="session__covers">${covers.map((r) => coverAvatar(`${r.track} ${r.artist}`, r.artist, r.album, 'avatar--cover', r.track)).join('')}</span>
+        <span class="track-text"><span class="track-name">${g.single ? 'Pojedyncze utwory' : `${dayPart(g.from)}, ${esc(g.artist)}`}</span>
+          <span class="track-sub">${agoLabel(g.to)} · ${clock(g.from)}–${clock(g.to)} · ${n} ${plural(n, 'utwór', 'utwory', 'utworów')}</span></span></summary>
+      <ol class="tracklist">${g.plays.map((r) => recentRow(r, first)).join('')}</ol></details>`;
+  }).join('') : '<p class="no-data">Brak odsłuchów.</p>';
+  more.innerHTML = (res.more ? '<button type="button" class="more-btn" data-more-recent="more">Pokaż starsze</button>' : '')
+    + (count > base ? '<button type="button" class="more-btn" data-more-recent="less">Pokaż mniej</button>' : '');
+  enter(el, `${state.slot}|${res.groups.length ? res.groups[0].to : 0}`);
 }

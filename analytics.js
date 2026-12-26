@@ -202,7 +202,29 @@
   const TRACK_KEY = Symbol('track'), ALBUM_KEY = Symbol('album');
   const shared = new Map();
   const share = (k) => { const s = shared.get(k); if (s !== undefined) return s; shared.set(k, k); return k; };
-  const trackKey = (r) => r[TRACK_KEY] || (r[TRACK_KEY] = share(`${r.track.toLowerCase()}\u0000${r.artist}`));
+
+  // Dopisek w nawiasie albo po myślniku, który oznacza to samo nagranie: remaster, goście, edycja radiowa.
+  // Koncertowe, akustyczne i remiksy to osobne utwory.
+  const SAME_TAG = /^\s*(?:(?:\d{4}\s+)?(?:digital(?:ly)?\s+)?re-?master\w*|feat\.?|ft\.|with\s|prod\.?|bonus|deluxe|explicit|radio (?:edit|version|mix)|single (?:version|edit)|album version)/i;
+  const OTHER_TAG = /live|acoustic|akust|koncert|remix|unplugged|instrumental|demo/i;
+  const isSame = (tag) => SAME_TAG.test(tag) && !OTHER_TAG.test(tag);
+  /** Tytuł bez wersji, gości i znaków: „Hit (feat. X) - Remastered 2011” = „hit”. */
+  function baseTitle(s) {
+    const cut = String(s || '')
+      .replace(/\s*[([]([^)\]]*)[)\]]/g, (all, tag) => (isSame(tag) ? '' : all))
+      .split(/\s+-\s+/).filter((part, i) => !i || !isSame(part)).join(' - ')
+      .replace(/\s+(?:feat|ft)\.?\s[^-([]*/i, ' ');
+    const norm = (x) => x.toLowerCase().replace(/ł/g, 'l').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    return norm(cut) || norm(String(s || '')) || String(s || '').toLowerCase();
+  }
+  const titleKeys = new Map(); // zapis „tytuł + wykonawca” → wspólny klucz, żeby tytuł czyścić raz
+  function trackKey(r) {
+    if (r[TRACK_KEY]) return r[TRACK_KEY];
+    const raw = `${r.track}\u0000${r.artist}`;
+    let k = titleKeys.get(raw);
+    if (!k) titleKeys.set(raw, (k = share(`${baseTitle(r.track)}\u0000${r.artist}`)));
+    return (r[TRACK_KEY] = k);
+  }
 
   const KEYERS = {
     artist: (r) => r.artist,
@@ -222,6 +244,11 @@
       }
       e.ms += r.ms;
       if (r.ms >= MIN_STREAM_MS) e.plays++;
+      // Kilka zapisów jednego utworu: pokazujemy najkrótszy tytuł i liczymy wersje.
+      if (kind === 'track' && r.track !== e.name) {
+        (e.titles || (e.titles = new Set([e.name.toLowerCase()]))).add(r.track.toLowerCase());
+        if (r.track.length < e.name.length) e.name = r.track;
+      }
     }
     return map;
   }
@@ -991,6 +1018,8 @@
   }
 
   const API = {
+    baseTitle,
+    firstSeen,
     topSteps, recordsSteps,
     itemDetails,
     compareUsers,

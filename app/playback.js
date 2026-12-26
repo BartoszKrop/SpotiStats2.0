@@ -308,12 +308,37 @@ function previewAudio() {
   if (!previewEl) {
     previewEl = new Audio();
     previewEl.addEventListener('ended', () => setPreviewPlaying(null));
+    previewEl.addEventListener('timeupdate', () => {
+      const done = previewEl.duration ? previewEl.currentTime / previewEl.duration : 0;
+      document.getElementById('mini-progress').style.transform = `scaleX(${done})`;
+    });
   }
   return previewEl;
 }
 let previewPlayingKey = null;
+// Pasek nad dolnym menu: stan poza listami, więc przeżywa każde przerysowanie.
+function showPlayerBar(el, track, artist) {
+  const bar = document.getElementById('mini-player');
+  const row = el.closest('.track-row, .item-head, li');
+  const cover = row && row.querySelector('.avatar');
+  document.getElementById('mini-cover').innerHTML = cover ? cover.outerHTML : coverAvatar(`${track} ${artist}`, artist, '', 'avatar--cover', track);
+  document.getElementById('mini-title').textContent = track;
+  document.getElementById('mini-full').href = el.href;
+  document.getElementById('mini-progress').style.transform = 'scaleX(0)';
+  bar.classList.add('is-shown');
+  document.body.classList.add('has-mini');
+}
+function hidePlayerBar() {
+  document.getElementById('mini-player').classList.remove('is-shown');
+  document.body.classList.remove('has-mini');
+}
+function stopPreview() {
+  if (previewEl) previewEl.pause();
+  setPreviewPlaying(null);
+}
 function setPreviewPlaying(key) {
   previewPlayingKey = key;
+  if (!key) hidePlayerBar();
   document.querySelectorAll('a.listen-btn[data-kind="track"]').forEach((el) => {
     const use = el.querySelector('use');
     if (!use) return;
@@ -336,6 +361,7 @@ function playTrackPreview(el) {
   audio.src = url;
   audio.play().catch(() => setPreviewPlaying(null));
   setPreviewPlaying(key);
+  showPlayerBar(el, track, artist);
   return true;
 }
 
@@ -382,6 +408,7 @@ function wireListenButtons() {
   // Faza przechwytywania (capture): wiersze list wyłączają sobie propagację kliku na „Posłuchaj”
   // (onclick="event.stopPropagation()", żeby nie otwierały karty utworu) — to zatrzymałoby zwykły,
   // bąbelkowy nasłuch na document zanim by do niego doszło.
+  document.getElementById('mini-stop').addEventListener('click', stopPreview);
   document.addEventListener('click', (e) => {
     const el = e.target.closest('a.listen-btn[data-kind="track"]');
     if (!el) return;

@@ -41,20 +41,12 @@ function freeColor() {
   return SERIES_COLORS.find((c) => !used.has(c));
 }
 
-const DEFAULT_WINDOW = { day: 7, week: 4, month: 3 };
-function windowFor(unit) {
-  const n = Number(state.topWindow);
-  return n >= 2 && n <= 12 ? Math.floor(n) : DEFAULT_WINDOW[unit] || 3;
-}
-
-function redrawTrend() {
-  const { from, to } = currentBounds();
-  renderTopChart(sliceOf(state.rows, from, to), from, to);
-}
+/** Wygładzanie zależy od liczby punktów: do 20 dokładnie, dalej średnia z 3–5. */
+const windowFor = (points) => (points <= 20 ? 1 : points <= 40 ? 3 : points <= 80 ? 4 : 5);
 
 /** Ranking i porównanie dwóch okresów w jednym miejscu; rysuje się tylko wybrany widok. */
 function renderTime(slice, from, to) {
-  if (state.timeView !== 'compare') state.timeView = 'trend';
+  if (!['places', 'compare'].includes(state.timeView)) state.timeView = 'trend';
   syncSeg('time-view', 'view', state.timeView);
   document.getElementById('sec-time').dataset.view = state.timeView;
   if (state.timeView === 'compare') renderCompare();
@@ -63,10 +55,10 @@ function renderTime(slice, from, to) {
 
 function renderTopChart(slice, from, to) {
   const kind = state.topKind;
-  // Pozycje tydzień po tygodniu przez pół roku i dłużej to „spaghetti” — domyślnie miesiące.
-  const unit = pickUnit(state.topUnit || (state.topMode === 'rank' && (to - from) / 86_400_000 > 120 ? 'month' : null), from, to);
+  const rank = state.timeView === 'places';
+  // Pozycje tydzień po tygodniu przez pół roku i dłużej to „spaghetti” — wtedy miesiące.
+  const unit = pickUnit(rank && (to - from) / 86_400_000 > 120 ? 'month' : null, from, to);
   syncSeg('top-kind', 'kind', kind);
-  syncSeg('top-unit', 'unit', unit, allowedUnits(from, to));
 
   const items = A.top(slice, kind, { sortBy: state.sortBy, limit: 10 });
   ensureVisible(items, `${kind}|${state.range}|${state.customFrom}|${state.customTo}|${state.year}|${state.sortBy}`);
@@ -81,20 +73,9 @@ function renderTopChart(slice, from, to) {
 
   const shown = items.filter((it) => state.visible.has(it.key));
   const label = (it) => (kind === 'track' ? `${it.name} — ${it.artist}` : it.name);
-  const mode = state.topMode;
-  syncSeg('top-mode', 'mode', mode);
   const DEPTH = 10;
-  const smoothOn = state.topSmooth !== 'exact';
-  const win = smoothOn ? windowFor(unit) : 1;
-  const unitPl = { day: 'dni', week: 'tygodni', month: 'miesięcy' }[unit];
-  document.getElementById('trend-summary').textContent = `${mode === 'rank' ? 'Pozycja' : 'Minuty'} · ${kind === 'track' ? 'utwory' : 'wykonawcy'} · ${smoothOn && win > 1 ? `średnia z ${win} ${unitPl}` : 'dokładnie'}`;
-  syncSeg('top-smooth', 'smooth', smoothOn ? 'avg' : 'exact');
-  const wIn = document.getElementById('top-window');
-  wIn.value = String(win);
-  wIn.disabled = !smoothOn;
-  document.getElementById('top-window-row').classList.toggle('is-off', !smoothOn);
-  document.getElementById('top-window-out').textContent = `${win} ${unitPl}`;
-  if (mode === 'rank') {
+  if (rank) {
+    const win = windowFor(A.timeline(slice, from, to, unit, []).buckets.length);
     const rk = A.rankSeries(slice, from, to, unit, kind, shown.map((it) => it.key), { depth: DEPTH, sortBy: state.sortBy, window: win });
     C.lineChart(document.getElementById('top-chart'), {
       buckets: rk.buckets,
@@ -114,10 +95,11 @@ function renderTopChart(slice, from, to) {
   } else {
     const keyOf = kind === 'track' ? A.trackKey : (r) => r.artist;
     const tl = A.timeline(slice, from, to, unit, shown.map((it) => ({ key: it.key, match: (r) => keyOf(r) === it.key })));
+    const win = windowFor(tl.buckets.length);
     C.lineChart(document.getElementById('top-chart'), {
       buckets: tl.buckets,
       unit,
-      series: shown.map((it, i) => ({ name: label(it), color: state.visible.get(it.key), values: smoothOn ? A.smooth(tl.series[i].values, win) : tl.series[i].values }))
+      series: shown.map((it, i) => ({ name: label(it), color: state.visible.get(it.key), values: win > 1 ? A.smooth(tl.series[i].values, win) : tl.series[i].values }))
     });
   }
   if (!items.length) document.getElementById('top-chart').innerHTML = '<p class="no-data">Brak odsłuchów w tym zakresie.</p>';

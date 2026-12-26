@@ -156,6 +156,7 @@ function renderItem(fresh) {
       </dl>
       ${kind === 'track' ? lifeHtml(life) : albumLine(d.rows)}
       ${after ? afterHtml(after) : ''}
+      ${kind === 'track' ? versionsHtml(d.rows) : ''}
       <div class="block-head"><h4 class="sub-title">Słuchanie w czasie</h4>
         <div class="seg seg--sm" id="item-unit" role="group" aria-label="Agregacja"><button type="button" data-unit="day">Dni</button><button type="button" data-unit="week">Tyg.</button><button type="button" data-unit="month">Mies.</button></div></div>
       <div id="item-chart"></div>

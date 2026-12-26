@@ -7,7 +7,7 @@
 // ─── KOLEJNOŚĆ SEKCJI
 const ORDER_KEY = 'ss_section_order';
 const ORDER_DEFAULT = Object.values(TABS).flatMap((t) => t.secs);
-const ORDER_NAMES = { 'sec-top': 'Topki', 'sec-records': 'Na szczycie', 'sec-when': 'Kiedy słuchasz', 'sec-sessions': 'Sesje słuchania', 'sec-genres': 'Gatunki', 'sec-decades': 'Z jakich lat jest muzyka', 'sec-cal': 'Dzień po dniu', 'sec-discover': 'Nowe w tym okresie', 'sec-kept': 'Co zostało z odkryć', 'sec-gaps': 'Białe plamy', 'sec-albums': 'Album: całość czy single', 'sec-trips': 'Ścieżki dźwiękowe wyjazdów', 'sec-obsess': 'Obsesje i zapomniane hity', 'sec-habits': 'Przewijanie i urządzenia', 'sec-friend': 'Ty i znajomy', 'sec-race': 'Wyścig', 'sec-time': 'Ranking i dwa okresy', 'sec-recent': 'Ostatnio słuchane' };
+const ORDER_NAMES = { 'sec-top': 'Kogo słuchasz najwięcej?', 'sec-records': 'Kto najdłużej był numerem 1?', 'sec-when': 'Kiedy słuchasz', 'sec-sessions': 'Sesje słuchania', 'sec-genres': 'Gatunki', 'sec-decades': 'Z jakich lat jest muzyka', 'sec-cal': 'Dzień po dniu', 'sec-discover': 'Nowe w tym okresie', 'sec-kept': 'Kto z nowych został z Tobą?', 'sec-gaps': 'Czego nie znasz z ulubionych płyt?', 'sec-albums': 'Słuchasz płyt w całości?', 'sec-trips': 'Co grało na wyjazdach?', 'sec-obsess': 'Co grało w kółko?', 'sec-habits': 'Co przewijasz?', 'sec-friend': 'Ty i znajomy', 'sec-race': 'Wyścig', 'sec-time': 'Jak zmieniała się topka?', 'sec-recent': 'Ostatnio słuchane' };
 function getOrder() {
   let saved = [];
   try { saved = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]'); } catch { /* ignoruj */ }

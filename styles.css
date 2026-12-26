@@ -904,20 +904,6 @@ i.fr-b, .fr-bar--b { background: #338ced; }
 
 /* Ranking w czasie: zębatka z ustawieniami */
 #sec-trend .section-head { position: relative; flex-wrap: nowrap; }
-.gear-btn { border: none; background: var(--elev); color: var(--text-2); width: 2rem; height: 2rem; padding: 0; display: inline-grid; place-items: center; border-radius: 999px; cursor: pointer; transition: background 0.15s, color 0.15s, transform 0.2s; }
-.gear-btn .ico { width: 1.2rem; height: 1.2rem; }
-.gear-btn[aria-expanded="true"] .ico { transform: rotate(45deg); }
-@media (hover: hover) { .gear-btn:hover .ico { transform: rotate(45deg); } }
-.gear-btn .ico { transition: transform 0.35s ease; }
-.gear-btn[aria-expanded="true"] { background: var(--elev-hover); color: var(--text); }
-@media (hover: hover) { .gear-btn:hover { background: var(--elev-hover); color: var(--text); } }
-.gear-btn:active { transform: scale(0.92); }
-.popover { position: absolute; top: calc(100% + 0.4rem); right: 0; z-index: 30; display: flex; flex-direction: column; gap: 0.7rem; min-width: min(22rem, 92vw); padding: 0.9rem 1rem; background: var(--card); border: 1px solid var(--elev); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); }
-.pop-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.8rem; }
-.pop-row.is-off { opacity: 0.45; }
-.pop-label { font-size: 0.78rem; font-weight: 700; color: var(--text-2); }
-.pop-row input[type="range"] { flex: 1 1 8rem; min-width: 7rem; accent-color: #fff; }
-.pop-row output { font-size: 0.78rem; color: var(--text-2); min-width: 4.5rem; text-align: right; }
 
 /* „Najwięcej tygodni na nr 1” — drobniejszy druk */
 
@@ -1073,7 +1059,7 @@ i.fr-b, .fr-bar--b { background: #338ced; }
 .kpi-note { grid-column: 1 / -1; font-size: 0.72rem; color: var(--text-3); padding: 0.5rem 1.25rem 0.6rem; }
 
 /* Wejście zakładki */
-.state-data.tab-in > .section, .state-data.tab-in > .page-head { animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.state-data.tab-in > .section, .state-data.tab-in > .page-head { animation: tab-slide 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
 /* Układanie sekcji */
 .od-tab { font-size: 0.8rem; font-weight: 700; color: var(--text-2); margin: 0.9rem 0 0.4rem; }
