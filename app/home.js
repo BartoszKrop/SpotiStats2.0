@@ -5,6 +5,12 @@
 'use strict';
 
 // ─── NAGŁÓWEK, KAFELKI I TOPKI
+/** Które kubełki osi mają odsłuchy z szacowanymi minutami (null, gdy żaden). */
+function estFlags(rows, buckets, unit) {
+  const at = new Set();
+  for (const r of rows) if (r.est) at.add(A.bucketStart(r.t, unit));
+  return at.size ? buckets.map((b) => at.has(b)) : null;
+}
 function renderHero(sum) {
   const name = state.meta && state.meta.demo ? 'Dane przykładowe' : accountName(state.slot) || `Wolne miejsce ${state.slot}`;
   document.getElementById('hero-name').textContent = name;
@@ -54,12 +60,16 @@ function renderKpis(s, slice, from, to) {
   const max = Math.max(1, ...line);
   // Automat zna tylko długość utworu, więc jego minuty są szacowane (calibrateLive).
   const est = slice.some((r) => r.est);
+  const buckets = A.bucketList(from, to, unit);
+  const estAt = estFlags(slice, buckets, unit);
+  const estMin = est ? minutes(slice.reduce((a, r) => a + (r.est ? r.ms : 0), 0)) : 0;
+  const mixed = est && slice.some((r) => !r.est);
   const row = document.getElementById('kpi-row');
   row.innerHTML = `<div class="kpi-card kpi-lead${est ? ' is-est' : ''}"${est ? ' title="Świeże odsłuchy z automatu nie mówią, ile utworu poleciało. Ich minuty szacujemy z Twojej typowej długości odsłuchu."' : ''}>
-        <div><div class="kpi-label">Minuty</div>${num('Minuty', minutes(s.ms))}<div class="kpi-sub">śr. ${nf.format(Math.round(s.minutesPerDay))} min dziennie</div>${prev ? change(minutes(s.ms), minutes(prev.ms)) : ''}</div>
-        <div class="kpi-spark" aria-hidden="true">${line.map((v) => `<i style="height:${Math.max(v ? 4 : 1.5, (v / max) * 100).toFixed(1)}%"></i>`).join('')}</div>
+        <div><div class="kpi-label">Minuty</div>${num('Minuty', minutes(s.ms))}<div class="kpi-sub">śr. ${nf.format(Math.round(s.minutesPerDay))} min dziennie</div>${est ? `<div class="kpi-sub">w tym ≈ ${nf.format(estMin)} min szacowanych</div>` : ''}${prev ? change(minutes(s.ms), minutes(prev.ms)) : ''}</div>
+        <div class="kpi-spark" aria-hidden="true">${line.map((v, i) => `<i${estAt && estAt[i] ? ' class="is-est"' : ''} style="height:${Math.max(v ? 4 : 1.5, (v / max) * 100).toFixed(1)}%"></i>`).join('')}</div>
       </div>${kpi('Odtworzenia', s.plays, 'plays')}${kpi('Wykonawcy', s.artists, 'artists')}${kpi('Utwory', s.tracks, 'tracks')}${kpi('Albumy', s.albums, 'albums')}
-      ${prev || est ? `<p class="kpi-note">${[prev ? `Zmiana względem okresu ${fmtSpan(pb.from, pb.to)}` : '', est ? '≈ minuty świeżych odsłuchów są szacowane' : ''].filter(Boolean).join(' · ')}</p>` : ''}`;
+      ${prev || est ? `<p class="kpi-note">${[prev ? `Zmiana względem okresu ${fmtSpan(pb.from, pb.to)}` : '', ''].filter(Boolean).join(' · ')}${mixed ? '<span class="est-legend"><span><i></i>z eksportu</span><span><i class="est-key"></i>szacowane</span></span>' : ''}</p>` : ''}`;
   countUp(row);
 }
 

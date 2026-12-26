@@ -221,7 +221,7 @@
 
           <section id="sec-records" class="section card">
             <div class="section-head">
-              <h2 class="section-title">Kto najdłużej był numerem 1?</h2>
+              <h2 class="section-title">Kto najdłużej był numerem 1?</h2><button type="button" class="how-btn" data-how="minuty" aria-label="Jak to działa"><span aria-hidden="true">i</span></button>
               <div class="card-controls">
                 <div class="seg" id="records-kind" role="group" aria-label="Co pokazać">
                   <button type="button" data-kind="artist">Wykonawcy</button>
@@ -230,7 +230,6 @@
               </div>
             </div>
             <div id="records-body" class="records"></div>
-            <details class="hint how"><summary>Jak to liczymy?</summary><p>Nr 1 liczony tygodniami (poniedziałek–niedziela) w wybranym okresie. Tydzień bez odsłuchów przerywa serię. Kliknij, żeby otworzyć kartę wykonawcy.</p></details>
           </section>
 
           <section id="sec-when" class="section card">
@@ -243,26 +242,23 @@
           </section>
 
           <section id="sec-sessions" class="section card">
-            <div class="section-head"><h2 class="section-title">Sesje słuchania</h2></div>
+            <div class="section-head"><h2 class="section-title">Sesje słuchania</h2><button type="button" class="how-btn" data-how="sesje" aria-label="Jak to działa"><span aria-hidden="true">i</span></button></div>
             <div id="sessions-body"></div>
-            <details class="hint how"><summary>Jak to liczymy?</summary><p>Sesja to co najmniej 2 odtworzenia bez przerwy dłuższej niż 20 minut. Długość to sam czas muzyki, bez przerw.</p></details>
           </section>
 
           <section id="sec-genres" class="section card">
-            <div class="section-head"><h2 class="section-title">Gatunki</h2></div>
+            <div class="section-head"><h2 class="section-title">Gatunki</h2><button type="button" class="how-btn" data-how="plyty" aria-label="Jak to działa"><span aria-hidden="true">i</span></button></div>
             <div id="genres-body"></div>
-            <details class="hint how"><summary>Skąd to wiemy?</summary><p>Gatunki podaje Deezer dla albumu albo Spotify dla wykonawcy. Nazwy bywają ogólne. Stuknij gatunek, żeby zobaczyć, kto się na niego składa.</p></details>
           </section>
 
           <section id="sec-decades" class="section card">
-            <div class="section-head"><h2 class="section-title">Z jakich lat jest Twoja muzyka</h2></div>
+            <div class="section-head"><h2 class="section-title">Z jakich lat jest Twoja muzyka</h2><button type="button" class="how-btn" data-how="plyty" aria-label="Jak to działa"><span aria-hidden="true">i</span></button></div>
             <div id="decades-body"></div>
-            <details class="hint how"><summary>Skąd to wiemy?</summary><p>Liczy się rok wydania albumu, który podaje Deezer. Wznowienia, składanki i koncerty mogą mieć rok późniejszy niż sama piosenka.</p></details>
           </section>
 
           <section id="sec-discover" class="section card">
             <div class="section-head">
-              <h2 class="section-title">Nowe w tym okresie</h2>
+              <h2 class="section-title">Nowe w tym okresie</h2><button type="button" class="how-btn" data-how="odkrycia" aria-label="Jak to działa"><span aria-hidden="true">i</span></button>
               <div class="card-controls">
                 <div class="seg" id="discover-kind" role="group" aria-label="Co pokazać">
                   <button type="button" data-kind="artist">Wykonawcy</button>
@@ -271,20 +267,17 @@
               </div>
             </div>
             <div id="discover-body" class="discover"></div>
-            <details class="hint how"><summary>Jak to liczymy?</summary><p>Odkrycie to ktoś lub coś, co pierwszy raz odtworzyłeś (min. 30 s) w tym okresie. Pierwszych 30 dni całej historii nie liczymy, bo wtedy „nowe” jest wszystko. Kliknij, żeby otworzyć kartę.</p></details>
           </section>
 
           <section id="sec-kept" class="section card">
-            <div class="section-head"><h2 class="section-title">Kto z nowych został z Tobą?</h2><span class="section-hint">Cała historia</span></div>
+            <div class="section-head"><h2 class="section-title">Kto z nowych został z Tobą?</h2><button type="button" class="how-btn" data-how="odkrycia" aria-label="Jak to działa"><span aria-hidden="true">i</span></button><span class="section-hint">Cała historia</span></div>
             <div id="kept-body"></div>
-            <details class="hint how"><summary>Jak to liczymy?</summary><p>Odkrycie to wykonawca z co najmniej 3 odtworzeniami w pierwszych 3 miesiącach. Został, jeśli po tych 3 miesiącach leciał jeszcze w co najmniej 2 różne dni. Rok to rok odkrycia.</p></details>
           </section>
 
           <section id="sec-gaps" class="section card">
-            <div class="section-head"><h2 class="section-title">Czego nie znasz z ulubionych płyt?</h2><span class="section-hint">Cała historia</span></div>
+            <div class="section-head"><h2 class="section-title">Czego nie znasz z ulubionych płyt?</h2><button type="button" class="how-btn" data-how="plyty" aria-label="Jak to działa"><span aria-hidden="true">i</span></button><span class="section-hint">Cała historia</span></div>
             <p class="duo-lead">Utwory z ulubionych albumów, których nie ma w Twojej historii.</p>
             <div id="gaps-body"></div>
-            <details class="hint how"><summary>Skąd to wiemy?</summary><p>Pełną listę utworów podaje Deezer (dostaje tylko nazwę wykonawcy i albumu). Sprawdzamy 15 albumów, których słuchasz najdłużej i znasz z nich co najmniej 4 utwory. Ten sam utwór z singla albo innego wydania liczy się jako znany, ale nietypowe wersje tytułów mogą się czasem nie zgadzać.</p></details>
           </section>
 
           <section id="sec-obsess" class="section card">
@@ -336,15 +329,13 @@
           </section>
 
           <section id="sec-albums" class="section card">
-            <div class="section-head"><h2 class="section-title">Słuchasz płyt w całości?</h2></div>
+            <div class="section-head"><h2 class="section-title">Słuchasz płyt w całości?</h2><button type="button" class="how-btn" data-how="plyty" aria-label="Jak to działa"><span aria-hidden="true">i</span></button></div>
             <div id="albums-body"></div>
-            <details class="hint how"><summary>Jak to liczymy?</summary><p>Album słuchany w całości to taki, którego co najmniej 40% czasu poleciało ciągiem: minimum 4 różne utwory i 60% tych, które z niego znasz, bez przerwy dłuższej niż pół godziny. „Dla dwóch utworów” znaczy, że dwa najczęstsze to co najmniej 65% odtworzeń. Liczą się albumy z co najmniej 12 odtworzeniami i 4 znanymi utworami w wybranym okresie.</p></details>
           </section>
 
           <section id="sec-trips" class="section card">
-            <div class="section-head"><h2 class="section-title">Co grało na wyjazdach?</h2><span class="section-hint">Cała historia</span></div>
+            <div class="section-head"><h2 class="section-title">Co grało na wyjazdach?</h2><button type="button" class="how-btn" data-how="wyjazdy" aria-label="Jak to działa"><span aria-hidden="true">i</span></button><span class="section-hint">Cała historia</span></div>
             <div id="trips-body"></div>
-            <details class="hint how"><summary>Jak to liczymy?</summary><p>Eksport zapisuje kraj połączenia. Wyjazd to co najmniej 2 dni i 8 odtworzeń w innym kraju niż ten, w którym w danym roku słuchasz najwięcej. VPN może udawać podróż. Automat nie zna kraju, więc najnowsze wyjazdy pojawią się po dodaniu nowego eksportu.</p></details>
           </section>
 
           <section id="sec-friend" class="section card">
@@ -704,6 +695,23 @@
           <span class="sheet__title" id="recaps-panel-title">Twoje podsumowania</span>
         </div>
         <div class="sheet__body pd-body panel" id="recaps-body"></div>
+      </div>
+    </div>
+
+    <div id="how-panel" class="sheet sheet--dialog sheet--full hidden" role="dialog" aria-modal="true" aria-labelledby="how-title">
+      <div class="sheet__backdrop" data-dlg-close></div>
+      <div class="sheet__panel pd">
+        <div class="sheet__bar">
+          <button type="button" class="icon-btn" data-dlg-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Zamknij</span></button>
+          <span class="sheet__title" id="how-title">Jak to działa</span>
+        </div>
+        <div class="sheet__body pd-body panel">
+          <section class="how-topic" id="how-minuty"><h3 class="panel-title">Liczby i minuty</h3><h4>Skąd są minuty</h4><p class="panel-text">Eksport ze Spotify mówi, ile dokładnie grał każdy utwór. Automat zna tylko długość utworu, więc minuty świeżych odsłuchów szacujemy z Twojej typowej długości odsłuchu. Na wykresach mają ukośne kreski.</p><h4>Kto był numerem 1</h4><p class="panel-text">Nr 1 liczony tygodniami (poniedziałek–niedziela) w wybranym okresie. Tydzień bez odsłuchów przerywa serię.</p></section>
+          <section class="how-topic" id="how-sesje"><h3 class="panel-title">Sesje słuchania</h3><h4>Sesje</h4><p class="panel-text">Sesja to co najmniej 2 odtworzenia bez przerwy dłuższej niż 20 minut. Długość to sam czas muzyki, bez przerw.</p></section>
+          <section class="how-topic" id="how-odkrycia"><h3 class="panel-title">Odkrycia</h3><h4>Nowe w okresie</h4><p class="panel-text">Odkrycie to ktoś lub coś, co pierwszy raz odtworzyłeś (min. 30 s) w tym okresie. Pierwszych 30 dni całej historii nie liczymy, bo wtedy „nowe” jest wszystko.</p><h4>Kto został</h4><p class="panel-text">Odkrycie to wykonawca z co najmniej 3 odtworzeniami w pierwszych 3 miesiącach. Został, jeśli po tych 3 miesiącach leciał jeszcze w co najmniej 2 różne dni. Rok to rok odkrycia.</p></section>
+          <section class="how-topic" id="how-plyty"><h3 class="panel-title">Płyty i gatunki</h3><h4>Gatunki</h4><p class="panel-text">Gatunki podaje Deezer dla albumu albo Spotify dla wykonawcy. Nazwy bywają ogólne. Stuknij gatunek, żeby zobaczyć, kto się na niego składa.</p><h4>Lata wydania</h4><p class="panel-text">Liczy się rok wydania albumu, który podaje Deezer. Wznowienia, składanki i koncerty mogą mieć rok późniejszy niż sama piosenka.</p><h4>Nieznane utwory</h4><p class="panel-text">Pełną listę utworów podaje Deezer (dostaje tylko nazwę wykonawcy i albumu). Sprawdzamy 15 albumów, których słuchasz najdłużej i znasz z nich co najmniej 4 utwory. Ten sam utwór z singla albo innego wydania liczy się jako znany, ale nietypowe wersje tytułów mogą się czasem nie zgadzać.</p><h4>Płyty w całości</h4><p class="panel-text">Album słuchany w całości to taki, którego co najmniej 40% czasu poleciało ciągiem: minimum 4 różne utwory i 60% tych, które z niego znasz, bez przerwy dłuższej niż pół godziny. „Dla dwóch utworów” znaczy, że dwa najczęstsze to co najmniej 65% odtworzeń. Liczą się albumy z co najmniej 12 odtworzeniami i 4 znanymi utworami w wybranym okresie.</p></section>
+          <section class="how-topic" id="how-wyjazdy"><h3 class="panel-title">Wyjazdy</h3><h4>Wyjazdy</h4><p class="panel-text">Eksport zapisuje kraj połączenia. Wyjazd to co najmniej 2 dni i 8 odtworzeń w innym kraju niż ten, w którym w danym roku słuchasz najwięcej. VPN może udawać podróż. Automat nie zna kraju, więc najnowsze wyjazdy pojawią się po dodaniu nowego eksportu.</p></section>
+        </div>
       </div>
     </div>
 

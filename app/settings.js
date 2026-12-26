@@ -155,7 +155,7 @@ function wireRange() {
 }
 
 // ─── OKNA NA WIERZCHU
-const DIALOGS = ['menu-dialog', 'player-panel', 'cloud-panel', 'data-panel', 'share-panel', 'capsule-panel', 'shared-panel', 'recaps-panel', 'range-dialog', 'order-dialog', 'profile-dialog'];
+const DIALOGS = ['menu-dialog', 'player-panel', 'cloud-panel', 'data-panel', 'share-panel', 'capsule-panel', 'shared-panel', 'recaps-panel', 'how-panel', 'range-dialog', 'order-dialog', 'profile-dialog'];
 const dialogOpen = (id) => document.getElementById(id).classList.contains('is-open');
 /** Każde okno to wpis na stosie widoków (nav.js), więc „wstecz” zamyka okno, a nie apkę. */
 function openDialog(id) {
@@ -186,6 +186,14 @@ function closeDialog(id) {
   if (view) navRemove(view);
 }
 function wireDialogs() {
+  // Ikona „i” w sekcji: okno „Jak to działa” od razu na właściwym temacie.
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-how]');
+    if (!b) return;
+    openDialog('how-panel');
+    const body = document.querySelector('#how-panel .sheet__body'), t = document.getElementById(`how-${b.dataset.how}`);
+    body.scrollTop = t.offsetTop - body.offsetTop;
+  });
   for (const id of DIALOGS) document.getElementById(id).addEventListener('click', (e) => { if (e.target.closest('[data-dlg-close], [data-od-close], [data-rd-close]')) closeDialog(id); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); navBack(); } });
 }

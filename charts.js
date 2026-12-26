@@ -141,6 +141,16 @@
     container._chartPrev = { axis: axisSig, sigs };
     const isNew = (s) => !reduce && opts.animate !== false && (prev.axis !== axisSig || prev.sigs.get(s.name) !== sigs.get(s.name));
 
+    // Pojedyncza seria: kubełki z szacowanymi minutami zakreskowane od osi do wartości.
+    const est = series.length === 1 && opts.est;
+    let hatch = null;
+    if (est) {
+      const id = `h${Math.random().toString(36).slice(2, 8)}`;
+      const p = el('pattern', { id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, el('defs', {}, svg));
+      el('rect', { width: 2.5, height: 6, fill: 'rgba(255,255,255,0.45)' }, p);
+      hatch = `url(#${id})`;
+    }
+
     // Linie
     const lines = el('g', { class: 'chart-lines' }, svg);
     for (const s of series) {
@@ -193,6 +203,15 @@
       if (n === 1) el('circle', { cx: x(0), cy: y(s.values[0]), r: 4, fill: s.color }, g);
     }
 
+    if (hatch) {
+      const bw = bars ? Math.min(36, Math.max(1.5, band * 0.72)) : n > 1 ? w / (n - 1) : w;
+      series[0].values.forEach((v, i) => {
+        if (!v || !opts.est[i]) return;
+        const left = Math.max(pad.left, x(i) - bw / 2), right = Math.min(pad.left + w, x(i) + bw / 2);
+        el('rect', { x: left, y: y(v), width: right - left, height: y(0) - y(v), fill: hatch, class: 'chart-est' }, svg);
+      });
+    }
+
     // Warstwa najechania: pionowa linia + kropki + dymek
     const hover = el('g', { class: 'chart-hover', visibility: 'hidden' }, svg);
     const vline = el('line', { y1: pad.top, y2: pad.top + h, class: 'chart-crosshair' }, hover);
@@ -203,6 +222,9 @@
     tip.className = 'chart-tip hidden';
     container.appendChild(svg);
     container.appendChild(tip);
+    if (hatch && series[0].values.some((v, i) => v && !opts.est[i])) {
+      container.insertAdjacentHTML('beforeend', `<p class="est-legend"><span><i style="background-color:${esc(series[0].color)}"></i>z eksportu</span><span><i class="est-key" style="background-color:${esc(series[0].color)}"></i>szacowane</span></p>`);
+    }
 
     const markBar = (i) => {
       if (!bars) return;

@@ -948,10 +948,6 @@ i.fr-b, .fr-bar--b { background: #338ced; }
   .rec-hero__name { font-size: 1.1rem; }
   .rec-hero__val { font-size: 0.95rem; }
 }
-.how summary { display: inline-block; padding: 0.3rem 0; cursor: pointer; font-weight: 600; color: var(--text-2); }
-.how summary::before { content: '›'; display: inline-block; margin-right: 0.4rem; transition: transform 0.2s; }
-.how[open] summary::before { transform: rotate(90deg); }
-.how summary::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) { .is-added { animation: none; } }
 
 /* ── Porównanie dwóch okresów ── */

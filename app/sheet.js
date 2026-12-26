@@ -163,7 +163,7 @@ function renderItem(fresh) {
       ${kind === 'album' ? `<h4 class="sub-title">Utwory z albumu <small>od początku</small></h4><div id="item-tracks">${trackList(d.tracks, 'track')}</div>` : ''}`;
   syncSeg('item-unit', 'unit', unit, allowedUnits(from, to));
   const tl = A.timeline(d.rows, from, to, unit, [{ key: d.name, match: () => true }]);
-  C.lineChart(document.getElementById('item-chart'), { buckets: tl.buckets, unit, area: true, series: [{ name: d.name, color: SPOTIFY_GREEN, values: tl.series[0].values }] });
+  C.lineChart(document.getElementById('item-chart'), { buckets: tl.buckets, unit, area: true, est: estFlags(d.rows, tl.buckets, unit), series: [{ name: d.name, color: SPOTIFY_GREEN, values: tl.series[0].values }] });
   if (life) drawLife(life, d.rows);
   if (fresh) enter(box, `${kind}|${key}|${Date.now()}`);
 }

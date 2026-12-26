@@ -122,6 +122,7 @@ function renderArtist(rangeFrom, rangeTo) {
     buckets: tl.buckets,
     unit,
     area: true,
+    est: shown.length === 1 ? estFlags(own, tl.buckets, unit) : null,
     series: shown.map((a, i) => ({ name: a.name, color: a.color, values: tl.series[i].values }))
   });
 }

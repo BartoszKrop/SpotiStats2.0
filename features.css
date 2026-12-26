@@ -444,3 +444,13 @@ body.has-mini { padding-bottom: calc(var(--tabbar) + 88px + env(safe-area-inset-
 #sec-trend .section-head { flex-wrap: wrap; }
 #sec-trend .section-title { flex: 1 0 100%; }
 .session__covers { width: 68px; margin-right: 8px; }
+
+/* ─── „i” przy sekcji, okno „Jak to działa”, szacowane minuty ─── */
+.how summary { cursor: pointer; font-weight: 600; color: var(--text-2); min-height: 44px; display: flex; align-items: center; }
+.how-btn { position: relative; flex: none; width: 20px; height: 20px; padding: 0; margin-right: auto; border: 1px solid var(--text-3); border-radius: 50%; background: none; color: var(--text-2); font: italic 700 0.75rem/1 Georgia, serif; cursor: pointer; }
+.how-btn::after { content: ''; position: absolute; inset: -12px; }
+.how-topic h4 { margin: 12px 0 4px; font-size: 0.9rem; }
+.how-topic + .how-topic { border-top: 1px solid var(--line); padding-top: 16px; }
+.kpi-spark i.is-est, .est-key { background-image: repeating-linear-gradient(45deg, transparent 0 2px, rgba(0, 0, 0, 0.65) 2px 4px); }
+.est-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.75rem; color: var(--text-2); margin-top: 8px; }
+.est-legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -2px; border-radius: 2px; background-color: var(--green); }

@@ -31,6 +31,8 @@ const tab = (id) => (page) => page.evaluate((t) => document.querySelector(`[data
 /** Nazwa widoku -> jak do niego dojść ze świeżo otwartej strony. */
 const VIEWS = {
   pusty: null,
+  jak: async (page) => { await tab('habits')(page); await page.evaluate(() => drawUpTo('sec-trips')); await click(page, '[data-how=wyjazdy]'); },
+  szacowane: async (page) => { await page.evaluate(() => { const n = state.rows.length; state.rows.slice(n - 120).forEach((r) => { r.est = 1; }); render(); }); },
   miejsca: async (page) => { await tab('time')(page); await click(page, '#time-view [data-view=places]'); },
   sesje: async (page) => { await page.evaluate(() => drawUpTo('sec-recent')); await click(page, '#recent-list summary'); await page.evaluate(() => document.getElementById('sec-recent').scrollIntoView()); },
   wyjazdy: async (page) => { await tab('habits')(page); await page.waitForTimeout(200); await page.evaluate(() => { drawUpTo('sec-trips'); document.getElementById('sec-trips').scrollIntoView(); }); }, // ekran pierwszego wejścia (bez danych przykładowych)
