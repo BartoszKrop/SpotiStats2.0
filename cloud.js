@@ -162,6 +162,17 @@
     return manifest;
   }
 
+  /** Czy token nadal działa: 'ok' | 'bad' | 'unknown' (brak sieci, limit). */
+  async function check({ token, repo }) {
+    try {
+      const res = await fetch(`${API}/repos/${repo}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } });
+      if (res.status === 401 || res.status === 404) return 'bad';
+      if (!res.ok) return 'unknown';
+      const info = await res.json();
+      return info.permissions && info.permissions.push === false ? 'bad' : 'ok';
+    } catch { return 'unknown'; }
+  }
+
   /** Usuwa eksport konta z GitHuba (pliki lat i spis). Odsłuchy z automatu zostają. */
   async function remove({ token, repo, slot, key = null }) {
     const m = await readManifest(token, repo, slot, key);
@@ -174,7 +185,7 @@
     await putFile(token, repo, `konta/${slot}/profil.json`, JSON.stringify(profile), `Profil konta ${slot}`, key);
   }
 
-  const API_EXPORT = { encodeRows, decodeRows, upload, remove, saveProfile, CloudError };
+  const API_EXPORT = { check, encodeRows, decodeRows, upload, remove, saveProfile, CloudError };
   if (typeof module === 'object' && module.exports) module.exports = API_EXPORT;
   else root.SpotiCloud = API_EXPORT;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

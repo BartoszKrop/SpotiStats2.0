@@ -433,21 +433,7 @@ button { font: inherit; color: inherit; }
 }
 @media (hover: hover) { .icon-btn:hover { background: rgba(0, 0, 0, 0.55); } }
 .icon-btn:active { transform: scale(0.92); }
-.menu {
-  position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; min-width: 270px; background: #282828; border-radius: 10px; padding: 0.35rem;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6); display: flex; flex-direction: column; animation: pop 0.14s ease-out;
-}
 @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
-.menu-item {
-  display: flex; align-items: center; gap: 0.8rem; width: 100%; padding: 0.65rem 0.75rem; border: none; border-radius: 6px; background: transparent;
-  color: var(--text); font: inherit; font-size: 0.9rem; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer;
-}
-.menu-item:focus-visible { background: #3e3e3e; outline: none; }
-@media (hover: hover) { .menu-item:hover { background: #3e3e3e; outline: none; } }
-.menu-item .ico { width: 1.15rem; height: 1.15rem; color: var(--text-2); }
-.menu-item span { display: flex; flex-direction: column; }
-.menu-item small { font-size: 0.74rem; font-weight: 500; color: var(--text-2); margin-top: 0.1rem; }
-.menu-item--danger, .menu-item--danger .ico { color: #f3727f; }
 
 /* Pasek pod zakresami: daty + stan automatu (+ sortowanie na telefonie) */
 .subbar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: -0.35rem; }
@@ -524,8 +510,6 @@ body.sheet-open { overflow: hidden; }
   .hero-name { font-size: 2.1rem; padding-right: 2.5rem; }
   .hero-sub { font-size: 0.82rem; line-height: 1.4; }
   .hero-actions { top: 0.9rem; right: 0.75rem; }
-  .menu { position: fixed; top: auto; left: 0.75rem; right: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)); min-width: 0; padding: 0.5rem; border-radius: 14px; z-index: 60; }
-  .menu-item { padding: 0.85rem 0.8rem; font-size: 0.95rem; }
 
   /* Dolny pasek okresów: wszystko w jednym rzędzie, bez przewijania */
   .lbl-long { display: none; }
@@ -567,7 +551,6 @@ body.sheet-open { overflow: hidden; }
 .live-dot { flex-shrink: 0; }
 @media (max-width: 900px) {
   .account-list { padding: 4px; margin: -4px; }
-  .menu { box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.55), 0 16px 40px rgba(0, 0, 0, 0.6); }
 }
 @media (max-width: 900px) { .layout { grid-template-rows: auto 1fr; min-height: 100dvh; } }
 
@@ -1143,7 +1126,6 @@ i.fr-b, .fr-bar--b { background: #338ced; }
   .track-row--recent { grid-template-columns: 44px minmax(0, 1fr) auto; }
   body { background: var(--base); }
   .od-item { padding: 0.45rem 0.6rem; }
-  .menu { bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
 }
 /* Dotyk: „Posłuchaj” jest zawsze widoczne, więc nie może krzyczeć przy każdym wierszu */
 @media (hover: none) {

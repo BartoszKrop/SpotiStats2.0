@@ -305,6 +305,7 @@ function wire() {
   wireRange();
   wireItem();
   wireCapsule();
+  wireStatus();
   wireSummaries();
   wireShare();
   wireFriend();

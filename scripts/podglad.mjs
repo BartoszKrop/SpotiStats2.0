@@ -43,7 +43,7 @@ const VIEWS = {
   albumy: (page) => click(page, '#ta-tabs [data-tab="albums"]'),
   zakres: (page) => click(page, '[data-range="custom"]'),
   menu: (page) => click(page, '#btn-menu'),
-  dane: (page) => click(page, '#btn-data'),
+  dane: async (page) => { await click(page, '#btn-menu'); await click(page, '#btn-data'); },
   odtwarzanie: (page) => click(page, '#btn-player'),
   profil: (page) => click(page, '[data-edit-profile]'),
   uklad: (page) => click(page, '[data-edit-order]'),

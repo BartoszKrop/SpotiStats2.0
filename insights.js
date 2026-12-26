@@ -361,6 +361,37 @@
     while (out.length < limit && take('both'));
     return out;
   }
+  /**
+   * Stan danych i połączeń: eksport, automat, odtwarzanie, kopia na GitHubie.
+   * level: 'ok' | 'warn' | 'bad'; action = nazwa przycisku naprawy (null, gdy nic nie trzeba robić).
+   */
+  function dataStatus({ now, lastExport = 0, importedAt = 0, account = null, tokenDays = null, lifetime = 182, player = false, cloudToken = 'none' }) {
+    const day = 86_400_000, out = [];
+    const add = (id, level, text, action = null) => out.push({ id, level, text, action });
+    const date = (t) => new Date(t).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+    if (!lastExport) add('export', 'bad', 'Nie ma jeszcze eksportu ze Spotify.', 'Dodaj eksport');
+    else if (now - lastExport > 180 * day) add('export', 'warn', `Sięga do ${date(lastExport)}, czyli ponad pół roku wstecz.`, 'Dodaj nowszy');
+    else add('export', 'ok', `Sięga do ${date(lastExport)}.`);
+
+    const sync = account && account.lastSync ? Date.parse(account.lastSync) : 0;
+    const until = account && account.connectedAt ? date(Date.parse(account.connectedAt) + lifetime * day) : '';
+    if (!account || !account.connectedAt) add('auto', 'warn', 'Niepodłączony, więc nowe odsłuchy nie dociągają się same.', 'Włącz automat');
+    else if (account.error === 'invalid_grant' || (tokenDays !== null && tokenDays >= lifetime)) add('auto', 'bad', 'Logowanie do Spotify wygasło.', 'Zaloguj ponownie');
+    else if (account.error) add('auto', 'bad', `Ostatnia synchronizacja się nie udała: ${account.error}`, 'Sprawdź');
+    else if (sync && now - sync > 6 * 3_600_000) add('auto', 'bad', `Nie synchronizował się od ${Math.floor((now - sync) / 3_600_000)} godz.`, 'Sprawdź');
+    else if (tokenDays !== null && tokenDays > lifetime - 14) add('auto', 'warn', `Logowanie wygasa ${until}.`, 'Odnów');
+    else add('auto', 'ok', `${sync ? `Ostatnio ${Math.max(0, Math.round((now - sync) / 60_000))} min temu` : 'Podłączony'}. Logowanie ważne do ${until}.`);
+
+    if (player) add('player', 'ok', 'Połączone: możesz robić playlisty i grać na urządzeniu.');
+    else add('player', 'warn', 'Niepołączone, więc nie ma playlist ani grania na urządzeniu.', 'Połącz');
+
+    const copy = account && account.export ? account.export.importedAt : 0;
+    if (cloudToken === 'bad') add('cloud', 'bad', 'GitHub nie przyjmuje zapisanego tokenu.', 'Wklej nowy');
+    else if (!copy) add('cloud', 'warn', 'Nie ma kopii, eksport jest tylko na tym urządzeniu.', lastExport ? 'Zapisz' : null);
+    else if (importedAt > copy + 1000) add('cloud', 'warn', `Kopia z ${date(copy)} jest starsza niż eksport tutaj.`, 'Zapisz');
+    else add('cloud', 'ok', `Kopia z ${date(copy)}${cloudToken === 'ok' ? ', token działa' : ''}.`);
+    return out;
+  }
   /** Wspólni wykonawcy i kto odkrył ich pierwszy (tylko tacy, których obie osoby naprawdę słuchają). */
   function whoWasFirst(a, b, { minPlays = 5, limit = 10 } = {}) {
     const stat = (rows) => { const m = new Map(); for (const r of rows) { if (!isPlay(r)) continue; const e = m.get(r.artist); if (e) e.n++; else m.set(r.artist, { n: 1, t: r.t }); } return m; };
@@ -438,7 +469,7 @@
     return { total, again, list };
   }
 
-  const API = { sharedPlaylist, favouriteAlbumSteps, playedAfter, calibrateLive, keptDiscoveries, lifeCurve, typicalHitLife, skipMoments, albumHabits, trips, raceTurns, matchmaker, whoWasFirst, baseTitle, favouriteAlbums, missingTracks };
+  const API = { dataStatus, sharedPlaylist, favouriteAlbumSteps, playedAfter, calibrateLive, keptDiscoveries, lifeCurve, typicalHitLife, skipMoments, albumHabits, trips, raceTurns, matchmaker, whoWasFirst, baseTitle, favouriteAlbums, missingTracks };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiInsights = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -34,11 +34,12 @@ Nigdy nie otwieraj `jszip.min.js`. `styles.css`, `index.html` i `analytics.js` s
 | `app/friends.js` | Znajomi: porównanie, swat |
 | `app/sheet.js` | okno karty na wierzchu, karta utworu i albumu, obrazek wykonawcy (okno) |
 | `app/artist-card.js` | karta wykonawcy, porównanie wykonawców, lista wyboru wykonawcy |
-| `app/settings.js` | „Ułóż sekcje”, menu „⋯”, własny zakres dat, `openDialog`/`closeDialog` |
+| `app/settings.js` | „Ułóż sekcje”, własny zakres dat, `openDialog`/`closeDialog` |
 | `app/sync.js` | wczytanie konta, odświeżanie z gałęzi `dane`, zapis eksportu na GitHubie |
 | `app/playback.js` | okno „Odtwarzanie Spotify”, playlista, działanie „Posłuchaj” |
 | `app/capsule.js` | „Kapsuła czasu” i „Wspólna playlista” |
 | `app/summaries.js` | kafel podsumowania na Przeglądzie i ekran „Twoje podsumowania” |
+| `app/menu.js` | okno menu „⋯” i „Stan danych” |
 | `app/demo.js` | dane przykładowe |
 | `app/events.js` | `wire()`: podpięcie przełączników i kliknięć |
 | `app/start.js` | hasło, `init()`, service worker (musi być ostatni) |

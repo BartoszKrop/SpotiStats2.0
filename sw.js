@@ -13,7 +13,7 @@ const MAX_IMAGES = 600;
 const FILES = [
   './', './index.html', './spotify.html', './styles.css', './features.css', './manifest.webmanifest',
   './jszip.min.js', './analytics.js', './insights.js', './music.js', './music-ui.js', './top-ui.js', './charts.js', './art.js', './crypt.js', './cloud.js', './live.js', './player.js', './race.js', './days.js', './poster.js', './recap.js', './now.js', './days-ui.js', './search.js',
-  './app/core.js', './app/nav.js', './app/images.js', './app/accounts.js', './app/render.js', './app/motion.js', './app/home.js', './app/discover.js', './app/habits.js', './app/time.js', './app/friends.js', './app/sheet.js', './app/artist-card.js', './app/settings.js', './app/sync.js', './app/playback.js', './app/capsule.js', './app/summaries.js', './app/demo.js', './app/events.js', './app/start.js',
+  './app/core.js', './app/nav.js', './app/images.js', './app/accounts.js', './app/render.js', './app/motion.js', './app/home.js', './app/discover.js', './app/habits.js', './app/time.js', './app/friends.js', './app/sheet.js', './app/artist-card.js', './app/settings.js', './app/sync.js', './app/playback.js', './app/capsule.js', './app/summaries.js', './app/menu.js', './app/demo.js', './app/events.js', './app/start.js',
   './ikony/icon.svg', './ikony/favicon-32.png', './ikony/apple-touch-icon.png', './ikony/icon-192.png', './ikony/icon-512.png'
 ];
 const IMAGE_HOSTS = /(^|\.)(scdn\.co|spotifycdn\.com|dzcdn\.net)$/;

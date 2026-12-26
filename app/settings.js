@@ -1,6 +1,6 @@
 /*
  * SpotiStats — Okna i menu: „Ułóż sekcje”, menu „⋯”, własny zakres dat, otwieranie okien na wierzchu.
- * Najważniejsze: openDialog, closeDialog, openOrder, openRange, closeMenu.
+ * Najważniejsze: openDialog, closeDialog, openOrder, openRange.
  */
 'use strict';
 
@@ -91,27 +91,6 @@ function wireOrder() {
   });
 }
 
-// ─── MENU „⋯”
-function closeMenu() {
-  const menu = document.getElementById('hero-menu');
-  if (menu.classList.contains('hidden')) return;
-  menu.classList.add('hidden');
-  document.getElementById('btn-menu').setAttribute('aria-expanded', 'false');
-}
-function wireMenu() {
-  const btn = document.getElementById('btn-menu');
-  const menu = document.getElementById('hero-menu');
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const open = menu.classList.toggle('hidden') === false;
-    btn.setAttribute('aria-expanded', String(open));
-    if (open) { const first = menu.querySelector('.menu-item:not(.hidden)'); if (first) first.focus({ preventScroll: true }); }
-  });
-  document.getElementById('btn-random-play').addEventListener('click', () => { closeMenu(); playRandomFromHistory(); });
-  document.addEventListener('click', (e) => { if (!menu.contains(e.target) && e.target !== btn) closeMenu(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.classList.contains('hidden')) { closeMenu(); btn.focus(); e.stopImmediatePropagation(); } });
-}
-
 // ─── WŁASNY ZAKRES
 /** „Zakres” świeci też, gdy wybrany jest rok z okna zakresu. */
 function syncRangeChips() {
@@ -176,7 +155,7 @@ function wireRange() {
 }
 
 // ─── OKNA NA WIERZCHU
-const DIALOGS = ['player-panel', 'cloud-panel', 'data-panel', 'share-panel', 'capsule-panel', 'shared-panel', 'recaps-panel', 'range-dialog', 'order-dialog', 'profile-dialog'];
+const DIALOGS = ['menu-dialog', 'player-panel', 'cloud-panel', 'data-panel', 'share-panel', 'capsule-panel', 'shared-panel', 'recaps-panel', 'range-dialog', 'order-dialog', 'profile-dialog'];
 const dialogOpen = (id) => document.getElementById(id).classList.contains('is-open');
 /** Każde okno to wpis na stosie widoków (nav.js), więc „wstecz” zamyka okno, a nie apkę. */
 function openDialog(id) {
@@ -297,11 +276,6 @@ async function maybeLoadCloudExport(slot) {
 }
 
 function wireCloud() {
-  document.getElementById('btn-data').addEventListener('click', () => { closeMenu(); renderCloud(); openDialog('data-panel'); });
-  document.getElementById('data-panel').addEventListener('keydown', (e) => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('label.set-row')) { e.preventDefault(); document.getElementById('reimport-files').click(); }
-  });
-  document.getElementById('btn-cloud').addEventListener('click', () => { closeDialog('data-panel'); openCloud(); });
   document.getElementById('cloud-send').addEventListener('click', cloudSend);
   document.getElementById('cloud-remove').addEventListener('click', cloudRemove);
   document.getElementById('cloud-forget').addEventListener('click', () => { setToken(''); setCloudMsg('Token usunięty z tej przeglądarki.'); renderCloud(); });

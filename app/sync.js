@@ -226,12 +226,9 @@ function setCloudMsg(text, warn = false) {
 }
 
 function renderCloud() {
-  const btn = document.getElementById('btn-cloud');
-  if (!btn) return;
-  btn.classList.toggle('hidden', !hasExport());
   const acc = accountOf(state.slot);
   const token = getToken();
-  document.getElementById('cloud-token-box').classList.toggle('hidden', Boolean(token));
+  document.getElementById('cloud-token-box').classList.toggle('hidden', Boolean(token) && cloudTokenState !== 'bad');
   document.getElementById('cloud-forget').classList.toggle('hidden', !token);
   document.getElementById('cloud-remove').classList.toggle('hidden', !acc.export);
   document.getElementById('cloud-name-box').classList.remove('hidden');

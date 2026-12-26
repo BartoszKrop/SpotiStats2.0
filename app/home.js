@@ -16,8 +16,7 @@ function renderHero(sum) {
   const avEl = document.getElementById('hero-avatar');
   if (avEl.dataset.sig !== av) { avEl.outerHTML = av; document.getElementById('hero-avatar').dataset.sig = av; }
   // Tło: własne zdjęcie → zdjęcie Twojego nr 1 (rozmyte) → spokojny gradient.
-  document.querySelector('.menu-item[data-edit-profile]').classList.toggle('hidden', Boolean(demo));
-  const hero = document.getElementById('hero');
+    const hero = document.getElementById('hero');
   let cover = prof.cover || '';
   let blurred = false;
   if (!cover && sum && state.rows.length) {

@@ -139,3 +139,16 @@ test('sharedPlaylist: połowa wspólnych, polecenia po równo i najwyżej 2 utwo
   for (const x of list) per.set(x.artist, (per.get(x.artist) || 0) + 1);
   assert.ok(Math.max(...per.values()) <= 2);
 });
+
+test('dataStatus: kropki i przyciski tylko tam, gdzie trzeba działać', () => {
+  const now = Date.parse('2026-12-20T12:00:00Z'), day = 86_400_000;
+  const by = (list) => Object.fromEntries(list.map((s) => [s.id, s]));
+  const good = by(I.dataStatus({ now, lastExport: now - day, importedAt: now - day, player: true, cloudToken: 'ok', tokenDays: 10,
+    account: { connectedAt: '2026-12-01T00:00:00Z', lastSync: '2026-12-20T11:00:00Z', export: { importedAt: now - day } } }));
+  assert.deepEqual(Object.values(good).map((s) => [s.level, s.action]), [['ok', null], ['ok', null], ['ok', null], ['ok', null]]);
+  const bad = by(I.dataStatus({ now, account: { connectedAt: '2026-01-01T00:00:00Z', error: 'invalid_grant' }, cloudToken: 'bad' }));
+  assert.equal(bad.export.level, 'bad');
+  assert.equal(bad.auto.action, 'Zaloguj ponownie');
+  assert.equal(bad.cloud.action, 'Wklej nowy');
+  assert.equal(bad.player.level, 'warn');
+});

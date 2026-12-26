@@ -114,15 +114,7 @@
             <p id="hero-sub" class="hero-sub"></p>
           </div>
           <div class="hero-actions" id="topbar-actions">
-            <button id="btn-menu" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="hero-menu" title="Więcej opcji"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg><span class="sr-only">Więcej opcji</span></button>
-            <div id="hero-menu" class="menu hidden" role="menu" aria-label="Opcje konta">
-              <button id="btn-recap" class="menu-item hidden" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span>Podsumowanie roku<small>z obrazkiem do wysłania</small></span></button>
-              <button class="menu-item" type="button" role="menuitem" data-edit-profile><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>Edytuj profil<small>nazwa, zdjęcie profilowe, tło</small></span></button>
-              <button class="menu-item" type="button" role="menuitem" data-edit-order><svg class="ico" aria-hidden="true"><use href="#i-reorder"/></svg><span>Ułóż sekcje<small>kolejność i ukrywanie w każdej zakładce</small></span></button>
-              <button id="btn-random-play" class="menu-item" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span>Odtwórz losowy utwór<small>z Twojej historii, na Spotify</small></span></button>
-              <button id="btn-player" class="menu-item" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-speaker"/></svg><span>Odtwarzanie Spotify<small>playlista z topki, graj na urządzeniu</small></span></button>
-              <button id="btn-data" class="menu-item" type="button" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg><span>Dane i konto<small>eksport, GitHub, automat, hasło</small></span></button>
-            </div>
+            <button id="btn-menu" class="icon-btn" type="button" aria-haspopup="dialog" aria-controls="menu-dialog" title="Więcej opcji"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg><span class="sr-only">Więcej opcji</span></button>
           </div>
         </header>
 
@@ -583,26 +575,45 @@
       </div>
     </div>
 
+    <!-- ─── MENU „⋯” ─── -->
+    <div id="menu-dialog" class="sheet sheet--dialog sheet--bottom hidden" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+      <div class="sheet__backdrop" data-dlg-close></div>
+      <div class="sheet__panel pd">
+        <div class="sheet__bar">
+          <button type="button" class="icon-btn" data-dlg-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Zamknij</span></button>
+          <span class="sheet__title" id="menu-title">Menu</span>
+        </div>
+        <div class="sheet__body pd-body panel">
+          <button type="button" class="menu-who" id="menu-who" data-edit-profile></button>
+          <div class="menu-grid">
+            <button type="button" class="menu-act hidden" id="btn-recap"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span>Mój rok</span></button>
+            <button type="button" class="menu-act" id="btn-random-play"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span>Losowy utwór</span></button>
+            <button type="button" class="menu-act" id="btn-top-playlist"><svg class="ico" aria-hidden="true"><use href="#i-top"/></svg><span>Playlista z topki</span></button>
+            <button type="button" class="menu-act" data-logout><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>Zmień osobę</span></button>
+          </div>
+          <div class="set-list">
+            <button type="button" class="set-row" data-edit-order><svg class="ico" aria-hidden="true"><use href="#i-reorder"/></svg><span>Układ sekcji<small>kolejność i ukrywanie</small></span></button>
+            <button type="button" class="set-row" id="btn-player"><svg class="ico" aria-hidden="true"><use href="#i-speaker"/></svg><span>Połączenie ze Spotify<small>playlista, graj na urządzeniu</small></span></button>
+            <label class="set-row" tabindex="0"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg><span>Nowy eksport<small>dołoży się bez dublowania</small></span>
+              <input id="reimport-files" type="file" accept=".zip,.json,application/json,application/zip" multiple class="sr-only" tabindex="-1" /></label>
+            <button type="button" class="set-row" id="btn-data"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg><span>Automat i kopia<small>stan danych i połączeń</small></span></button>
+            <button type="button" class="set-row hidden" id="btn-lock"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span>Hasło<small>zapomnij je na tym urządzeniu</small></span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ─── DANE I KONTO ─── -->
     <div id="data-panel" class="sheet sheet--dialog hidden" role="dialog" aria-modal="true" aria-labelledby="data-title">
       <div class="sheet__backdrop" data-dlg-close></div>
       <div class="sheet__panel pd">
         <div class="sheet__bar">
           <button type="button" class="icon-btn" data-dlg-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Zamknij</span></button>
-          <span class="sheet__title" id="data-title">Dane i konto</span>
+          <span class="sheet__title" id="data-title">Stan danych</span>
         </div>
         <div class="sheet__body pd-body panel">
+          <ul id="status-list" class="status-list"></ul>
           <p id="data-info" class="panel-text"></p>
-          <div class="set-list">
-            <label class="set-row" tabindex="0"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg><span>Dodaj nowszy eksport<small>dołoży się bez dublowania</small></span>
-                <input id="reimport-files" type="file" accept=".zip,.json,application/json,application/zip" multiple class="sr-only" tabindex="-1" /></label>
-            <button class="set-row" id="btn-cloud" type="button"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg><span>Zapisz na GitHubie<small>żeby eksport był na każdym urządzeniu</small></span></button>
-            <a class="set-row" href="./spotify.html"><svg class="ico" aria-hidden="true"><use href="#i-sync"/></svg><span>Automat Spotify<small>dociąga nowe odsłuchy co godzinę</small></span></a>
-          </div>
-          <div class="set-list">
-            <button class="set-row" type="button" data-logout><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>Zmień konto<small>wróć do wyboru osoby</small></span></button>
-            <button class="set-row hidden" id="btn-lock" type="button"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span>Zapomnij hasło<small>to urządzenie znów o nie zapyta</small></span></button>
-          </div>
           <button id="btn-clear-data" class="link-btn set-danger" type="button">Usuń eksport z tej przeglądarki</button>
         </div>
       </div>
@@ -821,6 +832,7 @@
     <script src="./app/playback.js?v=61"></script>
     <script src="./app/capsule.js?v=61"></script>
     <script src="./app/summaries.js?v=61"></script>
+    <script src="./app/menu.js?v=61"></script>
     <script src="./app/demo.js?v=61"></script>
     <script src="./app/events.js?v=61"></script>
     <script src="./app/start.js?v=61"></script>
