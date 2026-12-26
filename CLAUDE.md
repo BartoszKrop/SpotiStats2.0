@@ -37,6 +37,8 @@ Nigdy nie otwieraj `jszip.min.js`. `styles.css`, `index.html` i `analytics.js` s
 | `app/settings.js` | „Ułóż sekcje”, menu „⋯”, własny zakres dat, `openDialog`/`closeDialog` |
 | `app/sync.js` | wczytanie konta, odświeżanie z gałęzi `dane`, zapis eksportu na GitHubie |
 | `app/playback.js` | okno „Odtwarzanie Spotify”, playlista, działanie „Posłuchaj” |
+| `app/capsule.js` | „Kapsuła czasu” i „Wspólna playlista” |
+| `app/summaries.js` | kafel podsumowania na Przeglądzie i ekran „Twoje podsumowania” |
 | `app/demo.js` | dane przykładowe |
 | `app/events.js` | `wire()`: podpięcie przełączników i kliknięć |
 | `app/start.js` | hasło, `init()`, service worker (musi być ostatni) |

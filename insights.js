@@ -328,6 +328,39 @@
     return out;
   }
 
+  /**
+   * Wspólna playlista: ok. połowa to utwory, które grają obie osoby, reszta po równo polecenia w obie strony.
+   * Najwyżej `perArtist` utwory jednego wykonawcy. from: 'both' | 'a' | 'b' (czyje to jest).
+   */
+  function sharedPlaylist(a, b, { limit = 25, perArtist = 2 } = {}) {
+    const other = new Map(A.top(b, 'track', { sortBy: 'plays', limit: 0 }).map((t) => [t.key, t]));
+    const both = A.top(a, 'track', { sortBy: 'plays', limit: 0 })
+      .filter((t) => t.plays >= 2 && other.has(t.key) && other.get(t.key).plays >= 2)
+      .map((t) => ({ t, w: Math.min(t.plays, other.get(t.key).plays) }))
+      .sort((x, y) => y.w - x.w || x.t.name.localeCompare(y.t.name)).map((x) => x.t);
+    const lists = { both, a: matchmaker(a, b, { limit: 100 }), b: matchmaker(b, a, { limit: 100 }) };
+    const used = new Map(), taken = new Set(), out = [], at = { both: 0, a: 0, b: 0 };
+    const take = (from) => {
+      for (const list = lists[from]; at[from] < list.length;) {
+        const t = list[at[from]++];
+        const n = used.get(t.artist) || 0;
+        if (n >= perArtist || taken.has(t.key)) continue;
+        used.set(t.artist, n + 1); taken.add(t.key); out.push({ ...t, from });
+        return true;
+      }
+      return false;
+    };
+    const half = Math.ceil(limit / 2);
+    while (out.length < half && take('both'));
+    // Polecenia na zmianę; gdy którejś strony zabraknie, dopełniają pozostałe listy.
+    const turn = ['a', 'b'];
+    let i = 0, miss = 0;
+    while (out.length < limit && miss < 2) {
+      if (take(turn[i++ % 2])) miss = 0; else miss++;
+    }
+    while (out.length < limit && take('both'));
+    return out;
+  }
   /** Wspólni wykonawcy i kto odkrył ich pierwszy (tylko tacy, których obie osoby naprawdę słuchają). */
   function whoWasFirst(a, b, { minPlays = 5, limit = 10 } = {}) {
     const stat = (rows) => { const m = new Map(); for (const r of rows) { if (!isPlay(r)) continue; const e = m.get(r.artist); if (e) e.n++; else m.set(r.artist, { n: 1, t: r.t }); } return m; };
@@ -405,7 +438,7 @@
     return { total, again, list };
   }
 
-  const API = { favouriteAlbumSteps, playedAfter, calibrateLive, keptDiscoveries, lifeCurve, typicalHitLife, skipMoments, albumHabits, trips, raceTurns, matchmaker, whoWasFirst, baseTitle, favouriteAlbums, missingTracks };
+  const API = { sharedPlaylist, favouriteAlbumSteps, playedAfter, calibrateLive, keptDiscoveries, lifeCurve, typicalHitLife, skipMoments, albumHabits, trips, raceTurns, matchmaker, whoWasFirst, baseTitle, favouriteAlbums, missingTracks };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiInsights = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

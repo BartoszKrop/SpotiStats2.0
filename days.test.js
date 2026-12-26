@@ -89,3 +89,26 @@ test('calendarYear i currentStreak', () => {
   assert.equal(D.currentStreak(t, at(2026, 2, 9)), 8);
   assert.equal(D.currentStreak(t, at(2026, 2, 10)), 0);
 });
+
+test('monthRecap: porównuje z poprzednim miesiącem, a monthList pomija w podsumowaniach miesiące poniżej godziny', () => {
+  const rows = sorted([
+    ...[...Array(10)].map((_, i) => row(at(2026, 1, 3, i), 'Stary')),
+    ...[...Array(30)].map((_, i) => row(at(2026, 2, 3) + i * 3.6e6, i < 20 ? 'Nowy' : 'Stary', `t${i % 3}`)),
+    row(at(2026, 3, 1), 'Stary')
+  ]);
+  const r = D.monthRecap(rows, 2026, 1);
+  assert.equal(r.month, 1);
+  assert.equal(r.topArtists[0].name, 'Nowy');
+  assert.equal(r.prev.month, 0);
+  assert.equal(D.monthRecap(rows, 2025, 5), null);
+  assert.deepEqual(D.monthList(rows).map((m) => m.month), [2, 1, 0]);
+  assert.deepEqual(D.recapMonths(rows).map((m) => m.month), [1]);
+  assert.equal(D.monthTracks(rows, 2026, 1, 2).length, 2);
+});
+
+test('sameSpan: zakończony rok ucinany do tego samego dnia co trwający', () => {
+  const now = at(2026, 12, 20);
+  assert.equal(D.sameSpan(2025, 2026, at(2026, 12, 15), now), at(2025, 12, 16, 0));
+  assert.equal(D.sameSpan(2026, 2025, at(2026, 12, 15), now), null);
+  assert.equal(D.sameSpan(2024, 2025, at(2026, 12, 15), now), null);
+});

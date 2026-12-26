@@ -176,7 +176,7 @@ function wireRange() {
 }
 
 // ─── OKNA NA WIERZCHU
-const DIALOGS = ['player-panel', 'cloud-panel', 'data-panel', 'share-panel', 'range-dialog', 'order-dialog', 'profile-dialog'];
+const DIALOGS = ['player-panel', 'cloud-panel', 'data-panel', 'share-panel', 'capsule-panel', 'shared-panel', 'recaps-panel', 'range-dialog', 'order-dialog', 'profile-dialog'];
 const dialogOpen = (id) => document.getElementById(id).classList.contains('is-open');
 /** Każde okno to wpis na stosie widoków (nav.js), więc „wstecz” zamyka okno, a nie apkę. */
 function openDialog(id) {

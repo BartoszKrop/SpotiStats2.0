@@ -47,6 +47,11 @@ const VIEWS = {
   profil: (page) => click(page, '[data-edit-profile]'),
   uklad: (page) => click(page, '[data-edit-order]'),
   rok: (page) => click(page, '#btn-recap'),
+  kapsula: async (page) => { await tab('discover')(page); await click(page, '[data-open-capsule]'); },
+  miesiac: async (page) => { await tab('discover')(page); await click(page, '[data-open-capsule]'); await click(page, '#capsule-body [data-month]'); },
+  wspolna: async (page) => { await tab('friends')(page); await click(page, '#friend-body [data-shared]'); },
+  podsumowania: async (page) => { await click(page, '#btn-recap'); await page.evaluate(() => openRecaps()); },
+  podsumowanieMiesiaca: async (page) => { await page.evaluate(() => recap.open(2026, 10)); },
   // Stos widoków: karta → karta → okno, a potem trzy razy „wstecz”. Ma zostać sam Przegląd w tej samej apce.
   cofanie: async (page) => {
     const state = () => page.evaluate(() => [navStack.map((v) => v.kind).join(','), document.getElementById('artist-sheet').classList.contains('is-open'), state.sheetMode]);

@@ -187,6 +187,8 @@
 
           <button type="button" id="now-strip" class="now hidden" title="Pokaż historię tego utworu"></button>
 
+          <div id="recap-invite" class="recap-invite card hidden"></div>
+
           <section id="kpi-row" class="kpi-row" aria-label="Podsumowanie"></section>
 
           <section id="sec-top" class="section card" data-tab="artists">
@@ -280,7 +282,7 @@
           </section>
 
           <section id="sec-obsess" class="section card">
-            <div class="section-head"><h2 class="section-title">Obsesje i zapomniane hity</h2></div>
+            <div class="section-head"><h2 class="section-title">Obsesje i zapomniane hity</h2><button type="button" class="btn btn--quiet btn--sm" data-open-capsule><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Kapsuła czasu</button></div>
             <p id="obsess-life" class="when-type hidden"></p>
             <div class="duo">
               <div>
@@ -659,6 +661,40 @@
       </div>
     </div>
 
+    <!-- ─── KAPSUŁA CZASU, WSPÓLNA PLAYLISTA, PODSUMOWANIA ─── -->
+    <div id="capsule-panel" class="sheet sheet--dialog sheet--full hidden" role="dialog" aria-modal="true" aria-labelledby="capsule-panel-title">
+      <div class="sheet__backdrop" data-dlg-close></div>
+      <div class="sheet__panel pd">
+        <div class="sheet__bar">
+          <button type="button" class="icon-btn" data-dlg-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Zamknij</span></button>
+          <span class="sheet__title" id="capsule-panel-title">Kapsuła czasu</span>
+        </div>
+        <div class="sheet__body pd-body panel" id="capsule-body"></div>
+      </div>
+    </div>
+
+    <div id="shared-panel" class="sheet sheet--dialog sheet--full hidden" role="dialog" aria-modal="true" aria-labelledby="shared-panel-title">
+      <div class="sheet__backdrop" data-dlg-close></div>
+      <div class="sheet__panel pd">
+        <div class="sheet__bar">
+          <button type="button" class="icon-btn" data-dlg-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Zamknij</span></button>
+          <span class="sheet__title" id="shared-panel-title">Wspólna playlista</span>
+        </div>
+        <div class="sheet__body pd-body panel" id="shared-body"></div>
+      </div>
+    </div>
+
+    <div id="recaps-panel" class="sheet sheet--dialog sheet--full hidden" role="dialog" aria-modal="true" aria-labelledby="recaps-panel-title">
+      <div class="sheet__backdrop" data-dlg-close></div>
+      <div class="sheet__panel pd">
+        <div class="sheet__bar">
+          <button type="button" class="icon-btn" data-dlg-close title="Zamknij"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Zamknij</span></button>
+          <span class="sheet__title" id="recaps-panel-title">Twoje podsumowania</span>
+        </div>
+        <div class="sheet__body pd-body panel" id="recaps-body"></div>
+      </div>
+    </div>
+
     <!-- ─── WYSZUKIWARKA ─── -->
     <div id="search" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Szukaj w historii">
       <div class="sheet__backdrop" data-search-close></div>
@@ -769,6 +805,8 @@
     <script src="./app/settings.js?v=61"></script>
     <script src="./app/sync.js?v=61"></script>
     <script src="./app/playback.js?v=61"></script>
+    <script src="./app/capsule.js?v=61"></script>
+    <script src="./app/summaries.js?v=61"></script>
     <script src="./app/demo.js?v=61"></script>
     <script src="./app/events.js?v=61"></script>
     <script src="./app/start.js?v=61"></script>

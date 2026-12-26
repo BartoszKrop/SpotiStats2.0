@@ -23,8 +23,12 @@
     const { L } = P, { canvas, c, text, font, fit, shrink, ...b } = P.brush();
     if (photo) b.photo(photo, 960); else b.block(P.GREEN, 860);
     const ink = photo ? '#fff' : '#000';
-    text('Mój rok', L, photo ? 615 : 520, 84, ink);
-    text(String(r.year), L - 8, photo ? 850 : 760, 250, ink, 900);
+    const monthly = r.month !== undefined;
+    text(monthly ? 'Mój miesiąc' : 'Mój rok', L, photo ? 615 : 520, 84, ink);
+    if (monthly) {
+      text(cap(MONTHS[r.month]), L - 4, photo ? 790 : 700, shrink(cap(MONTHS[r.month]), 930, 190, 90), ink, 900);
+      text(String(r.year), L, photo ? 880 : 790, 80, ink, 800);
+    } else text(String(r.year), L - 8, photo ? 850 : 760, 250, ink, 900);
 
     const mins = `${r.est ? '≈ ' : ''}${nf.format(minutes(r.ms))}`;
     text(mins, L, 1010, 108, '#1ed760', 900);
@@ -55,7 +59,7 @@
     return canvas;
   }
 
-  function create({ rows, sortBy, nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, reduceMotion, navPush, navRemove }) {
+  function create({ rows, sortBy, nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, reduceMotion, navPush, navRemove, onSeen }) {
     const el = document.getElementById('recap');
     const slideEl = el.querySelector('.recap__slide'), barsEl = el.querySelector('.recap__bars');
     const nav = { prev: el.querySelector('.recap__nav--prev'), next: el.querySelector('.recap__nav--next') };
@@ -89,7 +93,27 @@
     function list(items, pic, sub) {
       return `<ol class="recap-list">${items.map((it, i) => `<li style="--i:${i}"><span class="recap-list__n">${i + 1}</span>${pic(it)}<span class="recap-list__t"><b>${esc(it.name)}</b><small>${sub(it)}</small></span></li>`).join('')}</ol>`;
     }
+    /** Miesiąc: pięć ekranów — minuty, wykonawca, utwór, odkrycie, obrazek. */
+    function monthSlides(r) {
+      const a = r.topArtists[0], t = r.topTracks[0];
+      const pct = r.prev ? Math.round(r.prev.change * 100) : 0;
+      const name = `${cap(MONTHS[r.month])} ${r.year}`;
+      return [
+        { html: () => `<div class="recap-mid"><p class="recap-lead">${name}: muzyka grała przez</p><p class="recap-big">${num(r.ms)}</p><p class="recap-lead">minut</p>
+          ${r.prev ? `<p class="recap-text">${pct === 0 ? 'Prawie tyle samo co miesiąc wcześniej' : `O <b>${nf.format(Math.abs(pct))}% ${pct > 0 ? 'więcej' : 'mniej'}</b> niż miesiąc wcześniej`}${r.partial ? ' o tej porze' : ''}.</p>` : ''}${r.partial ? `<p class="recap-note">Stan na ${dayName(r.to - 1)}</p>` : ''}</div>` },
+        { html: () => `${photoOf(artistUrl(a.name))}<div class="recap-low">${artistUrl(a.name) ? '' : artistAvatar(a.name, 'recap-face')}<p class="recap-lead">Wykonawca miesiąca</p><p class="recap-name">${esc(a.name)}</p><p class="recap-text"><b>${num(a.ms)} min</b> i ${nf.format(a.plays)} odtw.</p></div>` },
+        { html: () => `<div class="recap-mid"><p class="recap-lead">Utwór miesiąca</p><div class="recap-track">${coverAvatar(`${t.name} ${t.artist}`, t.artist, t.album, 'recap-cover')}<p class="recap-name recap-name--sm">${esc(t.name)}</p><p class="recap-text">${esc(t.artist)} · <b>${nf.format(t.plays)} odtw.</b></p></div></div>` },
+        { html: () => (r.fresh ? `<div class="recap-mid"><p class="recap-lead">Odkrycie miesiąca</p><div class="recap-find">${artistAvatar(r.fresh.best.name, 'avatar--lg')}<p class="recap-text"><b>${esc(r.fresh.best.name)}</b><br>od ${dayName(r.fresh.best.first)}, już ${nf.format(r.fresh.best.plays)} odtw.</p></div><p class="recap-text">Nowi wykonawcy w tym miesiącu: ${nf.format(r.fresh.count)}.</p></div>`
+          : '<div class="recap-mid"><p class="recap-lead">Odkrycia</p><p class="recap-name recap-name--sm">Sami starzy znajomi</p><p class="recap-text">W tym miesiącu nie było nikogo nowego.</p></div>') },
+        shareSlide(`${name}`)
+      ];
+    }
+    function shareSlide(what) {
+      return { last: true, html: () => `<div class="recap-share"><div class="recap-poster">${poster ? `<img src="${poster.url}" alt="Obrazek z podsumowaniem: ${what}">` : '<span class="spinner" aria-hidden="true"></span>'}</div>
+        <div class="recap-actions"><button type="button" class="btn btn--primary" data-recap-share${poster ? '' : ' disabled'}>${canShare() ? 'Wyślij obrazek' : 'Pobierz obrazek'}</button><button type="button" class="btn btn--ghost" data-recap-again>Od początku</button><button type="button" class="btn btn--ghost" data-open-recaps>Wszystkie podsumowania</button></div><p class="recap-status" role="status"></p></div>` };
+    }
     function buildSlides(r) {
+      if (r.month !== undefined) return monthSlides(r);
       const a = r.topArtists[0], t = r.topTracks[0];
       const days = r.ms / 86_400_000;
       const span = days >= 2 ? `${nf.format(Math.round(days))} ${plural(Math.round(days), 'doba', 'doby', 'dób')} bez przerwy` : `${nf.format(Math.round(days * 24))} godz. bez przerwy`;
@@ -111,8 +135,7 @@
         <div class="recap-find">${artistAvatar(r.fresh.best.name, 'avatar--lg')}<p class="recap-text">Najlepsze odkrycie: <b>${esc(r.fresh.best.name)}</b><br>od ${dayName(r.fresh.best.first)}, już ${nf.format(r.fresh.best.plays)} odtw.</p></div></div>` });
       out.push({ html: () => `<div class="recap-mid">${r.type ? `<p class="recap-lead">Twój typ</p><p class="recap-name">${r.type.label}</p><p class="recap-text">${Math.round(r.type.share * 100)}% słuchania przypada na ${r.type.range}.</p>` : ''}
         <p class="recap-lead recap-gap">Najdłuższa seria</p><p class="recap-big">${nf.format(r.streak.days)}</p><p class="recap-text">${plural(r.streak.days, 'dzień', 'dni', 'dni')} z rzędu z muzyką, od ${dayName(D.dayStart(r.streak.from))}. W całym roku: ${nf.format(r.activeDays)} ${plural(r.activeDays, 'dzień', 'dni', 'dni')} ze słuchaniem.</p></div>` });
-      out.push({ last: true, html: () => `<div class="recap-share"><div class="recap-poster">${poster ? `<img src="${poster.url}" alt="Obrazek z podsumowaniem roku ${r.year}">` : '<span class="spinner" aria-hidden="true"></span>'}</div>
-        <div class="recap-actions"><button type="button" class="btn btn--primary" data-recap-share${poster ? '' : ' disabled'}>${canShare() ? 'Wyślij obrazek' : 'Pobierz obrazek'}</button><button type="button" class="btn btn--ghost" data-recap-again>Od początku</button></div><p class="recap-status" role="status"></p></div>` });
+      out.push(shareSlide(String(r.year)));
       return out;
     }
 
@@ -122,7 +145,7 @@
       if (poster) URL.revokeObjectURL(poster.url);
       poster = null;
       const photo = await P.loadPhoto(artistUrl(r.topArtists[0].name));
-      const made = await P.toFile(drawPoster(r, photo, { nf }), `moj-rok-${r.year}.png`);
+      const made = await P.toFile(drawPoster(r, photo, { nf }), r.month === undefined ? `moj-rok-${r.year}.png` : `moj-miesiac-${r.year}-${r.month + 1}.png`);
       if (mine !== job || !made) return;
       poster = made;
       if (isOpen() && slides[at].last) show(at);
@@ -138,6 +161,7 @@
       const same = i === at && slideEl.childElementCount;
       at = Math.max(0, Math.min(slides.length - 1, i));
       const s = slides[at];
+      if (s.last && recap.month === undefined && onSeen) onSeen(recap.year);
       el.classList.toggle('is-green', s.cls === 'is-green');
       el.classList.toggle('is-last', Boolean(s.last));
       slideEl.innerHTML = s.html();
@@ -148,8 +172,8 @@
       nav.prev.disabled = at === 0;
     }
     /** Bez roku otwiera ten najbardziej na czasie; przy otwartym podsumowaniu tylko zmienia rok. */
-    function open(year = D.featuredYear(yearsNow(), Date.now())) {
-      const r = year && recapOf(year);
+    function open(year = D.featuredYear(yearsNow(), Date.now()), month = null) {
+      const r = year && (month === null ? recapOf(year) : D.monthRecap(rows(), year, month, { sortBy: sortBy() }));
       if (!r) return;
       const already = isOpen();
       recap = r;
@@ -203,7 +227,7 @@
       if (e.key === 'ArrowRight') show(at + 1);
       else if (e.key === 'ArrowLeft') show(at - 1);
     });
-    return { syncMenu, open };
+    return { syncMenu, open, close };
   }
 
   root.SpotiRecap = { create };

@@ -353,3 +353,16 @@ body.search-on { overflow: hidden; }
 .section.is-pending > * { visibility: hidden; }
 .section.is-pending { position: relative; overflow: hidden; }
 .section.is-pending::before { content: ''; position: absolute; left: var(--pad); top: var(--pad); width: 40%; height: 1.2rem; border-radius: 6px; background: var(--elev); }
+
+/* ─── siatka miesięcy (kapsuła czasu, podsumowania) i zaproszenie na Przeglądzie ─── */
+.months { display: flex; flex-direction: column; gap: 8px; }
+.months-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.months-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.month { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 8px; border: none; border-radius: 10px; background: hsl(var(--h, 0) 45% 30%); color: #fff; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.month small { font-size: 0.75rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.month.is-empty { background: transparent; color: var(--text-3); cursor: default; }
+.play-box { display: flex; flex-direction: column; gap: 8px; }
+.fr-both { color: var(--green); }
+.recap-invite { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.recap-invite__text { display: flex; flex-direction: column; min-width: 0; }
+.recap-invite__text small { color: var(--text-2); }

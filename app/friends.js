@@ -58,7 +58,10 @@ function swatHtml(mine, other, meName, frName) {
         ${list.length ? `<ol class="fr-list">${list.slice(0, listLimit(id)).map(rec).join('')}</ol>${moreButtons(id, list.length)}` : `<p class="no-data">${empty}</p>`}</div>`;
   };
   const f = s.first;
-  return `<div class="fr-block"><h3 class="fr-h">Muzyczny swat</h3>
+  return `<div class="fr-block"><h3 class="fr-h">Wspólna playlista</h3>
+        <p class="duo-lead">25 utworów: to, co gracie oboje, i polecenia w obie strony.</p>
+        <button type="button" class="btn btn--primary btn--wide" data-shared>Ułóż playlistę</button></div>
+      <div class="fr-block"><h3 class="fr-h">Muzyczny swat</h3>
         <p class="duo-lead">Ulubione utwory jednej osoby, których druga nigdy nie włączyła, choć słucha tego wykonawcy.</p>
         <div class="fr-lists">${col(`Dla: ${frName}`, s.mine, 'swatA', 'Brak poleceń: za mało wspólnych wykonawców.')}${col(`Dla: ${meName}`, s.theirs, 'swatB', 'Brak poleceń: za mało wspólnych wykonawców.')}</div></div>
       ${f.list.length ? `<div class="fr-block"><h3 class="fr-h">Kto był pierwszy</h3>
@@ -137,6 +140,10 @@ function wireFriend() {
   });
   const body = document.getElementById('friend-body');
   const go = (e) => {
+    if (e.target.closest('[data-shared]')) {
+      if (e.type === 'click') openShared(state.rows, friendRowsOf(state.friend), isDemo() ? 'Ty' : accountName(state.slot) || 'Ty', isDemo() ? 'Ola' : accountName(state.friend) || `Konto ${state.friend}`);
+      return;
+    }
     if (pickItem(e)) return;
     if (e.type === 'keydown' && (e.target.closest('a, button') || !isActivate(e))) return;
     const el = e.target.closest('[data-artist]');

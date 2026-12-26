@@ -62,28 +62,26 @@
   }
 
   /**
-   * Podsumowanie roku. Gdy dane urywają się przed końcem roku, `partial` = true, a porównanie z poprzednim
-   * rokiem obejmuje te same dni (prev = null, gdy historia nie sięga jego początku).
+   * Podsumowanie okresu [from, end). Gdy dane urywają się przed jego końcem, `partial` = true. `before` to początek
+   * poprzedniego takiego samego okresu (rok albo miesiąc wcześniej); porównujemy te same dni
+   * (prev = null, gdy historia nie sięga jego początku).
    */
-  function yearRecap(rows, year, { sortBy = 'ms' } = {}) {
-    const from = new Date(year, 0, 1).getTime(), end = new Date(year + 1, 0, 1).getTime();
+  function periodRecap(rows, from, end, { sortBy = 'ms', before = null } = {}) {
     const slice = A.sliceRange(rows, from, end);
     if (!slice.length) return null;
     const partial = rows[rows.length - 1].t < end - DAY_MS;
     const last = new Date(partial ? slice[slice.length - 1].t : end - DAY_MS);
-    const to = new Date(year, last.getMonth(), last.getDate() + 1).getTime();
+    const to = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1).getTime();
     const sum = A.summary(slice, from, to);
 
-    const prevFrom = new Date(year - 1, 0, 1).getTime();
     let prev = null;
-    if (rows[0].t < prevFrom + 14 * DAY_MS) {
-      const p = A.sliceRange(rows, prevFrom, new Date(year - 1, last.getMonth(), last.getDate() + 1).getTime());
-      const ms = p.reduce((a, r) => a + r.ms, 0);
-      if (ms > 0) prev = { year: year - 1, ms, change: (sum.ms - ms) / ms };
+    if (before !== null && rows[0].t < before + Math.min(14 * DAY_MS, (end - from) / 4)) {
+      // Trwający okres porównujemy z tymi samymi dniami poprzedniego.
+      const b = new Date(before), days = dayIndex(to) - dayIndex(from);
+      const stop = partial ? Math.min(from, new Date(b.getFullYear(), b.getMonth(), b.getDate() + days).getTime()) : from;
+      const ms = A.sliceRange(rows, before, stop).reduce((a, r) => a + r.ms, 0);
+      if (ms > 0) prev = { year: b.getFullYear(), month: b.getMonth(), ms, change: (sum.ms - ms) / ms };
     }
-
-    const months = new Array(12).fill(0);
-    for (const r of slice) months[new Date(A.bucketStart(r.t, 'month')).getMonth()] += r.ms;
     const totals = dailyTotals(slice);
     let bestDay = null;
     for (const [i, e] of totals) if (!bestDay || e.ms > bestDay.ms) bestDay = { i, ms: e.ms };
@@ -95,8 +93,8 @@
     const disc = A.discoveries(rows, slice, from, to, 'artist', { limit: 1 });
     const hours = A.listeningHours(slice);
     return {
-      year, from, to, partial, est: slice.some((r) => r.est),
-      ...sum, prev, months, peakMonth: months.indexOf(Math.max(...months)),
+      year: new Date(from).getFullYear(), from, to, partial, est: slice.some((r) => r.est),
+      ...sum, prev,
       artistShare: sum.ms ? artists[0].ms / sum.ms : 0,
       topArtists: artists, topTracks: tracks,
       bestDay: { t: dayStart(bestDay.i), ms: bestDay.ms, artist: dayArtist.name },
@@ -106,6 +104,48 @@
       fresh: disc.warmupUntil > from + 45 * DAY_MS || !disc.list.length ? null : { count: disc.count, best: disc.list[0] },
       type: A.listenerType(hours), peakHour: hours.peakHour
     };
+  }
+
+  function yearRecap(rows, year, opts = {}) {
+    const from = new Date(year, 0, 1).getTime();
+    const r = periodRecap(rows, from, new Date(year + 1, 0, 1).getTime(), { ...opts, before: new Date(year - 1, 0, 1).getTime() });
+    if (!r) return null;
+    const months = new Array(12).fill(0);
+    for (const x of A.sliceRange(rows, from, r.to)) months[new Date(A.bucketStart(x.t, 'month')).getMonth()] += x.ms;
+    return { ...r, months, peakMonth: months.indexOf(Math.max(...months)) };
+  }
+  function monthRecap(rows, year, month, opts = {}) {
+    const r = periodRecap(rows, new Date(year, month, 1).getTime(), new Date(year, month + 1, 1).getTime(), { ...opts, before: new Date(year, month - 1, 1).getTime() });
+    return r && { ...r, month };
+  }
+
+  const monthCache = new WeakMap();
+  /** Miesiące z muzyką, od najnowszego: { year, month, ms, plays, artist } (artist = najdłużej słuchany w tym miesiącu). */
+  function monthList(rows) {
+    let list = monthCache.get(rows);
+    if (list) return list;
+    const map = new Map();
+    for (const r of rows) {
+      const k = A.bucketStart(r.t, 'month');
+      let e = map.get(k);
+      if (!e) map.set(k, (e = { t: k, ms: 0, plays: 0, artists: new Map() }));
+      e.ms += r.ms;
+      if (r.ms >= A.MIN_STREAM_MS) e.plays++;
+      e.artists.set(r.artist, (e.artists.get(r.artist) || 0) + r.ms);
+    }
+    list = [...map.values()].sort((a, b) => b.t - a.t).map((e) => {
+      const d = new Date(e.t);
+      return { year: d.getFullYear(), month: d.getMonth(), ms: e.ms, plays: e.plays, artist: [...e.artists].sort((a, b) => b[1] - a[1])[0][0] };
+    });
+    monthCache.set(rows, list);
+    return list;
+  }
+  /** Miesiące warte podsumowania: co najmniej godzina muzyki. */
+  const recapMonths = (rows) => monthList(rows).filter((m) => m.ms >= 3_600_000);
+  /** Kapsuła czasu: najczęściej włączane utwory miesiąca. */
+  function monthTracks(rows, year, month, limit = 25) {
+    const slice = A.sliceRange(rows, new Date(year, month, 1).getTime(), new Date(year, month + 1, 1).getTime());
+    return A.top(slice, 'track', { sortBy: 'plays', limit }).filter((t) => t.plays);
   }
 
   /**
@@ -191,7 +231,7 @@
     return new Date(year, a.getMonth(), Math.min(a.getDate(), new Date(year, a.getMonth() + 1, 0).getDate()) + 1).getTime();
   }
 
-  const API = { sameSpan, currentStreak, calendarYear, previousBounds, onThisDay, dayIndex, dayStart, dailyTotals, longestStreak, recapYears, featuredYear, yearRecap };
+  const API = { periodRecap, monthRecap, monthList, recapMonths, monthTracks, sameSpan, currentStreak, calendarYear, previousBounds, onThisDay, dayIndex, dayStart, dailyTotals, longestStreak, recapYears, featuredYear, yearRecap };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiDays = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -88,6 +88,53 @@ function playerLogout() {
   renderPlayer();
 }
 
+/**
+ * Prywatna playlista z listy utworów ({ name, artist, uri }). Brakujące adresy wyszukuje w Spotify.
+ * Zwraca { url, count, missed }.
+ */
+async function makeSpotifyPlaylist(tracks, nameFor, status) {
+  const P = window.SpotiPlayer;
+  if (!tracks.length) throw new Error('Brak utworów w tym zakresie.');
+  status(`Szukam ${tracks.length} utworów na Spotify…`);
+  const uris = [];
+  for (const t of tracks) {
+    if (t.uri && /^spotify:track:/.test(t.uri)) { uris.push(t.uri); continue; }
+    const found = await resolveTrackUri(t.name, t.artist);
+    if (found) uris.push(found);
+  }
+  if (!uris.length) throw new Error('Nie znaleziono żadnego z tych utworów na Spotify.');
+  status('Tworzę playlistę…');
+  const name = nameFor(uris.length);
+  const playlist = await P.createPlaylist(name, `Wygenerowano w SpotiStats, ${fmtDate(Date.now())}.`);
+  await P.addTracks(playlist.id, uris);
+  return { name, url: playlist.external_urls.spotify, count: uris.length, missed: tracks.length - uris.length };
+}
+const playlistDone = (r) => `Gotowe: „${r.name}”, ${r.count} utworów${r.missed ? ` (nie udało się dopasować: ${r.missed})` : ''}.`;
+/**
+ * Przycisk „Zagraj” pod listą (kapsuła, wspólna playlista). Bez połączonego Spotify zostają linki przy utworach
+ * i droga do połączenia. box = element z przyciskiem [data-play-list] i polem .panel-status.
+ */
+async function playList(box, tracks, nameFor) {
+  const P = window.SpotiPlayer;
+  const status = box.querySelector('.panel-status');
+  const btn = box.querySelector('[data-play-list]');
+  if (!P || !P.isConnected()) { openPlayer(); return; }
+  btn.disabled = true;
+  status.classList.remove('is-error');
+  try {
+    const r = await makeSpotifyPlaylist(tracks, nameFor, (t) => { status.textContent = t; });
+    status.innerHTML = `<span>${esc(playlistDone(r))}</span><a class="btn btn--outline btn--sm" href="${esc(r.url)}" target="_blank" rel="noopener">Otwórz playlistę</a>`;
+  } catch (err) {
+    status.textContent = err.message || 'Nie udało się zrobić playlisty.';
+    status.classList.add('is-error');
+  } finally { btn.disabled = false; }
+}
+const playListHtml = () => {
+  const on = Boolean(window.SpotiPlayer && window.SpotiPlayer.isConnected());
+  return `<button type="button" class="btn btn--primary btn--wide" data-play-list>${on ? 'Zagraj' : 'Połącz Spotify, żeby zagrać'}</button>
+    ${on ? '' : '<p class="panel-text">Bez połączenia posłuchasz pojedynczych utworów przyciskiem przy każdym.</p>'}<p class="panel-status" role="status" aria-live="polite"></p>`;
+};
+
 /** Playlista z aktualnej topki utworów (ten sam zakres i sortowanie co na stronie). */
 async function playerMakePlaylist() {
   const P = window.SpotiPlayer;
@@ -97,21 +144,8 @@ async function playerMakePlaylist() {
   try {
     const { from, to } = currentBounds();
     const tracks = A.top(sliceOf(state.rows, from, to), 'track', { sortBy: state.sortBy, limit: 50 });
-    if (!tracks.length) throw new Error('Brak utworów w tym zakresie.');
-    setPlayerMsg(`Szukam ${tracks.length} utworów na Spotify…`);
-    const uris = [];
-    for (const t of tracks) {
-      if (t.uri && /^spotify:track:/.test(t.uri)) { uris.push(t.uri); continue; }
-      const found = await P.searchTrackUri(t.name, t.artist).catch(() => null);
-      if (found) uris.push(found);
-    }
-    if (!uris.length) throw new Error('Nie znaleziono żadnego z tych utworów na Spotify.');
-    setPlayerMsg('Tworzę playlistę…');
-    const name = `Top ${uris.length} ${periodName()} (SpotiStats)`;
-    const playlist = await P.createPlaylist(name, `Wygenerowano w SpotiStats, ${fmtDate(Date.now())}.`);
-    await P.addTracks(playlist.id, uris);
-    const skipped = tracks.length - uris.length;
-    setPlayerMsg(`Gotowe: „${name}”, ${uris.length} utworów${skipped ? ` (${skipped} nie znaleziono)` : ''}. Otwórz: ${playlist.external_urls.spotify}`);
+    const r = await makeSpotifyPlaylist(tracks, (n) => `Top ${n} ${periodName()} (SpotiStats)`, setPlayerMsg);
+    setPlayerMsg(`${playlistDone(r)} Otwórz: ${r.url}`);
   } catch (err) {
     setPlayerMsg(err.message || 'Nie udało się zrobić playlisty.', true);
   } finally {

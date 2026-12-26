@@ -303,6 +303,8 @@ function wire() {
   wireProfile();
   wireRange();
   wireItem();
+  wireCapsule();
+  wireSummaries();
   wireShare();
   wireFriend();
   wireCompare();

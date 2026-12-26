@@ -122,3 +122,20 @@ test('playedAfter: co leci zaraz po utworze, bez przewinięć i długich przerw'
   assert.deepEqual([a.total, a.again], [4, 1]);
   assert.deepEqual(a.list.map((e) => [e.name, e.times]), [['y', 2]]);
 });
+
+test('sharedPlaylist: połowa wspólnych, polecenia po równo i najwyżej 2 utwory wykonawcy', () => {
+  let t = 1_700_000_000_000;
+  const plays = (artist, track, n) => [...Array(n)].map(() => ({ t: (t += 200_000), artist, track, album: '', uri: '', ms: 180_000 }));
+  const both = [...Array(20)].flatMap((_, i) => plays(`W${i}`, 'razem', 6));
+  const mine = both.concat([...Array(10)].flatMap((_, i) => plays(`W${i}`, 'moje', 9)));
+  const theirs = both.concat([...Array(10)].flatMap((_, i) => plays(`W${i + 10}`, 'jego', 9)));
+  const list = I.sharedPlaylist(mine, theirs, { limit: 25 });
+  const by = (f) => list.filter((x) => x.from === f).length;
+  assert.equal(list.length, 25);
+  assert.equal(by('both'), 13);
+  assert.equal(by('a'), 6);
+  assert.equal(by('b'), 6);
+  const per = new Map();
+  for (const x of list) per.set(x.artist, (per.get(x.artist) || 0) + 1);
+  assert.ok(Math.max(...per.values()) <= 2);
+});
