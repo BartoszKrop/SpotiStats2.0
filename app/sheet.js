@@ -62,7 +62,7 @@ function wireShare() {
 // ─── KARTA UTWORU / ALBUMU
 /** Klik w utwór/album (wiersz z data-item) otwiera jego kartę. Zwraca true, gdy obsłużono. */
 function pickItem(e) {
-  if (e.type === 'keydown' && e.key !== 'Enter') return false;
+  if (e.type === 'keydown' && !isActivate(e)) return false;
   const el = e.target.closest('[data-item][data-key]');
   if (!el) return false;
   openItem(el.dataset.item, decodeURIComponent(el.dataset.key));
@@ -181,9 +181,10 @@ function wireItem() {
 // ─── OKNO KARTY (na wierzchu)
 // Klik w wykonawcę otwiera jego kartę nad stroną (zamiast przewijać na sam dół).
 // Karta #artist-card (wykres w czasie, porównanie) mieszka tylko w tym oknie — nie ma osobnej sekcji na stronie.
-let sheetPushed = false;
+// Każda karta to osobny wpis na stosie widoków (nav.js), więc „wstecz” wraca do poprzedniej.
 let sheetReturnFocus = null;
-const sheetOpen = () => !document.getElementById('artist-sheet').classList.contains('hidden');
+let sheetTimer = 0; // trwające zamykanie
+const sheetOpen = () => document.getElementById('artist-sheet').classList.contains('is-open');
 /** Okno pokazuje kartę wykonawcy (przeniesioną ze strony) albo kartę utworu/albumu. */
 function sheetMode(mode) {
   const slot = document.getElementById('sheet-slot');
@@ -194,24 +195,44 @@ function sheetMode(mode) {
   state.sheetMode = mode;
   slot.scrollTop = 0;
 }
+const cardKey = (mode) => (mode === 'artist' ? state.artist : `${state.item.kind}|${state.item.key}`);
+const topCard = () => [...navStack].reverse().find((v) => v.kind === 'card') || null;
 function openSheet(mode = 'artist') {
   const sheet = document.getElementById('artist-sheet');
-  if (sheetOpen()) { sheetMode(mode); return; }
-  sheetReturnFocus = document.activeElement;
+  const slot = document.getElementById('sheet-slot');
+  const current = topCard();
+  const key = cardKey(mode);
+  if (current && current.mode === mode && current.key === key) { sheetMode(mode); return; }
+  if (current) current.scroll = slot.scrollTop;
+  else sheetReturnFocus = document.activeElement;
+  navPush({ kind: 'card', mode, key, item: mode === 'item' ? { ...state.item } : null, artist: state.artist, scroll: 0, close: closeCard });
   sheetMode(mode);
-  sheet.classList.remove('hidden');
-  document.body.classList.add('sheet-open');
-  requestAnimationFrame(() => sheet.classList.add('is-open'));
-  document.getElementById('sheet-slot').scrollTop = 0;
-  try { history.pushState({ sheet: true }, ''); sheetPushed = true; } catch { sheetPushed = false; }
+  if (!current) showSheet(sheet);
+  slot.scrollTop = 0;
+  sheet.classList.remove('is-scrolled');
   sheet.querySelector('.sheet__bar .icon-btn').focus({ preventScroll: true });
 }
-function closeSheet(fromHistory) {
-  if (!sheetOpen()) return;
+function showSheet(sheet) {
+  clearTimeout(sheetTimer);
+  sheet.classList.remove('hidden');
+  document.body.classList.add('sheet-open');
+  void sheet.offsetWidth;
+  sheet.classList.add('is-open');
+}
+/** Po zdjęciu karty ze stosu: pokaż poprzednią albo schowaj okno. */
+function closeCard() {
+  const prev = topCard();
+  if (!prev) { hideSheet(); return; }
+  if (prev.mode === 'item') { state.item = { ...prev.item }; state.itemUnit = null; }
+  else if (state.artist !== prev.artist) { state.artist = prev.artist; state.compare = []; state.compareHidden.clear(); state.artistMore = false; savePrefs(); }
+  sheetMode(prev.mode);
+  if (prev.mode === 'item') renderItem(); else rerenderArtist();
+  const slot = document.getElementById('sheet-slot');
+  slot.scrollTop = prev.scroll || 0;
+}
+function hideSheet() {
   const sheet = document.getElementById('artist-sheet');
-  if (!fromHistory && sheetPushed) { sheetPushed = false; history.back(); return; } // popstate zamknie
-  sheetPushed = false;
-  closeDialog('share-panel');
+  if (!sheetOpen()) return;
   sheet.classList.remove('is-open');
   document.body.classList.remove('sheet-open');
   const done = () => {
@@ -220,18 +241,29 @@ function closeSheet(fromHistory) {
     state.sheetMode = null;
     if (sheetReturnFocus && document.contains(sheetReturnFocus)) sheetReturnFocus.focus({ preventScroll: true });
   };
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 220);
+  clearTimeout(sheetTimer);
+  if (reduceMotion()) done(); else sheetTimer = setTimeout(done, 220);
 }
 function wireSheet() {
-  document.getElementById('artist-sheet').addEventListener('click', (e) => {
-    if (e.target.closest('[data-sheet-close]')) closeSheet();
+  const sheet = document.getElementById('artist-sheet');
+  // Krótkie stuknięcie cofa o jedną kartę, przytrzymanie strzałki zamyka wszystko.
+  let hold = 0, held = false;
+  const back = sheet.querySelector('.sheet__bar .icon-btn');
+  back.addEventListener('pointerdown', () => { held = false; hold = setTimeout(() => { held = true; navCloseAll(); }, 550); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) back.addEventListener(ev, () => clearTimeout(hold));
+  back.addEventListener('contextmenu', (e) => e.preventDefault());
+  sheet.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-sheet-close]');
+    if (!c || held) { held = false; return; }
+    // Tło zamyka wszystkie karty, strzałka tylko wierzchnią.
+    if (c.classList.contains('sheet__backdrop')) { for (const v of navStack.filter((x) => x.kind === 'card' || x.kind === 'dialog')) navRemove(v); }
+    else if (topCard()) navRemove(topCard());
   });
   // Pasek karty jest przezroczysty na kolorze okładki; po przewinięciu dostaje tło i nazwę.
   const slot = document.getElementById('sheet-slot');
   let scrolled = false;
   slot.addEventListener('scroll', () => {
     const on = slot.scrollTop > 150;
-    if (on !== scrolled) document.getElementById('artist-sheet').classList.toggle('is-scrolled', (scrolled = on));
+    if (on !== scrolled || on !== sheet.classList.contains('is-scrolled')) sheet.classList.toggle('is-scrolled', (scrolled = on));
   }, { passive: true });
-  window.addEventListener('popstate', () => { if (sheetOpen()) closeSheet(true); });
 }

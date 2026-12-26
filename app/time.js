@@ -108,7 +108,7 @@ function renderTopChart(slice, from, to) {
         const l = rk.leaders[i];
         if (!l) return '';
         const v = state.sortBy === 'plays' ? `${nf.format(l.plays)} odtw.` : `${nf.format(minutes(l.ms))} min`;
-        return `<div class="chart-tip__lead">👑 ${esc(kind === 'track' ? `${l.name} — ${l.artist}` : l.name)} · ${v}</div>`;
+        return `<div class="chart-tip__lead"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-crown"/></svg> ${esc(kind === 'track' ? `${l.name} — ${l.artist}` : l.name)} · ${v}</div>`;
       }
     });
   } else {
@@ -161,12 +161,14 @@ function wireRace() {
     const b = e.target.closest('button[data-mode]');
     if (!b || b.dataset.mode === state.raceMode) return;
     state.raceMode = b.dataset.mode;
+    savePrefs();
     renderRace();
   });
   document.getElementById('race-kind').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-kind]');
     if (!b || b.dataset.kind === state.raceKind) return;
     state.raceKind = b.dataset.kind;
+    savePrefs();
     renderRace();
   });
   el.querySelector('.race-stage').addEventListener('click', (e) => {
@@ -204,7 +206,13 @@ function cmpBounds(side) {
   const id = cmp[side];
   const rows = state.rows;
   const anchor = rows[rows.length - 1].t;
-  if (id.startsWith('y:')) return A.rangeBounds('year', anchor, { year: Number(id.slice(2)) });
+  if (id.startsWith('y:')) {
+    const year = Number(id.slice(2));
+    const full = A.rangeBounds('year', anchor, { year });
+    const other = cmp[side === 'a' ? 'b' : 'a'];
+    const cut = other && other.startsWith('y:') && !cmp.whole ? window.SpotiDays.sameSpan(year, Number(other.slice(2)), anchor, Date.now()) : null;
+    return cut ? { ...full, to: cut, cut } : full;
+  }
   if (id === 'custom') {
     const { from: f, to: t } = cmp.dates[side] || {};
     if (validateCustom(f, t)) return null;
@@ -259,7 +267,13 @@ function renderCompare() {
   Object.assign(cmp, { a: stored.a || ids.a, b: stored.b || ids.b });
   if (!ba || !bb) { body.innerHTML = '<p class="no-data">Wybierz obie daty: od i do.</p>'; return; }
   const ra = sliceOf(state.rows, ba.from, ba.to), rb = sliceOf(state.rows, bb.from, bb.to);
-  const na = cmpName(ids.a, ba), nb = cmpName(ids.b, bb);
+  const until = (b) => (b.cut ? ` (do ${new Date(b.cut - 1).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' })})` : '');
+  const na = cmpName(ids.a, ba) + until(ba), nb = cmpName(ids.b, bb) + until(bb);
+  // Wybór „cały rok” ma sens tylko, gdy któryś z dwóch lat jeszcze trwa.
+  const running = window.SpotiDays.sameSpan(Number(ids.a.slice(2)), Number(ids.b.slice(2)), state.rows[state.rows.length - 1].t, Date.now()) !== null
+    || window.SpotiDays.sameSpan(Number(ids.b.slice(2)), Number(ids.a.slice(2)), state.rows[state.rows.length - 1].t, Date.now()) !== null;
+  const wholeBtn = running && ids.a.startsWith('y:') && ids.b.startsWith('y:')
+    ? `<div class="seg seg--sm cmp-whole" role="group" aria-label="Ile roku porównać"><button type="button" data-whole="0" class="${cmp.whole ? '' : 'is-active'}" aria-pressed="${!cmp.whole}">te same dni</button><button type="button" data-whole="1" class="${cmp.whole ? 'is-active' : ''}" aria-pressed="${Boolean(cmp.whole)}">cały rok</button></div>` : '';
   if (!ra.length || !rb.length) { body.innerHTML = `<p class="no-data">Brak odsłuchów w okresie: ${esc(!ra.length ? na : nb)}.</p>`; return; }
   const c = A.compareRanks(ra, rb, cmp.kind, { sortBy: state.sortBy, limit: 10 });
   const sa = A.summary(ra, ba.from, ba.to), sb = A.summary(rb, bb.from, bb.to);
@@ -285,7 +299,7 @@ function renderCompare() {
   const col = (list, side, name) => `<div class="cmp-col"><h3 class="sub-title">${esc(name)}</h3><ol class="cmp-list">${list.slice(0, listLimit('compare')).map((e) => row(e, side)).join('')}</ol></div>`;
   const fresh = c.b.filter((e) => e.status === 'new').length;
   const ups = c.b.filter((e) => e.status === 'up').length;
-  body.innerHTML = `
+  body.innerHTML = `${wholeBtn}
       <div class="cmp-totals">${total('Minuty', minutes(sa.ms), minutes(sb.ms))}${total('Odtworzenia', sa.plays, sb.plays)}${total('Wykonawcy', sa.artists, sb.artists)}</div>
       <p class="cmp-verdict">W Top ${c.b.length}: <b>${ups}</b> w górę · <b>${c.entered.length}</b> spoza poprzedniej topki${fresh ? ` (w tym ${fresh} ${plural(fresh, 'całkiem nowy', 'całkiem nowe', 'całkiem nowych')})` : ''} · <b>${c.dropped.length}</b> wypada</p>
       <div class="cmp-cols">${col(c.a, 'a', na)}${col(c.b, 'b', nb)}</div>${moreButtons('compare', Math.max(c.a.length, c.b.length))}`;
@@ -316,8 +330,10 @@ function wireCompare() {
   });
   const body = document.getElementById('cmp-body');
   const go = (e) => {
+    const w = e.target.closest('[data-whole]');
+    if (w) { if (e.type === 'click') { cmp.whole = w.dataset.whole === '1'; saveCmp(); renderCompare(); } return; }
     if (pickItem(e)) return;
-    if (e.type === 'keydown' && e.key !== 'Enter') return;
+    if (e.type === 'keydown' && (e.target.closest('a, button') || !isActivate(e))) return;
     const el = e.target.closest('[data-artist]');
     if (el) selectArtist(el.dataset.artist, true);
   };

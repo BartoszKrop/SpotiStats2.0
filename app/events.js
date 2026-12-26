@@ -105,6 +105,7 @@ function wire() {
     const b = e.target.closest('button[data-tab]');
     if (!b) return;
     state.taTab = b.dataset.tab;
+    savePrefs();
     syncSeg('ta-tabs', 'tab', state.taTab);
     document.getElementById('sec-top').dataset.tab = state.taTab;
   });
@@ -190,7 +191,7 @@ function wire() {
     if (!el) continue;
     el.addEventListener('click', onArtistPick);
     el.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' || e.target.closest('a, button')) return; // przyciski i linki działają same
+      if (e.target.closest('a, button') || !isActivate(e)) return; // przyciski i linki działają same
       e.preventDefault(); // inaczej ten sam Enter „kliknie” przycisk zamykania w otwartej karcie
       onArtistPick(e);
     });
@@ -221,7 +222,7 @@ function wire() {
     const el = e.target.closest('[data-artist]');
     if (el) selectArtist(el.dataset.artist, true);
   });
-  document.getElementById('discover-body').addEventListener('keydown', pickItem);
+  document.getElementById('discover-body').addEventListener('keydown', (e) => { if (!e.target.closest('a, button') && isActivate(e)) pickRow(e); });
   const pickRow = (e) => {
     if (pickItem(e)) return;
     const el = e.target.closest('[data-artist]');
@@ -241,12 +242,13 @@ function wire() {
   document.getElementById('sec-gaps').addEventListener('click', (e) => { if (e.target.closest('[data-gaps-retry]')) { gaps.rows = null; renderGaps(); } });
   for (const id of ['sec-albums', 'sec-trips', 'sec-genres', 'sec-decades', 'sec-sessions', 'album-shelf']) document.getElementById(id).addEventListener('click', pickRow);
   for (const id of ['sec-obsess', 'sec-habits', 'sec-kept', 'sec-albums', 'sec-trips', 'sec-genres', 'sec-decades', 'sec-sessions']) {
-    document.getElementById(id).addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest('.track-row')) pickRow(e); });
+    document.getElementById(id).addEventListener('keydown', (e) => { if (e.target.closest('.track-row') && !e.target.closest('a, button') && isActivate(e)) pickRow(e); });
   }
   document.getElementById('records-kind').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     state.recordsKind = b.dataset.kind;
+    savePrefs();
     renderRecords();
   });
   document.getElementById('records-body').addEventListener('click', (e) => {

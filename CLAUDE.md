@@ -22,6 +22,7 @@ Nigdy nie otwieraj `jszip.min.js`. `styles.css`, `index.html` i `analytics.js` s
 | Plik | Co w nim jest |
 |---|---|
 | `app/core.js` | `state` (cały stan), preferencje, IndexedDB, import eksportu, formatowanie, zakres dat, drobne pomocnicze |
+| `app/nav.js` | jeden stos widoków na wierzchu (karty, okna, wyszukiwarka) i „wstecz” |
 | `app/images.js` | zdjęcia, okładki, inicjały, linki, HTML przycisku „Posłuchaj” |
 | `app/accounts.js` | konta, ekran „Kto słucha?”, „Edytuj profil” |
 | `app/render.js` | `setData`, `render()`, zakładki `TABS`, wspólne listy i „Pokaż więcej” |

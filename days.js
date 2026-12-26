@@ -180,7 +180,18 @@
     return { year, cells, active: heard.length, known: flat.filter((c) => c.level !== null).length, best, streak: longestStreak(new Map(flat.map((c) => [c.i, c]))) };
   }
 
-  const API = { currentStreak, calendarYear, previousBounds, onThisDay, dayIndex, dayStart, dailyTotals, longestStreak, recapYears, featuredYear, yearRecap };
+  /**
+   * Gdy porównujemy zakończony rok `year` z trwającym `other`, utnij go do tego samego dnia i miesiąca,
+   * na którym kończą się dane. Zwraca koniec (wyłącznie) albo null, gdy nie ma czego ucinać.
+   */
+  function sameSpan(year, other, anchor, now) {
+    const a = new Date(anchor);
+    if (!Number.isFinite(year) || other !== a.getFullYear() || other !== new Date(now).getFullYear() || year >= other) return null;
+    if (a.getMonth() === 11 && a.getDate() === 31) return null;
+    return new Date(year, a.getMonth(), Math.min(a.getDate(), new Date(year, a.getMonth() + 1, 0).getDate()) + 1).getTime();
+  }
+
+  const API = { sameSpan, currentStreak, calendarYear, previousBounds, onThisDay, dayIndex, dayStart, dailyTotals, longestStreak, recapYears, featuredYear, yearRecap };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiDays = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

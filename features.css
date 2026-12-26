@@ -332,3 +332,12 @@ body.search-on { overflow: hidden; }
 .help-tip { position: absolute; z-index: 5; top: calc(100% + 0.5rem); left: 0; width: min(330px, 100%); display: grid; gap: 0.55rem; padding: 0.85rem 1rem; border-radius: var(--radius); background: #333; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); font-size: 0.85rem; line-height: 1.4; color: #dcdcdc; }
 .help-tip b { color: #fff; }
 .help-tip b::after { content: ':'; }
+
+/* ─── obszar dotyku 44 px bez powiększania przycisku (tylko w pionie, żeby sąsiedzi nie nachodzili) ─── */
+.chip:not(.chip--select):not(.chip--sm), .seg button, .btn--sm { position: relative; }
+.chip:not(.chip--select):not(.chip--sm)::after, .seg button::after, .btn--sm::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
+.chip--sm { min-height: 44px; }
+.rd-years, .card-controls, .copy-row, .compare-add { row-gap: 12px; }
+.od-item button, .od-item button[data-hide] { width: 44px; height: 44px; }
+.cmp-whole { align-self: flex-start; margin-bottom: 0.75rem; }
+.chart-tip__lead .ico { vertical-align: -0.15em; }

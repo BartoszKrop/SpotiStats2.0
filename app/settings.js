@@ -45,22 +45,13 @@ function renderOrderList() {
   }).join('');
 }
 function openOrder() {
-  const dlg = document.getElementById('order-dialog');
   renderOrderList();
-  dlg.classList.remove('hidden');
-  requestAnimationFrame(() => dlg.classList.add('is-open'));
-}
-function closeOrder() {
-  const dlg = document.getElementById('order-dialog');
-  if (dlg.classList.contains('hidden')) return;
-  dlg.classList.remove('is-open');
-  setTimeout(() => dlg.classList.add('hidden'), reduceMotion() ? 0 : 200);
+  openDialog('order-dialog');
 }
 function wireOrder() {
   applyOrder(getOrder());
   const dlg = document.getElementById('order-dialog');
   const list = document.getElementById('od-list');
-  dlg.addEventListener('click', (e) => { if (e.target.closest('[data-od-close]')) closeOrder(); });
   document.addEventListener('click', (e) => { if (e.target.closest('[data-edit-order]')) { closeMenu(); openOrder(); } });
   document.getElementById('od-reset').addEventListener('click', () => { saveOrder(ORDER_DEFAULT.slice()); saveHidden(new Set()); renderOrderList(); });
   list.addEventListener('click', (e) => {
@@ -118,11 +109,10 @@ function wireMenu() {
   });
   document.getElementById('btn-random-play').addEventListener('click', () => { closeMenu(); playRandomFromHistory(); });
   document.addEventListener('click', (e) => { if (!menu.contains(e.target) && e.target !== btn) closeMenu(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!document.getElementById('order-dialog').classList.contains('hidden')) closeOrder(); else if (!menu.classList.contains('hidden')) { closeMenu(); btn.focus(); } else if (sheetOpen() && !DIALOGS.some(dialogOpen)) closeSheet(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.classList.contains('hidden')) { closeMenu(); btn.focus(); e.stopImmediatePropagation(); } });
 }
 
 // ─── WŁASNY ZAKRES
-const rd = { returnFocus: null };
 /** „Zakres” świeci też, gdy wybrany jest rok z okna zakresu. */
 function syncRangeChips() {
   const on = state.range === 'year' ? 'custom' : state.range;
@@ -152,16 +142,8 @@ function openRange() {
   document.getElementById('rd-to').value = state.customTo || (cur ? isoDay(cur.to - 1) : today);
   document.getElementById('rd-status').textContent = '';
   renderYearChips();
-  rd.returnFocus = document.activeElement;
-  dlg.classList.remove('hidden');
-  requestAnimationFrame(() => { dlg.classList.add('is-open'); document.getElementById('rd-from').focus({ preventScroll: true }); });
-}
-function closeRange() {
-  const dlg = document.getElementById('range-dialog');
-  if (dlg.classList.contains('hidden')) return;
-  dlg.classList.remove('is-open');
-  setTimeout(() => dlg.classList.add('hidden'), reduceMotion() ? 0 : 200);
-  if (rd.returnFocus && document.contains(rd.returnFocus)) rd.returnFocus.focus({ preventScroll: true });
+  openDialog('range-dialog');
+  document.getElementById('rd-from').focus({ preventScroll: true });
 }
 function applyRange() {
   const from = document.getElementById('rd-from').value, to = document.getElementById('rd-to').value;
@@ -170,13 +152,11 @@ function applyRange() {
   if (err) return;
   state.customFrom = from; state.customTo = to; state.range = 'custom';
   savePrefs();
-  closeRange();
+  closeDialog('range-dialog');
   syncRangeChips();
   switchRender();
 }
 function wireRange() {
-  const dlg = document.getElementById('range-dialog');
-  dlg.addEventListener('click', (e) => { if (e.target.closest('[data-rd-close]')) closeRange(); });
   document.getElementById('rd-form').addEventListener('submit', (e) => { e.preventDefault(); applyRange(); });
   ['rd-from', 'rd-to'].forEach((id) => document.getElementById(id).addEventListener('input', () => {
     const f = document.getElementById('rd-from').value, t = document.getElementById('rd-to').value;
@@ -193,35 +173,42 @@ function wireRange() {
     document.getElementById('rd-status').textContent = '';
     markYearChips();
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.classList.contains('hidden')) closeRange(); });
 }
 
-// ─── OKNA NA WIERZCHU (Spotify, GitHub)
-const DIALOGS = ['player-panel', 'cloud-panel', 'data-panel', 'share-panel'];
+// ─── OKNA NA WIERZCHU
+const DIALOGS = ['player-panel', 'cloud-panel', 'data-panel', 'share-panel', 'range-dialog', 'order-dialog', 'profile-dialog'];
 const dialogOpen = (id) => document.getElementById(id).classList.contains('is-open');
-let dialogBack = null; // co miało fokus przed otwarciem
+/** Każde okno to wpis na stosie widoków (nav.js), więc „wstecz” zamyka okno, a nie apkę. */
 function openDialog(id) {
   const dlg = document.getElementById(id);
+  if (dlg._view) return;
   clearTimeout(dlg._closeTimer);
-  dialogBack = document.activeElement;
+  const back = document.activeElement;
+  dlg._view = navPush({ kind: 'dialog', key: id, close: () => hideDialog(id, back) });
   dlg.classList.remove('hidden');
   void dlg.offsetWidth;
   dlg.classList.add('is-open');
-  dlg.querySelector('.sheet__body').scrollTop = 0;
+  const body = dlg.querySelector('.sheet__body');
+  if (body) body.scrollTop = 0;
   document.body.classList.add('dialog-open');
-  dlg.querySelector('.sheet__bar .icon-btn').focus({ preventScroll: true });
+  const first = dlg.querySelector('.sheet__bar button');
+  if (first) first.focus({ preventScroll: true });
+}
+function hideDialog(id, back) {
+  const dlg = document.getElementById(id);
+  dlg._view = null;
+  dlg.classList.remove('is-open');
+  if (!DIALOGS.some(dialogOpen)) document.body.classList.remove('dialog-open');
+  dlg._closeTimer = setTimeout(() => dlg.classList.add('hidden'), reduceMotion() ? 0 : 200);
+  if (back && back.isConnected) back.focus({ preventScroll: true });
 }
 function closeDialog(id) {
-  const dlg = document.getElementById(id);
-  if (!dlg.classList.contains('is-open')) return;
-  dlg.classList.remove('is-open');
-  document.body.classList.remove('dialog-open');
-  dlg._closeTimer = setTimeout(() => dlg.classList.add('hidden'), reduceMotion() ? 0 : 200);
-  if (dialogBack && dialogBack.isConnected) dialogBack.focus({ preventScroll: true });
+  const view = document.getElementById(id)._view;
+  if (view) navRemove(view);
 }
 function wireDialogs() {
-  for (const id of DIALOGS) document.getElementById(id).addEventListener('click', (e) => { if (e.target.closest('[data-dlg-close]')) closeDialog(id); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') DIALOGS.forEach(closeDialog); });
+  for (const id of DIALOGS) document.getElementById(id).addEventListener('click', (e) => { if (e.target.closest('[data-dlg-close], [data-od-close], [data-rd-close]')) closeDialog(id); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); navBack(); } });
 }
 
 function openCloud() {

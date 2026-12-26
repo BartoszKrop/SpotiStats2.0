@@ -60,8 +60,8 @@ const state = {
   playerBusy: false,
   playerWho: null, // { display_name } konta zalogowanego do odtwarzania
   playerDevices: null, // z /me/player/devices, null = jeszcze nie pobrano
-  topSmooth: 'avg', // 'avg' = średnia ruchoma (domyślnie), 'exact' = dokładnie
-  topWindow: null, // długość okna średniej w okresach; null = domyślna dla jednostki
+  topSmooth: 'avg',
+  topWindow: null,
   recentCount: 0, // 0 = tyle, ile na start (telefon 3, komputer 10)
   timeView: 'trend', // zakładka „W czasie”: 'trend' = ranking, 'compare' = dwa okresy
   raceMode: 'total', // Wyścig: 'total' = od początku, 'year' i 'half' = z ostatnich 12 i 6 miesięcy
@@ -83,10 +83,16 @@ const state = {
   imagesReady: new Set() // adresy zdjęć już wczytanych (tylko te pokazujemy — bez migania)
 };
 
+/** Wybory z zamkniętej listy: nieznane wartości (np. z nowszej wersji) są ignorowane. */
+const PREF_VALUES = {
+  tab: ['home', 'discover', 'habits', 'time', 'friends'], taTab: ['artists', 'tracks', 'albums'],
+  raceKind: ['artist', 'track', 'album'], raceMode: ['total', 'year', 'half'], recordsKind: ['artist', 'track']
+};
+const PREF_KEYS = ['range', 'year', 'sortBy', 'topKind', 'artist', 'artistSpan', 'slot', 'topMode', 'customFrom', 'customTo', 'timeView', ...Object.keys(PREF_VALUES)];
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
-    for (const k of ['range', 'year', 'sortBy', 'topKind', 'artist', 'slot', 'topMode', 'topSmooth', 'topWindow', 'customFrom', 'customTo', 'timeView']) if (p[k] != null) state[k] = p[k];
+    for (const k of PREF_KEYS) if (p[k] != null && (!PREF_VALUES[k] || PREF_VALUES[k].includes(p[k]))) state[k] = p[k];
     const prof = Number(localStorage.getItem(PROFILE_KEY));
     state.profile = prof >= 1 && prof <= 5 ? prof : null;
     const q = Number(new URLSearchParams(location.search).get('konto'));
@@ -96,8 +102,7 @@ function loadPrefs() {
 }
 function savePrefs() {
   try {
-    const { range, year, sortBy, topKind, artist, artistSpan, slot, topMode, topSmooth, topWindow, customFrom, customTo, timeView } = state;
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ range, year, sortBy, topKind, artist, artistSpan, slot, topMode, topSmooth, topWindow, customFrom, customTo, timeView }));
+    localStorage.setItem(PREFS_KEY, JSON.stringify(Object.fromEntries(PREF_KEYS.map((k) => [k, state[k]]))));
   } catch { /* ignoruj */ }
 }
 
@@ -369,6 +374,15 @@ function syncSeg(id, attr, value, allowed) {
     b.setAttribute('aria-pressed', String(b.dataset[attr] === value));
     if (allowed) b.disabled = !allowed[b.dataset[attr]];
   });
+}
+
+// ─── KLAWIATURA
+/** Wiersze udają przyciski, więc działają Enter i spacja; spacja nie może przy tym przewijać strony. */
+function isActivate(e) {
+  if (e.key === 'Enter') return true;
+  if (e.key !== ' ') return false;
+  e.preventDefault();
+  return true;
 }
 
 // ─── RÓŻNE

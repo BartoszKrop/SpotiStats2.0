@@ -79,10 +79,10 @@ async function init() {
   wireRace();
   // Osobne funkcje dostają tylko to, czego potrzebują, a same nie sięgają do stanu strony.
   const kit = {
-    rows: () => state.rows, sortBy: () => state.sortBy, nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, reduceMotion, trackList, listenLink, stat, fmtDate,
+    rows: () => state.rows, sortBy: () => state.sortBy, nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, reduceMotion, trackList, listenLink, stat, fmtDate, navPush, navRemove,
     /** Klik albo Enter w wierszu: karta utworu, albumu lub wykonawcy. */
     pick(e) {
-      if (pickItem(e) || (e.type === 'keydown' && e.key !== 'Enter')) return;
+      if (pickItem(e) || (e.type === 'keydown' && (e.target.closest('a, button') || !isActivate(e)))) return;
       const el = e.target.closest('[data-artist]');
       if (el) selectArtist(el.dataset.artist, true);
     }

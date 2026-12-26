@@ -75,7 +75,6 @@ function wireProfile() {
   document.getElementById('pd-name').addEventListener('input', pdPreview);
   document.getElementById('pd-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveProfile(); });
   document.getElementById('pd-save').addEventListener('click', saveProfile);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.classList.contains('hidden')) closeProfile(); });
 }
 
 // ─── KTO SŁUCHA? (wybór konta)
@@ -107,8 +106,7 @@ function renderWho() {
 }
 function showWho() {
   closeMenu();
-  closeDialog('data-panel');
-  if (sheetOpen()) closeSheet(true);
+  navCloseAll();
   document.getElementById('who').classList.remove('hidden');
   document.body.classList.add('who-open');
   window.scrollTo(0, 0);
@@ -175,24 +173,15 @@ function pdPreview() {
 function openProfile() {
   if (isDemo() || !state.slot) return;
   closeMenu();
-  const dlg = document.getElementById('profile-dialog');
   const p = profileOf(state.slot);
   pd.draft = { avatar: p.avatar || '', cover: p.cover || '' };
-  pd.returnFocus = document.activeElement;
   document.getElementById('pd-name').value = accountName(state.slot) || '';
   document.getElementById('pd-status').textContent = '';
   document.getElementById('pd-save').disabled = false;
   pdPreview();
-  dlg.classList.remove('hidden');
-  requestAnimationFrame(() => dlg.classList.add('is-open'));
+  openDialog('profile-dialog');
 }
-function closeProfile() {
-  const dlg = document.getElementById('profile-dialog');
-  if (dlg.classList.contains('hidden')) return;
-  dlg.classList.remove('is-open');
-  setTimeout(() => dlg.classList.add('hidden'), reduceMotion() ? 0 : 200);
-  if (pd.returnFocus && document.contains(pd.returnFocus)) pd.returnFocus.focus({ preventScroll: true });
-}
+const closeProfile = () => closeDialog('profile-dialog');
 async function saveProfile() {
   const slot = state.slot;
   const status = document.getElementById('pd-status');

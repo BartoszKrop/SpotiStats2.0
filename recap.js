@@ -55,11 +55,11 @@
     return canvas;
   }
 
-  function create({ rows, sortBy, nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, reduceMotion }) {
+  function create({ rows, sortBy, nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, reduceMotion, navPush, navRemove }) {
     const el = document.getElementById('recap');
     const slideEl = el.querySelector('.recap__slide'), barsEl = el.querySelector('.recap__bars');
     const nav = { prev: el.querySelector('.recap__nav--prev'), next: el.querySelector('.recap__nav--next') };
-    let recap = null, slides = [], at = 0, returnFocus = null;
+    let recap = null, slides = [], at = 0, returnFocus = null, view = null;
     let poster = null; // { file, url } — gotowy, zanim ktoś stuknie „Wyślij” (iPhone wymaga tego od razu po stuknięciu)
     let job = 0;
 
@@ -165,12 +165,12 @@
       slideEl.textContent = '';
       show(0);
       makePoster(r);
-      if (!already) try { history.pushState({ recap: true }, ''); } catch { /* bez cofania gestem */ }
+      if (!already) view = navPush({ kind: 'recap', close: hide });
       nav.next.focus({ preventScroll: true });
     }
-    function close(fromHistory) {
-      if (!isOpen()) return;
-      if (!fromHistory && history.state && history.state.recap) { history.back(); return; } // popstate zamknie
+    const close = () => { if (view) navRemove(view); };
+    function hide() {
+      view = null;
       job++;
       el.classList.add('hidden');
       document.body.classList.remove('recap-on');
@@ -200,12 +200,9 @@
     el.querySelector('.recap__close').addEventListener('click', () => close());
     document.addEventListener('keydown', (e) => {
       if (!isOpen()) return;
-      if (e.key === 'Escape') close();
-      else if (e.key === 'ArrowRight') show(at + 1);
+      if (e.key === 'ArrowRight') show(at + 1);
       else if (e.key === 'ArrowLeft') show(at - 1);
     });
-    window.addEventListener('popstate', () => close(true));
-
     return { syncMenu, open };
   }
 

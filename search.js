@@ -45,14 +45,15 @@
     return out;
   }
 
-  function create({ rows, nf, esc, artistAvatar, coverAvatar, pick }) {
+  function create({ rows, nf, esc, artistAvatar, coverAvatar, pick, navPush, navRemove }) {
     const el = document.getElementById('search'), input = document.getElementById('search-input'), body = document.getElementById('search-body');
     const TITLES = { artist: 'Wykonawcy', track: 'Utwory', album: 'Albumy' };
     let index = null, indexRows = null, shown = '', returnFocus = null;
     const levels = {}; // rozwinięte grupy: rodzaj -> true
 
     const isOpen = () => !el.classList.contains('hidden');
-    const cardOpen = () => !document.getElementById('artist-sheet').classList.contains('hidden');
+    const cardOpen = () => document.getElementById('artist-sheet').classList.contains('is-open');
+    let view = null;
 
     function row(kind, it) {
       const data = kind === 'artist' ? `data-artist="${esc(it.name)}"` : `data-artist="${esc(it.artist)}" data-item="${kind}" data-key="${encodeURIComponent(it.key)}"`;
@@ -89,17 +90,17 @@
       document.body.classList.add('search-on');
       input.focus({ preventScroll: true }); // od razu po stuknięciu, inaczej iPhone nie pokaże klawiatury
       requestAnimationFrame(() => el.classList.add('is-open'));
-      try { history.pushState({ search: true }, ''); } catch { /* bez cofania gestem */ }
+      view = navPush({ kind: 'search', close: hide });
     }
-    function close(fromHistory) {
-      if (!isOpen()) return;
-      if (!fromHistory && history.state && history.state.search) { history.back(); return; } // popstate zamknie
+    function hide() {
+      view = null;
       el.classList.remove('is-open');
       el.classList.add('hidden');
       document.body.classList.remove('search-on');
       input.blur();
       if (returnFocus && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
     }
+    const close = () => { if (view) navRemove(view); };
 
     document.getElementById('btn-search').addEventListener('click', open);
     input.addEventListener('input', draw);
@@ -118,11 +119,8 @@
     // Przewijanie wyników chowa klawiaturę, żeby było je widać.
     body.addEventListener('touchmove', () => { if (document.activeElement === input) input.blur(); }, { passive: true });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isOpen() && !cardOpen()) { e.preventDefault(); close(); }
-      else if (e.key === '/' && !isOpen() && !cardOpen() && !/^(input|textarea|select)$/i.test(e.target.tagName)) { e.preventDefault(); open(); }
+      if (e.key === '/' && !isOpen() && !cardOpen() && !/^(input|textarea|select)$/i.test(e.target.tagName)) { e.preventDefault(); open(); }
     });
-    window.addEventListener('popstate', (e) => { if (!(e.state && e.state.search)) close(true); });
-
     return { open, refresh: () => { if (isOpen()) draw(); } };
   }
 

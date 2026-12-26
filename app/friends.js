@@ -138,7 +138,7 @@ function wireFriend() {
   const body = document.getElementById('friend-body');
   const go = (e) => {
     if (pickItem(e)) return;
-    if (e.type === 'keydown' && e.key !== 'Enter') return;
+    if (e.type === 'keydown' && (e.target.closest('a, button') || !isActivate(e))) return;
     const el = e.target.closest('[data-artist]');
     if (el) selectArtist(el.dataset.artist, true);
   };

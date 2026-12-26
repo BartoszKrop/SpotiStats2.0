@@ -127,6 +127,7 @@ function goTab(id) {
   if (id === state.tab) { window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return; }
   tabScroll[state.tab] = window.scrollY;
   state.tab = id;
+  savePrefs();
   render();
   const box = document.getElementById('state-data');
   box.classList.remove('tab-in');

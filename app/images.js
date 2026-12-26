@@ -93,8 +93,9 @@ function spotifyUrlFor(kind, { name = '', artist = '', album = '', uri } = {}) {
 function listenLink(kind, data, { text = false, cls = '' } = {}) {
   const label = data.name || data.artist || '';
   const playAttrs = kind === 'track' ? ` data-listen-track="${esc(data.name || '')}" data-listen-artist="${esc(data.artist || '')}" data-listen-uri="${esc(data.uri || '')}"` : '';
+  const playing = kind === 'track' && previewPlayingKey === uriCacheKey(data.name || '', data.artist || '');
   return `<a class="listen-btn${text ? ' listen-btn--text' : ''} ${cls}" data-kind="${kind}"${playAttrs} href="${esc(spotifyUrlFor(kind, data))}" target="_blank" rel="noopener noreferrer" title="Posłuchaj na Spotify" aria-label="Posłuchaj na Spotify: ${esc(label)}" onclick="event.stopPropagation()">
-      <svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>${text ? '<span>Posłuchaj</span>' : ''}</a>`;
+      <svg class="ico" aria-hidden="true"><use href="#${playing ? 'i-pause' : 'i-play'}"/></svg>${text ? '<span>Posłuchaj</span>' : ''}</a>`;
 }
 /** Wczytuje zdjęcia w tle; strona przerysowuje się raz, gdy są gotowe (nie co zdjęcie). */
 function preloadImages(urls, limit = 200, timeoutMs = 6000) {

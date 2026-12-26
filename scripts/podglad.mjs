@@ -46,7 +46,24 @@ const VIEWS = {
   odtwarzanie: (page) => click(page, '#btn-player'),
   profil: (page) => click(page, '[data-edit-profile]'),
   uklad: (page) => click(page, '[data-edit-order]'),
-  rok: (page) => click(page, '#btn-recap')
+  rok: (page) => click(page, '#btn-recap'),
+  // Stos widoków: karta → karta → okno, a potem trzy razy „wstecz”. Ma zostać sam Przegląd w tej samej apce.
+  cofanie: async (page) => {
+    const state = () => page.evaluate(() => [navStack.map((v) => v.kind).join(','), document.getElementById('artist-sheet').classList.contains('is-open'), state.sheetMode]);
+    const expect = async (want, when) => { await page.waitForTimeout(450); const got = JSON.stringify(await state()); if (got !== JSON.stringify(want)) throw new Error(`cofanie, ${when}: ${got}`); };
+    await click(page, '#sec-top [data-artist]');
+    await click(page, '#artist-tracks [data-item="track"]');
+    await click(page, '#item-card [data-goto-artist]');
+    await expect(['card,card,card', true, 'artist'], 'trzy karty');
+    await page.goBack(); await expect(['card,card', true, 'item'], 'wstecz 1');
+    await page.goBack(); await expect(['card', true, 'artist'], 'wstecz 2');
+    // zamknij i od razu otwórz następną (dawniej nowa karta znikała po 220 ms)
+    await page.evaluate(() => { document.querySelector('#artist-sheet .sheet__bar .icon-btn').click(); document.querySelectorAll('#sec-top [data-artist]')[1].click(); });
+    await expect(['card', true, 'artist'], 'ponowne otwarcie');
+    await page.goBack(); await expect(['', false, null], 'zamknięte');
+    await click(page, '#btn-data'); await expect(['dialog', false, null], 'okno');
+    await page.goBack(); await expect(['', false, null], 'okno zamknięte');
+  }
 };
 
 const server = createServer(async (req, res) => {

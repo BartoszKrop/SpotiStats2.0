@@ -145,11 +145,14 @@
    * Zwraca { from, to } (to = wyłącznie, epoch ms).
    */
   function rangeBounds(id, anchor, opts = {}) {
-    const end = startOfDay(anchor) + DAY_MS; // koniec dnia kotwicy
+    // Granice dni z kalendarza, nie co 24 h: przy zmianie czasu doba ma 23 albo 25 godzin.
+    const a = new Date(anchor);
+    const dayAt = (n) => new Date(a.getFullYear(), a.getMonth(), a.getDate() + n).getTime();
+    const end = dayAt(1); // koniec dnia kotwicy
     switch (id) {
       // 7 dni = kroczące 7×24 h kończące się na ostatnim odsłuchu (jak w stats.fm), nie dni kalendarzowe.
       case '7d': return { from: anchor + 1 - 7 * DAY_MS, to: anchor + 1 };
-      case '28d': return { from: end - 28 * DAY_MS, to: end };
+      case '28d': return { from: dayAt(-27), to: end };
       case '6m': {
         const d = new Date(end);
         return { from: new Date(d.getFullYear(), d.getMonth() - 6, d.getDate()).getTime(), to: end };
@@ -161,7 +164,7 @@
       case 'custom': {
         // opts.from / opts.to to ms początku dnia „od” i początku dnia po „do” (zakres [from, to)).
         if (Number.isFinite(opts.from) && Number.isFinite(opts.to) && opts.to > opts.from) return { from: opts.from, to: opts.to };
-        return { from: end - 28 * DAY_MS, to: end };
+        return { from: dayAt(-27), to: end };
       }
       default:
         return { from: opts.first ?? 0, to: end };
