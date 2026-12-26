@@ -70,6 +70,7 @@ function wire() {
     setData([], null);
   });
 
+  document.getElementById('btn-asked').addEventListener('click', toggleAsked);
   document.getElementById('btn-load-demo').addEventListener('click', () => {
     const rows = demoRows();
     state.artist = '';

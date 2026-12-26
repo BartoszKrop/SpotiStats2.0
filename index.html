@@ -136,23 +136,37 @@
         <section id="state-empty" class="state-empty hidden">
           <div class="import-hero">
             <h2 class="import-hero__title" id="empty-title">Wczytaj swoją historię ze Spotify</h2>
-            <p class="import-hero__desc">
-              Poproś o <strong>„Rozszerzoną historię strumieniowania”</strong> (Extended streaming history) na
-              <strong>spotify.com → Konto → Prywatność</strong>. Spotify wyśle maila z plikiem
-              <strong>.zip</strong> — wrzuć go tutaj w całości.
-            </p>
-            <label class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="Wybierz plik eksportu Spotify">
-              <input id="import-files" type="file" accept=".zip,.json,application/json,application/zip" multiple class="sr-only" />
-              <span class="drop-zone__icon" aria-hidden="true">⬆</span>
-              <span class="drop-zone__title">Upuść plik albo kliknij, żeby wybrać</span>
-              <span class="drop-zone__hint">.zip z eksportu albo kilka plików .json</span>
-            </label>
-            <p id="import-status" class="import-status" role="status" aria-live="polite"></p>
+            <ol class="steps3">
+              <li class="step" id="step-ask">
+                <h3>Poproś Spotify o dane</h3>
+                <p>Na stronie prywatności zaznacz <strong>„Rozszerzoną historię strumieniowania”</strong>.</p>
+                <a class="btn btn--primary" id="ask-link" href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">Otwórz stronę prywatności</a>
+              </li>
+              <li class="step" id="step-wait">
+                <h3>Poczekaj na maila</h3>
+                <p id="wait-text">Zwykle trwa to kilka dni. Potwierdź prośbę w mailu od Spotify.</p>
+                <button type="button" class="btn btn--quiet" id="btn-asked">Prośba wysłana, zapamiętaj dzisiejszą datę</button>
+              </li>
+              <li class="step" id="step-file">
+                <h3>Wybierz plik</h3>
+                <label class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="Wybierz plik eksportu Spotify">
+                  <input id="import-files" type="file" accept=".zip,.json,application/json,application/zip" multiple class="sr-only" />
+                  <span class="drop-zone__icon" aria-hidden="true"><svg class="ico"><use href="#i-upload"/></svg></span>
+                  <span class="drop-zone__title">Wybierz plik od Spotify</span>
+                  <span class="drop-zone__hint">.zip z eksportu albo kilka plików .json</span>
+                </label>
+                <progress id="import-progress" class="import-progress hidden" max="1" value="0" aria-label="Postęp wczytywania"></progress>
+                <p id="import-status" class="import-status" role="status" aria-live="polite"></p>
+              </li>
+            </ol>
             <div id="friend-help" class="friend-help hidden"></div>
-            <button id="btn-load-demo" class="btn btn--ghost btn--sm" type="button">Pokaż na danych przykładowych</button>
-            <button class="btn btn--ghost btn--sm" type="button" data-logout>← Wróć do wyboru konta</button>
-            <p class="import-note">Eksport zostaje w tej przeglądarce i wczytuje się sam przy każdym wejściu — wgrywasz go tylko raz. Eksport nigdzie nie jest wysyłany. Jedynie nazwy wykonawców i albumów trafiają do publicznego API Deezera, by pobrać zdjęcia i okładki.</p>
-            <p class="import-note">Wskazówka: otwórz stronę w zwykłej przeglądarce (Safari / Chrome), a nie z okienka innej aplikacji, i dodaj ją do ekranu głównego — wtedy dane na pewno zostają.</p>
+            <details class="privacy">
+              <summary>Co dzieje się z danymi?</summary>
+              <p class="import-note">Eksport zostaje w tej przeglądarce i wczytuje się sam przy każdym wejściu — wgrywasz go tylko raz. Nigdzie nie jest wysyłany. Jedynie nazwy wykonawców i albumów trafiają do publicznego API Deezera, by pobrać zdjęcia i okładki.</p>
+              <p class="import-note">Otwórz stronę w zwykłej przeglądarce (Safari / Chrome), a nie z okienka innej aplikacji, i dodaj ją do ekranu głównego — wtedy dane na pewno zostają.</p>
+            </details>
+            <button id="btn-load-demo" class="link-btn empty-link" type="button">Zobacz przykład</button>
+            <button class="link-btn empty-link" type="button" data-logout>← Wróć do wyboru konta</button>
           </div>
         </section>
 

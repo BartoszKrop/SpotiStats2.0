@@ -30,6 +30,7 @@ const click = (page, sel) => page.evaluate((s) => document.querySelector(s).clic
 const tab = (id) => (page) => page.evaluate((t) => document.querySelector(`[data-go="${t}"]`).click(), id);
 /** Nazwa widoku -> jak do niego dojść ze świeżo otwartej strony. */
 const VIEWS = {
+  pusty: null, // ekran pierwszego wejścia (bez danych przykładowych)
   home: tab('home'),
   discover: tab('discover'),
   habits: tab('habits'),
@@ -107,9 +108,11 @@ async function shoot([name, go]) {
     });
     await page.goto(base);
     await page.waitForTimeout(400);
-    await click(page, '#btn-load-demo');
-    await page.waitForTimeout(300);
-    await go(page);
+    if (go) {
+      await click(page, '#btn-load-demo');
+      await page.waitForTimeout(300);
+      await go(page);
+    }
     await page.waitForTimeout(700);
     // Sekcje rysują się, gdy zbliżają się do ekranu — przed zrzutem przewijamy całą stronę.
     for (let y = 0; y < await page.evaluate(() => document.body.scrollHeight); y += 600) { await page.evaluate((v) => window.scrollTo(0, v), y); await page.waitForTimeout(40); }

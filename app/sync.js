@@ -27,11 +27,32 @@ function renderEmpty() {
   document.getElementById('empty-title').textContent = slot === 1
     ? 'Wczytaj swoją historię ze Spotify'
     : free ? `Nowa osoba (miejsce ${slot})` : `Wczytaj eksport: ${accountName(slot)}`;
+  renderAsked();
   const help = document.getElementById('friend-help');
   help.classList.toggle('hidden', slot === 1);
   if (slot === 1) return;
   help.innerHTML = `${inviteHtml(slot)}
       <p class="setup-note">Możesz też po prostu wrzucić tu jego plik .zip z eksportem — zostanie tylko w Twojej przeglądarce.</p>`;
+}
+
+// ─── OCZEKIWANIE NA EKSPORT
+const askedKey = () => `ss_asked_${state.slot}`;
+function renderAsked() {
+  let asked = 0;
+  try { asked = Number(localStorage.getItem(askedKey())) || 0; } catch { /* ignoruj */ }
+  const days = asked ? Math.max(0, window.SpotiDays.dayIndex(Date.now()) - window.SpotiDays.dayIndex(asked)) : 0;
+  document.getElementById('wait-text').innerHTML = asked
+    ? `Prośba z <b>${fmtDate(asked)}</b> (${days ? `${plDays(days)} temu` : 'dzisiaj'}). ${days > 30 ? 'To już ponad 30 dni — sprawdź spam albo wyślij prośbę jeszcze raz.' : 'Spotify ma na odpowiedź do 30 dni, zwykle to kilka.'}`
+    : 'Zwykle trwa to kilka dni. Potwierdź prośbę w mailu od Spotify.';
+  document.getElementById('btn-asked').textContent = asked ? 'Zapomnij tę datę' : 'Prośba wysłana, zapamiętaj dzisiejszą datę';
+  document.getElementById('step-ask').classList.toggle('is-done', Boolean(asked));
+}
+function toggleAsked() {
+  try {
+    if (localStorage.getItem(askedKey())) localStorage.removeItem(askedKey());
+    else localStorage.setItem(askedKey(), String(Date.now()));
+  } catch { /* ignoruj */ }
+  renderAsked();
 }
 
 async function loadSlot(slot) {

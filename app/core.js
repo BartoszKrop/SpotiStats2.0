@@ -133,17 +133,22 @@ const loadData = (slot) => idb('readonly', (s) => s.get(idbKey(slot)));
 const clearData = (slot) => idb('readwrite', (s) => s.delete(idbKey(slot)));
 
 // ─── IMPORT
-async function readFiles(fileList) {
+async function readFiles(fileList, progress = () => {}) {
   const files = [];
   const errors = [];
+  let index = 0;
   for (const file of fileList) {
+    const share = index++ / fileList.length; // każdy wybrany plik to równa część paska
+    progress(share, `Wczytuję ${file.name}…`);
     const lower = file.name.toLowerCase();
     if (lower.endsWith('.zip')) {
       if (typeof JSZip === 'undefined') { errors.push(`${file.name}: brak obsługi ZIP (nie wczytano jszip.min.js)`); continue; }
       let zip;
       try { zip = await JSZip.loadAsync(file); } catch { errors.push(`${file.name}: nie da się otworzyć archiwum ZIP`); continue; }
-      for (const entry of Object.values(zip.files)) {
-        if (entry.dir || A.classifyFile(entry.name) === 'skip') continue;
+      const entries = Object.values(zip.files).filter((e) => !e.dir && A.classifyFile(e.name) !== 'skip');
+      let done = 0;
+      for (const entry of entries) {
+        progress(share + done++ / entries.length / fileList.length, `Wczytuję plik ${done} z ${entries.length}…`);
         try { files.push({ name: entry.name, data: JSON.parse(await entry.async('text')) }); }
         catch { errors.push(`${entry.name}: uszkodzony JSON`); }
       }
@@ -162,8 +167,13 @@ async function handleImport(fileList) {
   const status = document.getElementById('import-status');
   status.textContent = 'Wczytuję pliki…';
   status.classList.remove('import-status--error');
+  const bar = document.getElementById('import-progress');
+  bar.classList.remove('hidden');
+  const progress = (value, text) => { bar.value = value; status.textContent = text; };
   try {
-    const { files, errors } = await readFiles([...fileList]);
+    const { files, errors } = await readFiles([...fileList], progress);
+    progress(0.95, 'Liczę statystyki…');
+    await new Promise((r) => setTimeout(r, 30)); // niech pasek zdąży się narysować
     const { rows, report } = A.combineFiles(files);
     if (!rows.length) {
       status.classList.add('import-status--error');
@@ -203,6 +213,8 @@ async function handleImport(fileList) {
   } catch (err) {
     status.classList.add('import-status--error');
     status.textContent = `Błąd: ${err.message}`;
+  } finally {
+    bar.classList.add('hidden');
   }
 }
 
