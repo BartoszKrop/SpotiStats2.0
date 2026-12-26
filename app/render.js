@@ -28,7 +28,7 @@ function recombine() {
   warmUp(rows);
 }
 
-function render() {
+function render(scrollTo) {
   const has = state.rows.length > 0;
   // Zanim dojdą dane z GitHuba, pokazujemy ładowanie — a nie ekran „wgraj plik”, który by tylko mignął.
   const loading = !has && (state.booting || state.cloudLoading === state.slot);
@@ -76,32 +76,95 @@ function render() {
 
   renderTabShell();
   renderHero(A.summary(slice, from, to));
-  TABS[state.tab].render(slice, from, to);
+  drawTab([slice, from, to], scrollTo);
   renderArtist(from, to);
   if (state.item && sheetOpen() && state.sheetMode === 'item') renderItem();
   if (searchUi) searchUi.refresh(); // doczytane zdjęcia
 }
-/** Po pokazaniu strony liczy w przerwach to, co i tak będzie potrzebne w innych zakładkach. Małe kawałki, żeby nic nie przycinało. */
+/** Po pokazaniu strony liczy w przerwach to, co i tak będzie potrzebne w innych zakładkach. Jeden krok = jedna przerwa. */
 function warmUp(rows) {
   if (rows.length < 20_000) return;
   const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 60);
-  const jobs = [];
-  for (let i = 0; i < rows.length; i += 8000) jobs.push(() => { for (const r of rows.slice(i, i + 8000)) { A.keyOf('track', r); A.keyOf('album', r); } });
-  for (const f of [forgottenHits, hitLife, keptOf, tripsOf]) jobs.push(() => f(rows));
-  const next = () => { if (state.rows !== rows || !jobs.length) return; jobs.shift()(); idle(next); };
+  const jobs = warmJobs(rows);
+  const next = () => { if (state.rows !== rows) return; if (!jobs.next().done) idle(next); };
   setTimeout(() => idle(next), 700);
+}
+function* warmJobs(rows) {
+  for (let i = 0; i < rows.length; i += 8000) { for (const r of rows.slice(i, i + 8000)) { A.keyOf('track', r); A.keyOf('album', r); } yield; }
+  for (const f of [forgottenHits, hitLife, keptOf, tripsOf]) { f(rows); yield; }
+  for (const kind of ['artist', 'track', 'album']) yield* A.topSteps(rows, kind);
+  for (const kind of ['artist', 'track']) {
+    const data = recordsData(rows), k = `${kind}|${state.sortBy}`;
+    if (!data[k]) data[k] = yield* A.recordsSteps(rows, kind, { limit: 5, sortBy: state.sortBy });
+    yield;
+  }
+  if (!favCache.has(rows)) favCache.set(rows, yield* I.favouriteAlbumSteps(rows));
+  yield;
+  if (searchUi) yield* searchUi.warm();
 }
 
 // ─── ZAKŁADKI (dolne menu / pasek boczny)
 // Rysuje się tylko otwarta zakładka: ukryte sekcje nie mają szerokości (wykresy), a telefon ma mniej do policzenia.
+// parts: co rysuje każdą sekcję. Te blisko ekranu od razu, pozostałe dopiero, gdy się do nich zbliżasz.
 const TABS = {
-  home: { name: 'Przegląd', secs: ['sec-top', 'sec-records', 'sec-recent'], render: (s, f, t) => { if (recap) recap.syncMenu(); if (nowUi) nowUi.sync(); renderKpis(A.summary(s, f, t), s, f, t); renderTops(s); renderRecords(s, f, t); renderRecent(); } },
-  discover: { name: 'Odkrycia', lead: 'Czego słuchasz i co nowego wpadło Ci w ucho', secs: ['sec-genres', 'sec-decades', 'sec-discover', 'sec-kept', 'sec-gaps', 'sec-obsess'], render: (s, f, t) => { musicUi.genres(s); musicUi.decades(s); renderDiscover(s, f, t); renderKept(); renderGaps(); renderObsess(s); } },
-  habits: { name: 'Nawyki', lead: 'Jak, kiedy i gdzie słuchasz', secs: ['sec-when', 'sec-sessions', 'sec-cal', 'sec-habits', 'sec-albums', 'sec-trips'], render: (s) => { renderWhen(s); musicUi.sessions(s); if (daysUi) daysUi.renderCalendar(); renderHabits(s); renderAlbums(s); renderTrips(); } },
-  time: { name: 'W czasie', lead: 'Jak zmienia się Twoja topka', secs: ['sec-race', 'sec-time'], render: (s, f, t) => { renderRace(); renderTime(s, f, t); } },
-  friends: { name: 'Znajomi', lead: 'Co Was łączy i co możecie sobie polecić', secs: ['sec-friend'], render: (s, f, t) => renderFriend(s, f, t) }
+  home: {
+    name: 'Przegląd', secs: ['sec-top', 'sec-records', 'sec-recent'],
+    head: (s, f, t) => { if (recap) recap.syncMenu(); if (nowUi) nowUi.sync(); renderKpis(A.summary(s, f, t), s, f, t); },
+    parts: { 'sec-top': (s) => renderTops(s), 'sec-records': (s, f, t) => renderRecords(s, f, t), 'sec-recent': () => renderRecent() }
+  },
+  discover: {
+    name: 'Odkrycia', lead: 'Czego słuchasz i co nowego wpadło Ci w ucho', secs: ['sec-genres', 'sec-decades', 'sec-discover', 'sec-kept', 'sec-gaps', 'sec-obsess'],
+    parts: { 'sec-genres': (s) => musicUi.genres(s), 'sec-decades': (s) => musicUi.decades(s), 'sec-discover': (s, f, t) => renderDiscover(s, f, t), 'sec-kept': () => renderKept(), 'sec-gaps': () => renderGaps(), 'sec-obsess': (s) => renderObsess(s) }
+  },
+  habits: {
+    name: 'Nawyki', lead: 'Jak, kiedy i gdzie słuchasz', secs: ['sec-when', 'sec-sessions', 'sec-cal', 'sec-habits', 'sec-albums', 'sec-trips'],
+    parts: { 'sec-when': (s) => renderWhen(s), 'sec-sessions': (s) => musicUi.sessions(s), 'sec-cal': () => { if (daysUi) daysUi.renderCalendar(); }, 'sec-habits': (s) => renderHabits(s), 'sec-albums': (s) => renderAlbums(s), 'sec-trips': () => renderTrips() }
+  },
+  time: { name: 'W czasie', lead: 'Jak zmienia się Twoja topka', secs: ['sec-race', 'sec-time'], parts: { 'sec-race': () => renderRace(), 'sec-time': (s, f, t) => renderTime(s, f, t) } },
+  friends: { name: 'Znajomi', lead: 'Co Was łączy i co możecie sobie polecić', secs: ['sec-friend'], parts: { 'sec-friend': (s, f, t) => renderFriend(s, f, t) } }
 };
 const tabOf = (id) => Object.keys(TABS).find((k) => TABS[k].secs.includes(id));
+
+// ─── SEKCJA PO SEKCJI
+const sectionHeights = new Map();
+let sectionWatch = null;
+const sectionJobs = new Map(); // element -> rysowanie, które jeszcze czeka
+function drawSection(el) {
+  const draw = sectionJobs.get(el);
+  if (!draw) return;
+  sectionJobs.delete(el);
+  el.classList.remove('is-pending');
+  el.style.minHeight = '';
+  draw();
+  if (el.offsetHeight) sectionHeights.set(el.id, el.offsetHeight);
+}
+/** `scrollTo` = miejsce, w którym strona zaraz będzie (przywracana zakładka): wszystko powyżej musi mieć prawdziwą wysokość. */
+function drawTab(args, scrollTo = window.scrollY) {
+  if (sectionWatch) sectionWatch.disconnect();
+  sectionJobs.clear();
+  const tab = TABS[state.tab];
+  if (tab.head) tab.head(...args);
+  const off = getHidden();
+  const sections = orderIn(state.tab).filter((id) => !off.has(id)).map((id) => document.getElementById(id));
+  for (const id of ORDER_DEFAULT) document.getElementById(id).classList.remove('is-pending');
+  for (const el of sections) {
+    sectionJobs.set(el, () => tab.parts[el.id](...args));
+    el.classList.add('is-pending');
+    el.style.minHeight = `${sectionHeights.get(el.id) || 320}px`;
+  }
+  const edge = scrollTo + window.innerHeight + 600;
+  if (!('IntersectionObserver' in window)) { sections.forEach(drawSection); return; }
+  sectionWatch = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { sectionWatch.unobserve(e.target); drawSection(e.target); }
+  }, { rootMargin: '600px 0px' });
+  for (const el of sections) {
+    if (el.getBoundingClientRect().top + window.scrollY < edge) drawSection(el); else sectionWatch.observe(el);
+  }
+}
+/** Przed skokiem do konkretnej sekcji: ona i wszystko nad nią muszą być narysowane. */
+function drawUpTo(id) {
+  for (const el of [...sectionJobs.keys()]) { drawSection(el); if (el.id === id) break; }
+}
 function renderTabShell() {
   const tab = TABS[state.tab];
   const home = state.tab === 'home';
@@ -128,7 +191,7 @@ function goTab(id) {
   tabScroll[state.tab] = window.scrollY;
   state.tab = id;
   savePrefs();
-  render();
+  render(tabScroll[id] || 0);
   const box = document.getElementById('state-data');
   box.classList.remove('tab-in');
   void box.offsetWidth;

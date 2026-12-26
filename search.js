@@ -11,16 +11,26 @@
   /** Bez wielkości liter, polskich znaków i interpunkcji: „Dawid Podsiadło” = „dawid podsiadlo”. */
   const fold = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/['’`.]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-  /** Spis całej historii, od najczęściej słuchanych: { artist: [{ it, name, text }], track, album }. */
-  function buildIndex(rows) {
+  /** Spis całej historii, od najczęściej słuchanych: { artist: [{ it, name, text }], track, album }. Krokami. */
+  function* indexSteps(rows) {
     const out = {};
     for (const kind of KINDS) {
-      out[kind] = A.top(rows, kind, { limit: 0 }).filter((it) => it.name).map((it) => {
-        const name = fold(it.name);
-        return { it, name, text: kind === 'artist' ? name : `${name} ${fold(it.artist)}` };
-      });
+      const items = A.top(rows, kind, { limit: 0 }).filter((it) => it.name);
+      yield;
+      const list = out[kind] = [];
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i], name = fold(it.name);
+        list.push({ it, name, text: kind === 'artist' ? name : `${name} ${fold(it.artist)}` });
+        if (i % 2000 === 1999) yield;
+      }
     }
     return out;
+  }
+  function buildIndex(rows) {
+    const steps = indexSteps(rows);
+    let s = steps.next();
+    while (!s.done) s = steps.next();
+    return s.value;
   }
 
   /**
@@ -121,7 +131,15 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === '/' && !isOpen() && !cardOpen() && !/^(input|textarea|select)$/i.test(e.target.tagName)) { e.preventDefault(); open(); }
     });
-    return { open, refresh: () => { if (isOpen()) draw(); } };
+    /** Rozgrzewka: spis gotowy zanim ktoś otworzy wyszukiwarkę. */
+    function* warm() {
+      const all = rows();
+      if (indexRows === all) return;
+      const built = yield* indexSteps(all);
+      if (rows() === all) { indexRows = all; index = built; }
+    }
+
+    return { open, warm, refresh: () => { if (isOpen()) draw(); } };
   }
 
   const API = { fold, buildIndex, find, create };

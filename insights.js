@@ -357,9 +357,16 @@
   }
 
   /** Albumy warte sprawdzenia: ulubione (wg czasu), z których znasz co najmniej `minTracks` utworów. */
-  function favouriteAlbums(rows, { minTracks = 4, limit = 15 } = {}) {
+  function favouriteAlbums(rows, opts) {
+    const steps = favouriteAlbumSteps(rows, opts);
+    let s = steps.next();
+    while (!s.done) s = steps.next();
+    return s.value;
+  }
+  function* favouriteAlbumSteps(rows, { minTracks = 4, limit = 15 } = {}) {
     const known = new Map();
-    for (const r of rows) { if (!r.album || !isPlay(r)) continue; const k = A.keyOf('album', r); let s = known.get(k); if (!s) known.set(k, (s = new Set())); s.add(baseTitle(r.track)); }
+    let done = 0;
+    for (const r of rows) { if (++done % 8000 === 0) yield; if (!r.album || !isPlay(r)) continue; const k = A.keyOf('album', r); let s = known.get(k); if (!s) known.set(k, (s = new Set())); s.add(baseTitle(r.track)); }
     return A.top(rows, 'album', { limit: 0 }).filter((a) => a.album && (known.get(a.key) || { size: 0 }).size >= minTracks).slice(0, limit);
   }
 
@@ -398,7 +405,7 @@
     return { total, again, list };
   }
 
-  const API = { playedAfter, calibrateLive, keptDiscoveries, lifeCurve, typicalHitLife, skipMoments, albumHabits, trips, raceTurns, matchmaker, whoWasFirst, baseTitle, favouriteAlbums, missingTracks };
+  const API = { favouriteAlbumSteps, playedAfter, calibrateLive, keptDiscoveries, lifeCurve, typicalHitLife, skipMoments, albumHabits, trips, raceTurns, matchmaker, whoWasFirst, baseTitle, favouriteAlbums, missingTracks };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiInsights = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

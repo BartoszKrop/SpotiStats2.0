@@ -26,6 +26,7 @@ Nigdy nie otwieraj `jszip.min.js`. `styles.css`, `index.html` i `analytics.js` s
 | `app/images.js` | zdjęcia, okładki, inicjały, linki, HTML przycisku „Posłuchaj” |
 | `app/accounts.js` | konta, ekran „Kto słucha?”, „Edytuj profil” |
 | `app/render.js` | `setData`, `render()`, zakładki `TABS`, wspólne listy i „Pokaż więcej” |
+| `app/motion.js` | FLIP wierszy i zdjęcie rosnące w kartę |
 | `app/home.js` | Przegląd: nagłówek, kafelki, topki, „Na szczycie”, ostatnio słuchane |
 | `app/discover.js` | Odkrycia: nowości, co zostało, białe plamy, obsesje |
 | `app/habits.js` | Nawyki: kiedy słuchasz, albumy, wyjazdy, przewijanie |
@@ -61,7 +62,7 @@ Wiersz odsłuchu: `{ t, artist, track, album, uri, ms }`, z eksportu także `ski
 
 ## Typowe zmiany
 
-- **Nowa sekcja:** `<section id="sec-…" class="section card">` w `index.html`, id w `TABS[…].secs` i wywołanie w `render` (`app/render.js`), nazwa w `ORDER_NAMES` (`app/settings.js`), kliknięcia w `wire()`. Rysuje się tylko otwarta zakładka.
+- **Nowa sekcja:** `<section id="sec-…" class="section card">` w `index.html`, id w `TABS[…].secs` i funkcja w `TABS[…].parts` (`app/render.js`), nazwa w `ORDER_NAMES` (`app/settings.js`), kliknięcia w `wire()`. Rysuje się tylko otwarta zakładka.
 - **Nowe liczenie:** czysta funkcja w `analytics.js`, `insights.js`, `days.js` albo `music.js`, dopisana do `API`, z testem. Ciężkie wyniki z całej historii przez `cached()`, ew. `warmUp()`: historia ma ponad 100 tys. wierszy.
 - **Nowy plik:** `<script>` w `index.html`, `FILES` w `sw.js`, wiersz w mapie powyżej (pilnują testy).
 - **Nowa lista:** `trackList()` albo klasy `tracklist` + `track-row`; na telefonie najpierw 3 pozycje (`listSteps`).

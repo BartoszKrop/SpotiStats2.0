@@ -184,6 +184,7 @@ function wireItem() {
 // Każda karta to osobny wpis na stosie widoków (nav.js), więc „wstecz” wraca do poprzedniej.
 let sheetReturnFocus = null;
 let sheetTimer = 0; // trwające zamykanie
+let sheetOrigin = null; // wiersz, z którego wyrosło zdjęcie
 const sheetOpen = () => document.getElementById('artist-sheet').classList.contains('is-open');
 /** Okno pokazuje kartę wykonawcy (przeniesioną ze strony) albo kartę utworu/albumu. */
 function sheetMode(mode) {
@@ -216,6 +217,7 @@ function showSheet(sheet) {
   clearTimeout(sheetTimer);
   sheet.classList.remove('hidden');
   document.body.classList.add('sheet-open');
+  sheetOrigin = zoomIn(sheet);
   void sheet.offsetWidth;
   sheet.classList.add('is-open');
 }
@@ -233,6 +235,7 @@ function closeCard() {
 function hideSheet() {
   const sheet = document.getElementById('artist-sheet');
   if (!sheetOpen()) return;
+  const ms = reduceMotion() ? 0 : zoomOut(sheet, sheetOrigin);
   sheet.classList.remove('is-open');
   document.body.classList.remove('sheet-open');
   const done = () => {
@@ -242,7 +245,7 @@ function hideSheet() {
     if (sheetReturnFocus && document.contains(sheetReturnFocus)) sheetReturnFocus.focus({ preventScroll: true });
   };
   clearTimeout(sheetTimer);
-  if (reduceMotion()) done(); else sheetTimer = setTimeout(done, 220);
+  if (!ms) done(); else sheetTimer = setTimeout(done, ms);
 }
 function wireSheet() {
   const sheet = document.getElementById('artist-sheet');

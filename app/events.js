@@ -5,15 +5,9 @@
 'use strict';
 
 // ─── INTERAKCJE: legendy, porównanie, słupki
-/** Przeliczenie z krótkim przygaszeniem treści — zmiana okresu/sortowania wygląda płynnie, nie „skacze”. */
+/** Zmiana okresu albo sortowania: nowe liczby od razu, a wiersze przesuwają się na swoje miejsca. */
 function switchRender() {
-  const box = document.getElementById('state-data');
-  if (reduceMotion()) { render(); return; }
-  box.classList.add('is-switching');
-  requestAnimationFrame(() => setTimeout(() => {
-    render();
-    requestAnimationFrame(() => box.classList.remove('is-switching'));
-  }, 60));
+  flipRender(render);
 }
 function wireInteractive() {
   wireLegendHighlight('top-legend', 'top-chart');
@@ -153,6 +147,7 @@ function wire() {
   document.addEventListener('click', (e) => {
     if (!e.target.closest('[data-open-days]')) return;
     goTab('habits');
+    drawUpTo('sec-cal');
     const sec = document.getElementById('sec-cal');
     if (!sec.classList.contains('hidden')) sec.scrollIntoView({ block: 'start', behavior: 'instant' });
   });

@@ -106,6 +106,9 @@ async function shoot([name, go]) {
     await page.waitForTimeout(300);
     await go(page);
     await page.waitForTimeout(700);
+    // Sekcje rysują się, gdy zbliżają się do ekranu — przed zrzutem przewijamy całą stronę.
+    for (let y = 0; y < await page.evaluate(() => document.body.scrollHeight); y += 600) { await page.evaluate((v) => window.scrollTo(0, v), y); await page.waitForTimeout(40); }
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
     await writeFile(join(OUT, `${name}.html`), (await page.evaluate(() => { document.querySelectorAll('script').forEach((x) => x.remove()); return document.body.outerHTML; })).replace(/></g, '>\n<').replaceAll(base, '/'));
   } catch (e) { problems.push(`${name}: ${e.message.split('\n')[0]}`); }

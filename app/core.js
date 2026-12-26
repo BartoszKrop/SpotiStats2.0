@@ -214,6 +214,7 @@ function enter(el, sig) {
   if (!el || el.dataset.sig === sig) return;
   const first = el.dataset.sig == null;
   el.dataset.sig = sig;
+  if (flipping && el.querySelector('li, .star, .artist-card')) return; // te listy przesuwają się same (flipRender)
   if (reduceMotion() || first && !state.rows.length) return;
   el.classList.remove('is-entering');
   void el.offsetWidth; // restart animacji
@@ -321,6 +322,7 @@ const sliceMemo = new Map();
 let sliceMemoRows = null;
 function sliceOf(rows, from, to) {
   if (rows !== state.rows) return A.sliceRange(rows, from, to);
+  if (rows.length && from <= rows[0].t && to > rows[rows.length - 1].t) return rows;
   if (sliceMemoRows !== rows) { sliceMemo.clear(); sliceMemoRows = rows; }
   const k = `${from}|${to}`;
   let sl = sliceMemo.get(k);

@@ -341,3 +341,15 @@ body.search-on { overflow: hidden; }
 .od-item button, .od-item button[data-hide] { width: 44px; height: 44px; }
 .cmp-whole { align-self: flex-start; margin-bottom: 0.75rem; }
 .chart-tip__lead .ico { vertical-align: -0.15em; }
+
+/* ─── ruch: znikający wiersz i zdjęcie rosnące w kartę ─── */
+.flip-ghost { position: fixed; z-index: 4; margin: 0; padding: 0; list-style: none; pointer-events: none; overflow: hidden; }
+.flip-ghost > * { margin: 0; }
+#artist-sheet.sheet--zoom .sheet__panel { transform: none; transition: opacity 0.42s; }
+#artist-sheet.sheet--zoom .sheet__backdrop { transition-duration: 0.42s; }
+.sheet--zoom .item-card.is-entering .item-head { animation: none; }
+
+/* ─── sekcja czeka na swoją kolej: sam zarys o znanej wysokości ─── */
+.section.is-pending > * { visibility: hidden; }
+.section.is-pending { position: relative; overflow: hidden; }
+.section.is-pending::before { content: ''; position: absolute; left: var(--pad); top: var(--pad); width: 40%; height: 1.2rem; border-radius: 6px; background: var(--elev); }

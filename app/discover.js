@@ -100,6 +100,8 @@ function renderKept() {
 
 // ─── BIAŁE PLAMY
 // Listy utworów dociągają się po jednym albumie, gdy zakładka jest otwarta; wynik zostaje na urządzeniu.
+const favCache = new WeakMap();
+const favouriteAlbumsOf = (rows) => cached(favCache, rows, () => I.favouriteAlbums(rows));
 const gaps = { rows: null, albums: [], done: [], failed: 0, running: false };
 let tracklistOf = null;
 async function loadGaps() {
@@ -125,7 +127,7 @@ function renderGaps() {
   const el = document.getElementById('gaps-body');
   if (isDemo()) { el.innerHTML = '<p class="no-data">Ta sekcja działa na prawdziwej historii, bo pyta o pełne listy utworów z albumów.</p>'; return; }
   if (gaps.rows !== state.rows) {
-    Object.assign(gaps, { rows: state.rows, albums: I.favouriteAlbums(state.rows), done: [], failed: 0 });
+    Object.assign(gaps, { rows: state.rows, albums: favouriteAlbumsOf(state.rows), done: [], failed: 0 });
     if (gaps.albums.length) loadGaps();
   }
   const found = gaps.done.filter((a) => a.missing.length);

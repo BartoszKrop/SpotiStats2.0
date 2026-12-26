@@ -210,11 +210,11 @@
     album: (r) => r[ALBUM_KEY] || (r[ALBUM_KEY] = share(`${r.album}\u0000${r.artist}`))
   };
 
-  function aggregate(rows, kind) {
+  /** Dolicza wiersze [from, to) do mapy — osobno, żeby dało się liczyć po kawałku. */
+  function addRows(map, rows, kind, from, to) {
     const keyOf = KEYERS[kind];
-    const map = new Map();
-    for (const r of rows) {
-      const key = keyOf(r);
+    for (let i = from; i < to; i++) {
+      const r = rows[i], key = keyOf(r);
       let e = map.get(key);
       if (!e) {
         e = { key, name: kind === 'artist' ? r.artist : kind === 'track' ? r.track : r.album, artist: r.artist, album: r.album, uri: kind === 'track' ? r.uri : undefined, ms: 0, plays: 0 };
@@ -225,23 +225,35 @@
     }
     return map;
   }
+  const aggregate = (rows, kind) => addRows(new Map(), rows, kind, 0, rows.length);
+  /** Wykonuje obliczenie rozpisane na kroki do końca. */
+  const drain = (steps) => { let s = steps.next(); while (!s.done) s = steps.next(); return s.value; };
+  const CHUNK = 8000;
 
   /** Top N wykonawców/utworów/albumów. sortBy: 'ms' (czas) | 'plays' (odtworzenia). */
   // Pamięć podręczna: ta sama tablica wierszy + rodzaj + sortowanie = ten sam wynik (strona pyta wielokrotnie).
   const topCache = new WeakMap();
+  const rowsCache = (rows) => { let m = topCache.get(rows); if (!m) topCache.set(rows, (m = new Map())); return m; };
+  function ranked(map, sortBy) {
+    const list = [...map.values()];
+    const primary = sortBy === 'plays' ? 'plays' : 'ms';
+    const secondary = primary === 'ms' ? 'plays' : 'ms';
+    return list.sort((a, b) => b[primary] - a[primary] || b[secondary] - a[secondary] || a.name.localeCompare(b.name));
+  }
   function top(rows, kind, { sortBy = 'ms', limit = 10 } = {}) {
-    let perRows = topCache.get(rows);
-    if (!perRows) { perRows = new Map(); topCache.set(rows, perRows); }
+    const perRows = rowsCache(rows);
     const ck = `${kind}|${sortBy}`;
     let list = perRows.get(ck);
-    if (!list) {
-      list = [...aggregate(rows, kind).values()];
-      const primary = sortBy === 'plays' ? 'plays' : 'ms';
-      const secondary = primary === 'ms' ? 'plays' : 'ms';
-      list.sort((a, b) => b[primary] - a[primary] || b[secondary] - a[secondary] || a.name.localeCompare(b.name));
-      perRows.set(ck, list);
-    }
+    if (!list) perRows.set(ck, (list = ranked(aggregate(rows, kind), sortBy)));
     return limit ? list.slice(0, limit) : list.slice();
+  }
+  /** To samo co top() dla obu sortowań, ale krokami (rozgrzewka w wolnych chwilach). */
+  function* topSteps(rows, kind) {
+    const perRows = rowsCache(rows);
+    if (perRows.has(`${kind}|ms`) && perRows.has(`${kind}|plays`)) return;
+    const map = new Map();
+    for (let i = 0; i < rows.length; i += CHUNK) { addRows(map, rows, kind, i, Math.min(rows.length, i + CHUNK)); yield; }
+    for (const sortBy of ['ms', 'plays']) { if (!perRows.has(`${kind}|${sortBy}`)) perRows.set(`${kind}|${sortBy}`, ranked(map, sortBy)); yield; }
   }
 
   const countsCache = new WeakMap();
@@ -585,11 +597,14 @@
     });
   }
 
-  function records(rows, kind, { limit = 5, sortBy = 'ms' } = {}) {
+  const records = (rows, kind, opts) => drain(recordsSteps(rows, kind, opts));
+  function* recordsSteps(rows, kind, { limit = 5, sortBy = 'ms' } = {}) {
     const keyOf = kind === 'artist' ? (r) => r.artist : (r) => trackKey(r);
     const nameOf = kind === 'artist' ? (r) => r.artist : (r) => r.track;
     const weeks = new Map(); // początek tygodnia -> Map(key -> {name, artist, ms, plays})
+    let done = 0;
     for (const r of rows) {
+      if (++done % CHUNK === 0) yield;
       const w = bucketStart(r.t, 'week');
       let m = weeks.get(w);
       if (!m) weeks.set(w, (m = new Map()));
@@ -605,7 +620,9 @@
     const peaks = [];
     let best = null;
     let prevWeek = null, prevKey = null, prevLeader = null;
+    let seen = 0;
     for (const w of starts) {
+      if (++seen % 40 === 0) yield;
       let leaderKey = null, leader = null;
       for (const [k, e] of weeks.get(w)) {
         peaks.push({ key: k, name: e.name, artist: e.artist, week: w, ms: e.ms, plays: e.plays });
@@ -623,6 +640,7 @@
       prevWeek = w;
       prevLeader = leader;
     }
+    yield;
     const cur = prevKey != null ? stat.get(prevKey) : null;
     const current = cur ? { key: prevKey, name: cur.name, artist: cur.artist, run: cur.run, week: prevWeek, ms: prevLeader.ms, plays: prevLeader.plays } : null;
     const leaders = [...stat.values()].sort((a, b) => b.weeks - a.weeks || b.longest - a.longest || a.name.localeCompare(b.name)).slice(0, limit)
@@ -973,6 +991,7 @@
   }
 
   const API = {
+    topSteps, recordsSteps,
     itemDetails,
     compareUsers,
     keyOf: (kind, r) => KEYERS[kind](r),

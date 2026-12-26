@@ -103,12 +103,9 @@ function renderTops(slice) {
 }
 
 // ─── NA SZCZYCIE (rekordy)
-let recordsCache = { rows: null, from: null, to: null, sortBy: null, data: {} };
-function recordsFor(kind, slice, from, to) {
-  const c = recordsCache;
-  if (c.rows !== state.rows || c.from !== from || c.to !== to || c.sortBy !== state.sortBy) recordsCache = { rows: state.rows, from, to, sortBy: state.sortBy, data: {} };
-  return (recordsCache.data[kind] ||= A.records(slice, kind, { limit: 5, sortBy: state.sortBy }));
-}
+const recordsMemo = new WeakMap(); // odsłuchy okresu -> { „rodzaj|sortowanie”: wynik }
+const recordsData = (slice) => cached(recordsMemo, slice, () => ({}));
+const recordsFor = (kind, slice) => (recordsData(slice)[`${kind}|${state.sortBy}`] ||= A.records(slice, kind, { limit: 5, sortBy: state.sortBy }));
 let lastRecordsArgs = null;
 function renderRecords(slice, from, to) {
   if (slice) lastRecordsArgs = [slice, from, to]; else if (lastRecordsArgs) [slice, from, to] = lastRecordsArgs; else return;
@@ -117,7 +114,7 @@ function renderRecords(slice, from, to) {
     b.setAttribute('aria-pressed', String(b.dataset.kind === state.recordsKind));
   });
   const kind = state.recordsKind;
-  const r = recordsFor(kind, slice, from, to);
+  const r = recordsFor(kind, slice);
   const el = document.getElementById('records-body');
   if (!r.totalWeeks) { el.innerHTML = '<p class="no-data">Brak odsłuchów.</p>'; return; }
   const av = (it, cls) => (kind === 'artist' ? artistAvatar(it.name, cls) : coverAvatar(`${it.name} ${it.artist}`, it.artist, it.album, cls, it.name));
@@ -128,9 +125,9 @@ function renderRecords(slice, from, to) {
   // Tydzień przełomu roku, który w większości należy już do następnego roku (jak w tygodniach ISO), pomijamy.
   const edge = A.bucketStart(to - 1, 'week');
   if (to <= Date.now() && to - edge < 4 * 86_400_000 && now && now.week === edge) {
-    const c = recordsCache.data;
-    c[`${kind}|cut`] ||= A.records(slice.filter((x) => x.t < edge), kind, { limit: 1, sortBy: state.sortBy });
-    if (c[`${kind}|cut`].current) now = c[`${kind}|cut`].current;
+    const c = recordsData(slice), k = `${kind}|${state.sortBy}|cut`;
+    c[k] ||= A.records(slice.filter((x) => x.t < edge), kind, { limit: 1, sortBy: state.sortBy });
+    if (c[k].current) now = c[k].current;
   }
   // „W tym tygodniu” tylko gdy okres obejmuje dziś; dla przeszłego okresu (np. rok 2025) to ostatni tydzień tego okresu.
   let lastWeek = A.bucketStart(Math.min(to - 1, state.rows[state.rows.length - 1].t), 'week');

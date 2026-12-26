@@ -625,7 +625,6 @@ body.sheet-open { overflow: hidden; }
 
 /* Przełączanie okresu: krótkie przygaszenie zamiast „skoku” */
 .state-data > :not(.toolbar) { transition: opacity 0.22s ease; }
-.state-data.is-switching > :not(.toolbar):not(.subbar) { opacity: 0.35; transition-duration: 0.08s; }
 
 /* Karty i kafelki: miękkie uniesienie na komputerze */
 @media (hover: hover) {
