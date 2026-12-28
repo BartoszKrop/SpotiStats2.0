@@ -325,6 +325,7 @@ function showPlayerBar(el, track, artist) {
   document.getElementById('mini-title').textContent = track;
   document.getElementById('mini-full').href = el.href;
   document.getElementById('mini-progress').style.transform = 'scaleX(0)';
+  document.getElementById('mini-note').textContent = 'fragment 30 s z Deezera';
   bar.classList.add('is-shown');
   document.body.classList.add('has-mini');
 }
@@ -336,9 +337,9 @@ function stopPreview() {
   if (previewEl) previewEl.pause();
   setPreviewPlaying(null);
 }
-function setPreviewPlaying(key) {
+function setPreviewPlaying(key, keepBar = false) {
   previewPlayingKey = key;
-  if (!key) hidePlayerBar();
+  if (!key && !keepBar) hidePlayerBar();
   document.querySelectorAll('a.listen-btn[data-kind="track"]').forEach((el) => {
     const use = el.querySelector('use');
     if (!use) return;
@@ -354,9 +355,18 @@ async function retryPreview(track, artist, key) {
   await art.whenIdle();
   if (previewPlayingKey !== key) return;
   const url = art.preview(track, artist);
-  if (!url) { setPreviewPlaying(null); return; }
+  if (!url) { previewFailed('brak adresu z Deezera'); return; }
   previewEl.src = url;
-  previewEl.play().catch(() => { if (previewPlayingKey === key) setPreviewPlaying(null); });
+  previewEl.play().catch((err) => {
+    if (previewPlayingKey !== key) return;
+    const code = previewEl.error ? `, kod ${previewEl.error.code}` : '';
+    previewFailed(`${(err && err.name) || 'błąd'}${code}`);
+  });
+}
+/** Pasek zostaje z powodem błędu — znikający bez słowa nie mówi, co się stało. */
+function previewFailed(why) {
+  setPreviewPlaying(null, true);
+  document.getElementById('mini-note').textContent = `Nie gra: ${why}`;
 }
 /** Gra 30-sekundowy fragment z Deezera w samej aplikacji — pierwszy wybór na klik w „Posłuchaj”
  *  przy utworze, bo nie wymaga ani logowania do Spotify, ani przechodzenia do appki/przeglądarki.

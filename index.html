@@ -14,8 +14,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>SpotiStats</title>
     <meta name="description" content="Twoje statystyki słuchania Spotify z pełnego eksportu historii — prywatnie, w przeglądarce." />
-    <link rel="stylesheet" href="./styles.css?v=63" />
-    <link rel="stylesheet" href="./features.css?v=63" />
+    <link rel="stylesheet" href="./styles.css?v=64" />
+    <link rel="stylesheet" href="./features.css?v=64" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -447,7 +447,7 @@
     <!-- ─── DOLNE MENU (telefon) ─── -->
     <div id="mini-player" class="mini" role="region" aria-label="Odtwarzany fragment">
       <span id="mini-cover"></span>
-      <span class="mini__text"><b id="mini-title"></b><small>fragment 30 s z Deezera</small></span>
+      <span class="mini__text"><b id="mini-title"></b><small id="mini-note">fragment 30 s z Deezera</small></span>
       <a id="mini-full" class="btn btn--quiet btn--sm" href="https://open.spotify.com/" target="_blank" rel="noopener">Cały w Spotify</a>
       <button type="button" class="icon-btn" id="mini-stop" title="Zatrzymaj"><svg class="ico" aria-hidden="true"><use href="#i-pause"/></svg><span class="sr-only">Zatrzymaj</span></button>
       <span class="mini__bar"><span id="mini-progress"></span></span>
@@ -804,52 +804,52 @@
     </div>
 
     <script src="./jszip.min.js"></script>
-    <script src="./analytics.js?v=63"></script>
-    <script src="./insights.js?v=63"></script>
-    <script src="./music.js?v=63"></script>
-    <script src="./charts.js?v=63"></script>
-    <script src="./art.js?v=63"></script>
-    <script src="./crypt.js?v=63"></script>
-    <script src="./cloud.js?v=63"></script>
-    <script src="./live.js?v=63"></script>
-    <script src="./player.js?v=63"></script>
-    <script src="./race.js?v=63"></script>
-    <script src="./days.js?v=63"></script>
-    <script src="./poster.js?v=63"></script>
-    <script src="./recap.js?v=63"></script>
-    <script src="./now.js?v=63"></script>
-    <script src="./days-ui.js?v=63"></script>
-    <script src="./music-ui.js?v=63"></script>
-    <script src="./top-ui.js?v=63"></script>
-    <script src="./search.js?v=63"></script>
+    <script src="./analytics.js?v=64"></script>
+    <script src="./insights.js?v=64"></script>
+    <script src="./music.js?v=64"></script>
+    <script src="./charts.js?v=64"></script>
+    <script src="./art.js?v=64"></script>
+    <script src="./crypt.js?v=64"></script>
+    <script src="./cloud.js?v=64"></script>
+    <script src="./live.js?v=64"></script>
+    <script src="./player.js?v=64"></script>
+    <script src="./race.js?v=64"></script>
+    <script src="./days.js?v=64"></script>
+    <script src="./poster.js?v=64"></script>
+    <script src="./recap.js?v=64"></script>
+    <script src="./now.js?v=64"></script>
+    <script src="./days-ui.js?v=64"></script>
+    <script src="./music-ui.js?v=64"></script>
+    <script src="./top-ui.js?v=64"></script>
+    <script src="./search.js?v=64"></script>
     <!-- Główna aplikacja: wspólny zasięg, core.js pierwszy, start.js ostatni -->
-    <script src="./app/core.js?v=63"></script>
-    <script src="./app/nav.js?v=63"></script>
-    <script src="./app/images.js?v=63"></script>
-    <script src="./app/accounts.js?v=63"></script>
-    <script src="./app/render.js?v=63"></script>
-    <script src="./app/motion.js?v=63"></script>
-    <script src="./app/home.js?v=63"></script>
-    <script src="./app/discover.js?v=63"></script>
-    <script src="./app/habits.js?v=63"></script>
-    <script src="./app/time.js?v=63"></script>
-    <script src="./app/friends.js?v=63"></script>
-    <script src="./app/sheet.js?v=63"></script>
-    <script src="./app/artist-card.js?v=63"></script>
-    <script src="./app/settings.js?v=63"></script>
-    <script src="./app/order.js?v=63"></script>
-    <script src="./app/range.js?v=63"></script>
-    <script src="./app/sync.js?v=63"></script>
-    <script src="./app/playback.js?v=63"></script>
-    <script src="./app/capsule.js?v=63"></script>
-    <script src="./app/summaries.js?v=63"></script>
-    <script src="./app/menu.js?v=63"></script>
-    <script src="./app/confirm.js?v=63"></script>
-    <script src="./app/hints.js?v=63"></script>
-    <script src="./app/textsize.js?v=63"></script>
-    <script src="./app/pull.js?v=63"></script>
-    <script src="./app/demo.js?v=63"></script>
-    <script src="./app/events.js?v=63"></script>
-    <script src="./app/start.js?v=63"></script>
+    <script src="./app/core.js?v=64"></script>
+    <script src="./app/nav.js?v=64"></script>
+    <script src="./app/images.js?v=64"></script>
+    <script src="./app/accounts.js?v=64"></script>
+    <script src="./app/render.js?v=64"></script>
+    <script src="./app/motion.js?v=64"></script>
+    <script src="./app/home.js?v=64"></script>
+    <script src="./app/discover.js?v=64"></script>
+    <script src="./app/habits.js?v=64"></script>
+    <script src="./app/time.js?v=64"></script>
+    <script src="./app/friends.js?v=64"></script>
+    <script src="./app/sheet.js?v=64"></script>
+    <script src="./app/artist-card.js?v=64"></script>
+    <script src="./app/settings.js?v=64"></script>
+    <script src="./app/order.js?v=64"></script>
+    <script src="./app/range.js?v=64"></script>
+    <script src="./app/sync.js?v=64"></script>
+    <script src="./app/playback.js?v=64"></script>
+    <script src="./app/capsule.js?v=64"></script>
+    <script src="./app/summaries.js?v=64"></script>
+    <script src="./app/menu.js?v=64"></script>
+    <script src="./app/confirm.js?v=64"></script>
+    <script src="./app/hints.js?v=64"></script>
+    <script src="./app/textsize.js?v=64"></script>
+    <script src="./app/pull.js?v=64"></script>
+    <script src="./app/demo.js?v=64"></script>
+    <script src="./app/events.js?v=64"></script>
+    <script src="./app/start.js?v=64"></script>
   </body>
 </html>
