@@ -346,6 +346,18 @@ function setPreviewPlaying(key) {
     use.setAttribute('href', isThis ? '#i-pause' : '#i-play');
   });
 }
+/** Adres nie zagrał (np. wygasł wcześniej, niż zapowiadał): jedna próba ze świeżym. */
+async function retryPreview(track, artist, key) {
+  if (previewPlayingKey !== key) return; // w międzyczasie zatrzymane albo gra już coś innego
+  art.dropPreview(track, artist);
+  art.preview(track, artist);
+  await art.whenIdle();
+  if (previewPlayingKey !== key) return;
+  const url = art.preview(track, artist);
+  if (!url) { setPreviewPlaying(null); return; }
+  previewEl.src = url;
+  previewEl.play().catch(() => { if (previewPlayingKey === key) setPreviewPlaying(null); });
+}
 /** Gra 30-sekundowy fragment z Deezera w samej aplikacji — pierwszy wybór na klik w „Posłuchaj”
  *  przy utworze, bo nie wymaga ani logowania do Spotify, ani przechodzenia do appki/przeglądarki.
  *  Drugi klik w ten sam utwór zatrzymuje. Zwraca true, jeśli coś się stało (zagrało/zatrzymało) —
@@ -359,8 +371,8 @@ function playTrackPreview(el) {
   const url = art.preview(track, artist); // tylko to, co już w pamięci — bez czekania (patrz prefetchPreviews)
   if (!url) return false;
   audio.src = url;
-  audio.play().catch(() => setPreviewPlaying(null));
   setPreviewPlaying(key);
+  audio.play().catch(() => retryPreview(track, artist, key));
   showPlayerBar(el, track, artist);
   return true;
 }
@@ -419,4 +431,8 @@ function wireListenButtons() {
     playTrackNow(el);
   }, true);
   wirePrefetchListenUris();
+  // Fragmenty wygasają: odświeżamy je, zanim ktoś dotknie przycisku.
+  const refresh = () => { if (document.visibilityState === 'visible') prefetchPreviews(); };
+  setInterval(refresh, 60_000);
+  document.addEventListener('visibilitychange', refresh);
 }

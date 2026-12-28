@@ -122,3 +122,18 @@ test('loader: limit Deezera to nie „brak”, stare braki sprawdza ponownie, ok
   l.cover('Ala', '', 'Hit');
   assert.equal(l.cover('Ala', '', 'Hit'), 'okl');
 });
+
+test('loader.preview: wygasły adres pobiera od nowa, świeży zostaje', async () => {
+  let time = 1_000_000_000_000, n = 0;
+  const fetchJson = async () => { n++; return { data: [{ title: 'X', artist: { name: 'Ala' }, preview: `https://cdn/${n}.mp3?hdnea=exp=${time / 1000 + 900}~hmac=a` }] }; };
+  const l = Art.createLoader({ storage: mem(), fetchJson, spacingMs: 0, now: () => time });
+  l.preview('X', 'Ala'); await l.whenIdle();
+  time += 600_000;
+  assert.match(l.preview('X', 'Ala'), /\/1\.mp3/);
+  time += 600_000;
+  assert.equal(l.preview('X', 'Ala'), null); // po 20 minutach już nie zagra
+  await l.whenIdle();
+  assert.match(l.preview('X', 'Ala'), /\/2\.mp3/);
+  l.dropPreview('X', 'Ala');
+  assert.equal(l.preview('X', 'Ala'), null);
+});

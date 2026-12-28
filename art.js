@@ -68,6 +68,15 @@
     const aKey = (n) => `a:${norm(n)}`;
     const cKey = (ar, al) => `c:${norm(ar)}|${norm(al)}`;
     const known = (key) => db[key] && db[key].u;
+    const pKey = (tr, ar) => `p:${norm(ar)}|${norm(tr)}`;
+    /** Adresy fragmentów Deezera są podpisane i wygasają (hdnea=exp=…). Czas życia liczymy od pobrania,
+     *  a przy źle ustawionym zegarze urządzenia przyjmujemy 10 minut. Minuta zapasu na odsłuch. */
+    function expired({ u, t }) {
+      const m = /[?&]hdnea=exp=(\d+)/.exec(u || '');
+      if (!m) return false;
+      const life = m[1] * 1000 - t;
+      return now() - t > (life > 60_000 ? life - 60_000 : 600_000);
+    }
     const fresh = (key) => db[key] && (db[key].u || now() - db[key].t < retryDays * 86_400_000);
 
     function save() { try { storage.setItem(KEY, JSON.stringify(db)); } catch { /* pełny magazyn — trudno */ } }
@@ -88,7 +97,11 @@
           .then((d) => { if (!d || d.error) throw new Error('deezer'); return pick(d.data || []); }) // limit zapytań to nie „brak obrazka”
           .catch(() => undefined) // błąd sieci: nie zapamiętujemy, spróbujemy przy następnej wizycie
           .then((u) => {
-            if (u !== undefined) { db[key] = { u: u || null, t: now() }; dirty = true; notify(); }
+            if (u !== undefined) {
+              db[key] = { u: u || null, t: now() };
+              if (key.startsWith('p:')) save(); // fragmentu nie widać na stronie — bez przerysowania
+              else { dirty = true; notify(); }
+            }
             queued.delete(key);
             running--;
             pump();
@@ -133,11 +146,16 @@
       /** Adres 30-sekundowego fragmentu (mp3) z pamięci (albo null); brakujący zleca do pobrania. */
       preview(track, artist) {
         if (!track || !artist) return null;
-        const key = `p:${norm(artist)}|${norm(track)}`;
-        if (known(key)) return db[key].u;
+        const key = pKey(track, artist);
+        if (known(key)) {
+          if (!expired(db[key])) return db[key].u;
+          delete db[key];
+        }
         want(key, `https://api.deezer.com/search/track?q=${encodeURIComponent(`track:"${track}" artist:"${artist}"`)}&limit=5`, (list) => pickPreview(list, track, artist));
         return null;
       },
+      /** Zapomina adres, który nie zagrał. */
+      dropPreview(track, artist) { delete db[pKey(track, artist)]; },
       whenIdle() { return running || queue.length ? new Promise((r) => idleResolvers.push(r)) : Promise.resolve(); },
       flush() { clearTimeout(notifyTimer); if (dirty) { dirty = false; save(); onChange(); } }
     };
