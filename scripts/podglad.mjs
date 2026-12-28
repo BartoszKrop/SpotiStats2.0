@@ -48,6 +48,35 @@ const VIEWS = {
   okresy: async (page) => { await tab('time')(page); await click(page, '#sec-time [data-view="compare"]'); },
   szukaj: (page) => click(page, '#btn-search'),
   karta: (page) => click(page, '#sec-top [data-artist]'),
+  // „Posłuchaj” z podstawionym Deezerem: wynik po chwili gra na pasku, brak wyniku zostaje na pasku, nic nie otwiera Spotify.
+  fragment: async (page) => {
+    let found = true;
+    await page.evaluate(() => { const t0 = Date.now(); Date.now = () => t0 + new Event('x').timeStamp; }); // stojący zegar wstrzymuje kolejkę zapytań
+    await page.route('https://api.deezer.com/**', async (r) => {
+      const q = new URL(r.request().url()).searchParams;
+      await new Promise((ok) => setTimeout(ok, 500));
+      const [, name, title] = /artist:"(.*)" track:"(.*)"/.exec(q.get('q')) || [];
+      const data = found && title ? [{ title, artist: { name }, preview: await page.evaluate(() => SILENCE) }] : [];
+      await r.fulfill({ contentType: 'text/javascript', body: `${q.get('callback')}(${JSON.stringify({ data })})` });
+    });
+    let opened = 0;
+    page.context().on('page', () => { opened++; });
+    await page.evaluate(() => { prefetchPreviews = () => {}; state.meta = { ...state.meta, demo: false }; });
+    await click(page, '#ta-tabs [data-tab="tracks"]');
+    const btn = page.locator('#sec-top a.listen-btn[data-kind="track"]:visible');
+    const note = () => page.evaluate(() => [document.getElementById('mini-note').textContent, document.getElementById('mini-player').classList.contains('is-shown'), Boolean(previewPlayingKey)]);
+    const expect = async (want, when) => { const got = JSON.stringify(await note()); if (got !== JSON.stringify(want)) throw new Error(`fragment, ${when}: ${got}`); };
+    await btn.nth(0).click();
+    await page.waitForTimeout(100);
+    await expect(['Szukam fragmentu…', true, true], 'szukanie');
+    await page.waitForFunction(() => /30 s/.test(document.getElementById('mini-note').textContent) && previewEl.currentTime > 0 && !previewEl.loop);
+    found = false;
+    const other = await btn.evaluateAll((all) => all.findIndex((b) => b.dataset.listenTrack !== all[0].dataset.listenTrack));
+    await btn.nth(other).click();
+    await page.waitForFunction(() => document.getElementById('mini-note').textContent === 'Brak fragmentu');
+    await expect(['Brak fragmentu', true, false], 'brak');
+    if (opened) throw new Error('fragment: otworzyło się nowe okno');
+  },
   utwor: async (page) => { await click(page, '#ta-tabs [data-tab="tracks"]'); await click(page, '#sec-top [data-item="track"]'); },
   albumy: (page) => click(page, '#ta-tabs [data-tab="albums"]'),
   zakres: async (page) => {

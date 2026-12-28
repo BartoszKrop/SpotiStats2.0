@@ -26,14 +26,26 @@
     const bare = (s) => norm(String(s || '').replace(/\s*[([].*?[)\]]/g, '').replace(/\s+-\s+.*$/, '')) || norm(s);
     return coverOf(((list || []).find((t) => t && norm(t.artist && t.artist.name) === norm(artist) && bare(t.title) === bare(track) && coverOf(t.album)) || {}).album);
   }
+  /** Tytuł bez dopisków w nawiasach i po „ - ” („… - Remastered 2011”, „… (feat. X)”): z nimi Deezer nic nie znajduje. */
+  const bareTitle = (s) => String(s || '').replace(/\s*[([].*?[)\]]/g, '').replace(/\s+-\s+.*$/, '').trim() || String(s || '');
+  /** Ten sam wykonawca, także gdy jedna strona podaje cały skład („A & B”), a druga tylko jedną osobę. */
+  function sameArtist(a, b) {
+    const x = ` ${norm(a)} `, y = ` ${norm(b)} `;
+    return x.trim() !== '' && y.trim() !== '' && (x.includes(y) || y.includes(x));
+  }
+  /** Fragment na pewno tego utworu: najpierw pełny tytuł (wersja koncertowa, remiks), potem tytuł bez dopisków. */
+  function matchPreview(list, track, artist) {
+    const mine = (list || []).filter((t) => t && t.preview && sameArtist(t.artist && t.artist.name, artist));
+    const bare = norm(bareTitle(track));
+    const hit = mine.find((t) => norm(t.title) === norm(track)) || mine.find((t) => norm(bareTitle(t.title)) === bare);
+    return hit ? hit.preview : null;
+  }
   /** 30-sekundowy fragment (mp3) z Deezera. Dokładne dopasowanie tytuł+wykonawca, w ostateczności
    *  pierwszy wynik wyszukiwania (Deezer sortuje po trafności) — lepszy przybliżony fragment niż żaden. */
   function pickPreview(list, track, artist) {
-    const tr = norm(track), ar = norm(artist);
-    const hit = (list || []).find((t) => t && norm(t.title) === tr && norm(t.artist && t.artist.name) === ar)
-      || (list || []).find((t) => t && norm(t.title) === tr)
-      || (list || [])[0];
-    return (hit && hit.preview) || null;
+    const ok = (list || []).filter((t) => t && t.preview);
+    const hit = ok.find((t) => norm(t.title) === norm(track)) || ok[0];
+    return matchPreview(ok, track, artist) || (hit && hit.preview) || null;
   }
 
   /** JSONP (Deezer nie wysyła nagłówków CORS, ale obsługuje wywołanie przez <script>). */
@@ -61,14 +73,17 @@
         if (storage.removeItem) storage.removeItem('ss_art_v1');
       }
     } catch { db = {}; }
+    // Fragmenty spod „p:” szukane były z dopiskami w tytule, więc ich „brak” nic nie znaczy.
+    for (const k of Object.keys(db)) if (k.startsWith('p:')) delete db[k];
     const queue = [];
+    const waiting = new Map(); // klucz → czekający na wynik (findPreview)
     const queued = new Set();
     let running = 0, lastStart = 0, notifyTimer = null, idleResolvers = [], dirty = false;
 
     const aKey = (n) => `a:${norm(n)}`;
     const cKey = (ar, al) => `c:${norm(ar)}|${norm(al)}`;
     const known = (key) => db[key] && db[key].u;
-    const pKey = (tr, ar) => `p:${norm(ar)}|${norm(tr)}`;
+    const pKey = (tr, ar) => `f:${norm(ar)}|${norm(tr)}`;
     /** Adresy fragmentów Deezera są podpisane i wygasają (hdnea=exp=…). Czas życia liczymy od pobrania,
      *  a przy źle ustawionym zegarze urządzenia przyjmujemy 10 minut. Minuta zapasu na odsłuch. */
     function expired({ u, t }) {
@@ -91,18 +106,26 @@
         const wait = lastStart + spacingMs - Date.now();
         if (wait > 0) { setTimeout(pump, wait); return; }
         lastStart = Date.now();
-        const { key, url, pick } = queue.shift();
+        const { key, url, pick, next } = queue.shift();
         running++;
         Promise.resolve().then(() => fetchJson(url))
           .then((d) => { if (!d || d.error) throw new Error('deezer'); return pick(d.data || []); }) // limit zapytań to nie „brak obrazka”
           .catch(() => undefined) // błąd sieci: nie zapamiętujemy, spróbujemy przy następnej wizycie
           .then((u) => {
+            if (u === null && next) { // nic pod tym zapytaniem — od razu następne
+              queue.unshift({ key, ...next });
+              running--;
+              pump();
+              return;
+            }
             if (u !== undefined) {
               db[key] = { u: u || null, t: now() };
-              if (key.startsWith('p:')) save(); // fragmentu nie widać na stronie — bez przerysowania
+              if (key.startsWith('f:')) save(); // fragmentu nie widać na stronie — bez przerysowania
               else { dirty = true; notify(); }
             }
             queued.delete(key);
+            (waiting.get(key) || []).forEach((w) => (u === undefined ? w.reject(new Error('deezer')) : w.resolve(u || null)));
+            waiting.delete(key);
             running--;
             pump();
             checkIdle();
@@ -110,11 +133,20 @@
       }
       checkIdle();
     }
-    function want(key, url, pick) {
+    function want(key, url, pick, next) {
       if (fresh(key) || queued.has(key)) return;
       queued.add(key);
-      queue.push({ key, url, pick });
+      queue.push({ key, url, pick, next });
       pump();
+    }
+    function wantPreview(track, artist) {
+      const plain = (s) => String(s).replace(/"/g, ' ').trim();
+      const title = plain(bareTitle(track)), who = plain(artist);
+      const url = (q) => `https://api.deezer.com/search/track?q=${encodeURIComponent(q)}&limit=10`;
+      let rough = null; // przybliżony wynik pierwszego zapytania, gdy drugie nie da pewnego
+      want(pKey(track, artist), url(`artist:"${who}" track:"${title}"`),
+        (list) => { rough = pickPreview(list, track, artist); return matchPreview(list, track, artist); },
+        { url: url(`${who} ${title}`), pick: (list) => matchPreview(list, track, artist) || rough });
     }
 
     return {
@@ -151,8 +183,17 @@
           if (!expired(db[key])) return db[key].u;
           delete db[key];
         }
-        want(key, `https://api.deezer.com/search/track?q=${encodeURIComponent(`track:"${track}" artist:"${artist}"`)}&limit=5`, (list) => pickPreview(list, track, artist));
+        wantPreview(track, artist);
         return null;
+      },
+      /** To samo, ale z czekaniem i bez kolejki (ktoś właśnie dotknął przycisku). null = Deezer go nie ma, wyjątek = brak odpowiedzi. */
+      findPreview(track, artist) {
+        const url = this.preview(track, artist);
+        const key = pKey(track, artist);
+        if (url || !queued.has(key)) return Promise.resolve(url);
+        const at = queue.findIndex((q) => q.key === key);
+        if (at > 0) queue.unshift(queue.splice(at, 1)[0]);
+        return new Promise((resolve, reject) => waiting.set(key, [...(waiting.get(key) || []), { resolve, reject }]));
       },
       /** Zapomina adres, który nie zagrał. */
       dropPreview(track, artist) { delete db[pKey(track, artist)]; },
@@ -261,7 +302,7 @@
     };
   }
 
-  const API = { matchAlbum, createTracklists, norm, pickArtist, pickAlbum, pickTrack, pickPreview, jsonp, createLoader, dominantColor, imageColor };
+  const API = { matchAlbum, createTracklists, norm, pickArtist, pickAlbum, pickTrack, pickPreview, matchPreview, jsonp, createLoader, dominantColor, imageColor };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else root.SpotiArt = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

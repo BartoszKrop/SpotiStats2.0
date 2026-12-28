@@ -85,7 +85,7 @@ Najpierw telefon (iPhone), potem komputer. Statystyki jako jeden panel z cienkim
 ## Pułapki
 
 - Cały tekst z danych w HTML przechodzi przez `esc()`.
-- „Posłuchaj”: nasłuch w fazie capture; na iPhonie okno trzeba otworzyć od razu w kliknięciu, przed `await`.
+- „Posłuchaj”: nasłuch w fazie capture; na iPhonie dźwięk trzeba włączyć od razu w kliknięciu, przed `await` (stąd `SILENCE`). Przy utworze nigdy nie przenosi samo do Spotify.
 - Service worker: nowa wersja działa od następnego otwarcia strony.
 - Dane na gałęzi `dane` są zaszyfrowane, repo jest publiczne: żadnych haseł, tokenów ani prywatnych danych w kodzie, testach i PR.
 

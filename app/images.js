@@ -85,16 +85,15 @@ function spotifyUrlFor(kind, { name = '', artist = '', album = '', uri } = {}) {
   return spotifySearchUrl(name); // wykonawca
 }
 /**
- * Przycisk „Posłuchaj”. Domyślnie (i zawsze dla albumu/wykonawcy) otwiera utwór w appce Spotify
- * (telefon) albo na open.spotify.com. Dla utworu, gdy jesteś połączony w panelu „Odtwarzanie Spotify”,
- * klik od razu odtwarza go na Twoim aktywnym urządzeniu (patrz wirePlayer/playTrackNow) — bez
- * aktywnego urządzenia i tak ląduje na zwykłym linku.
+ * Przycisk „Posłuchaj”. Dla albumu i wykonawcy to link do Spotify. Przy utworze klik gra 30-sekundowy
+ * fragment w aplikacji (playTrackPreview w playback.js), a link zostaje na wypadek danych przykładowych.
  */
 function listenLink(kind, data, { text = false, cls = '' } = {}) {
   const label = data.name || data.artist || '';
+  const hint = kind === 'track' ? 'Posłuchaj fragmentu' : 'Posłuchaj na Spotify';
   const playAttrs = kind === 'track' ? ` data-listen-track="${esc(data.name || '')}" data-listen-artist="${esc(data.artist || '')}" data-listen-uri="${esc(data.uri || '')}"` : '';
   const playing = kind === 'track' && previewPlayingKey === uriCacheKey(data.name || '', data.artist || '');
-  return `<a class="listen-btn${text ? ' listen-btn--text' : ''} ${cls}" data-kind="${kind}"${playAttrs} href="${esc(spotifyUrlFor(kind, data))}" target="_blank" rel="noopener noreferrer" title="Posłuchaj na Spotify" aria-label="Posłuchaj na Spotify: ${esc(label)}" onclick="event.stopPropagation()">
+  return `<a class="listen-btn${text ? ' listen-btn--text' : ''} ${cls}" data-kind="${kind}"${playAttrs} href="${esc(spotifyUrlFor(kind, data))}" target="_blank" rel="noopener noreferrer" title="${hint}" aria-label="${hint}: ${esc(label)}" onclick="event.stopPropagation()">
       <svg class="ico" aria-hidden="true"><use href="#${playing ? 'i-pause' : 'i-play'}"/></svg>${text ? '<span>Posłuchaj</span>' : ''}</a>`;
 }
 /** Zdjęcia zapisane przez sw.js są „gotowe” jeszcze przed pierwszym rysowaniem (bez wjeżdżania od nowa). */

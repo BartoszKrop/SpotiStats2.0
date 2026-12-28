@@ -137,3 +137,44 @@ test('loader.preview: wygasły adres pobiera od nowa, świeży zostaje', async (
   l.dropPreview('X', 'Ala');
   assert.equal(l.preview('X', 'Ala'), null);
 });
+
+test('loader.preview: dopiski w tytule nie przeszkadzają, a gdy nic nie ma, szuka luźniej (tylko pewny wynik)', async () => {
+  const calls = [];
+  const fetchJson = async (u) => {
+    const q = new URL(u).searchParams.get('q'); calls.push(q);
+    if (q === 'artist:"Queen" track:"Bohemian Rhapsody"') return { data: [{ title: 'Bohemian Rhapsody (Live)', artist: { name: 'Queen' }, preview: '' }, { title: 'Bohemian Rhapsody', artist: { name: 'Queen' }, preview: 'q' }] };
+    if (q === 'TACONAFIDE Tamagotchi') return { data: [{ title: 'Tamagotchi', artist: { name: 'Karaoke' }, preview: 'zly' }, { title: 'Tamagotchi', artist: { name: 'Taconafide' }, preview: 't' }] };
+    if (q === 'Nikt Coś') return { data: [{ title: 'Inne', artist: { name: 'Nikt' }, preview: 'zly' }] };
+    return { data: [] };
+  };
+  const l = Art.createLoader({ storage: mem(), fetchJson, spacingMs: 0 });
+  assert.equal(await l.findPreview('Bohemian Rhapsody - Remastered 2011', 'Queen'), 'q');
+  assert.equal(calls.length, 1);
+  assert.equal(await l.findPreview('Tamagotchi', 'TACONAFIDE'), 't');
+  assert.equal(await l.findPreview('Coś', 'Nikt'), null);
+  assert.equal(calls.length, 5);
+  assert.equal(await l.findPreview('Coś', 'Nikt'), null); // brak zapamiętany
+  assert.equal(calls.length, 5);
+});
+
+test('matchPreview: pełny tytuł przed skróconym, skład wykonawców może się różnić', () => {
+  const list = [{ title: 'Hit', artist: { name: 'Ala' }, preview: 'studio' }, { title: 'Hit (Live)', artist: { name: 'Ala' }, preview: 'live' }];
+  assert.equal(Art.matchPreview(list, 'Hit - Live', 'Ala'), 'live');
+  assert.equal(Art.matchPreview(list, 'Hit - Remastered', 'Ala & Ola'), 'studio');
+  assert.equal(Art.matchPreview(list, 'Hit', 'Al'), null);
+});
+
+test('loader.findPreview: kliknięty utwór wyprzedza kolejkę, błąd Deezera to wyjątek, a nie „brak”', async () => {
+  const calls = []; let quota = false;
+  const fetchJson = async (u) => { calls.push(new URL(u).searchParams.get('q')); return quota ? { error: { code: 4 } } : { data: [{ title: 'Klik', artist: { name: 'Ala' }, preview: 'k' }] }; };
+  const l = Art.createLoader({ storage: mem(), fetchJson, spacingMs: 0, parallel: 1 });
+  for (let i = 0; i < 5; i++) l.artist(`W${i}`);
+  l.preview('Klik', 'Ala');
+  assert.equal(await l.findPreview('Klik', 'Ala'), 'k');
+  assert.match(calls[1], /Klik/);
+  await l.whenIdle();
+  quota = true;
+  await assert.rejects(l.findPreview('Nowy', 'Ala'));
+  quota = false;
+  assert.equal(await l.findPreview('Nowy', 'Ala'), 'k'); // przybliżony wynik pierwszego zapytania
+});

@@ -1,6 +1,6 @@
 /*
  * SpotiStats — Odtwarzanie Spotify: okno połączenia, playlista z topki, urządzenia, przycisk „Posłuchaj”.
- * Najważniejsze: renderPlayer, playTrackNow, playTrackPreview, resolveTrackUri.
+ * Najważniejsze: renderPlayer, playTrackPreview, findAndPlay, resolveTrackUri.
  */
 'use strict';
 
@@ -304,11 +304,17 @@ function wirePrefetchListenUris() {
 
 // ─── Odtwarzanie fragmentu w aplikacji (Deezer, 30s) — bez przechodzenia do Spotify
 let previewEl = null;
+let previewRun = 0; // numer ostatniego kliknięcia: wynik starszego już nic nie włącza
+let previewLoading = false;
+// Chwila ciszy (WAV) puszczana w samym kliknięciu: iPhone pozwala potem włączyć na tym samym odtwarzaczu
+// fragment, który dopiero się znajdzie. W pętli, żeby nie zgłosiła końca utworu.
+const SILENCE = `data:audio/wav;base64,UklGRogJAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YWQJAACA${'gICA'.repeat(801)}`;
 function previewAudio() {
   if (!previewEl) {
     previewEl = new Audio();
     previewEl.addEventListener('ended', () => setPreviewPlaying(null));
     previewEl.addEventListener('timeupdate', () => {
+      if (previewLoading) return;
       const done = previewEl.duration ? previewEl.currentTime / previewEl.duration : 0;
       document.getElementById('mini-progress').style.transform = `scaleX(${done})`;
     });
@@ -325,7 +331,6 @@ function showPlayerBar(el, track, artist) {
   document.getElementById('mini-title').textContent = track;
   document.getElementById('mini-full').href = el.href;
   document.getElementById('mini-progress').style.transform = 'scaleX(0)';
-  document.getElementById('mini-note').textContent = 'fragment 30 s z Deezera';
   bar.classList.add('is-shown');
   document.body.classList.add('has-mini');
 }
@@ -334,6 +339,8 @@ function hidePlayerBar() {
   document.body.classList.remove('has-mini');
 }
 function stopPreview() {
+  previewRun++;
+  previewLoading = false;
   if (previewEl) previewEl.pause();
   setPreviewPlaying(null);
 }
@@ -347,85 +354,82 @@ function setPreviewPlaying(key, keepBar = false) {
     use.setAttribute('href', isThis ? '#i-pause' : '#i-play');
   });
 }
-/** Adres nie zagrał (np. wygasł wcześniej, niż zapowiadał): jedna próba ze świeżym. */
-async function retryPreview(track, artist, key) {
-  if (previewPlayingKey !== key) return; // w międzyczasie zatrzymane albo gra już coś innego
-  art.dropPreview(track, artist);
-  art.preview(track, artist);
-  await art.whenIdle();
-  if (previewPlayingKey !== key) return;
-  const url = art.preview(track, artist);
-  if (!url) { previewFailed('brak adresu z Deezera'); return; }
+const previewNote = (text) => { document.getElementById('mini-note').textContent = text; };
+/** Pasek zostaje z powodem — znikający bez słowa nie mówi, co się stało. */
+function previewFailed(why) {
+  previewLoading = false;
+  previewEl.pause();
+  setPreviewPlaying(null, true);
+  previewNote(why);
+}
+/** Włącza adres fragmentu; onFail dostaje błąd tylko wtedy, gdy nikt w międzyczasie nie kliknął czegoś innego. */
+function startPreview(url, run, onFail) {
+  previewLoading = false;
+  previewEl.loop = false;
   previewEl.src = url;
-  previewEl.play().catch((err) => {
-    if (previewPlayingKey !== key) return;
+  previewNote('fragment 30 s z Deezera');
+  previewEl.play().catch((err) => { if (previewRun === run) onFail(err); });
+}
+/** Szuka fragmentu i gra go, gdy tylko się znajdzie. Brak odpowiedzi Deezera (limit, sieć): jedna powtórka. */
+async function findAndPlay(track, artist, run) {
+  previewLoading = true;
+  previewEl.loop = true;
+  previewEl.src = SILENCE;
+  previewEl.play().catch(() => {});
+  previewNote('Szukam fragmentu…');
+  let url;
+  try {
+    url = await art.findPreview(track, artist).catch(async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      return previewRun === run ? art.findPreview(track, artist) : null;
+    });
+  } catch {
+    if (previewRun === run) previewFailed('Deezer nie odpowiada');
+    return;
+  }
+  if (previewRun !== run) return;
+  if (!url) { noPreview(track, artist, run); return; }
+  startPreview(url, run, (err) => {
     const code = previewEl.error ? `, kod ${previewEl.error.code}` : '';
-    previewFailed(`${(err && err.name) || 'błąd'}${code}`);
+    previewFailed(`Nie gra: ${(err && err.name) || 'błąd'}${code}`);
   });
 }
-/** Pasek zostaje z powodem błędu — znikający bez słowa nie mówi, co się stało. */
-function previewFailed(why) {
-  setPreviewPlaying(null, true);
-  document.getElementById('mini-note').textContent = `Nie gra: ${why}`;
+/** Deezer nie ma tego utworu: gra na aktywnym urządzeniu Spotify (jeśli jest połączenie), a w innym razie
+ *  zostaje pasek z przyciskiem „Cały w Spotify”. Sami nigdzie nie przenosimy. */
+async function noPreview(track, artist, run) {
+  previewFailed('Brak fragmentu');
+  const P = window.SpotiPlayer;
+  if (!P || !P.isConnected()) return;
+  const full = document.getElementById('mini-full');
+  try {
+    const known = full.href.match(/^https:\/\/open\.spotify\.com\/track\/([A-Za-z0-9]+)/);
+    const uri = known ? `spotify:track:${known[1]}` : await resolveTrackUri(track, artist);
+    if (!uri || previewRun !== run) return;
+    full.href = spotifyTrackUrl(uri);
+    await P.playUris([uri]);
+    if (previewRun === run) previewNote('Gra na urządzeniu Spotify');
+  } catch { /* żadne urządzenie nie jest aktywne — zostaje przycisk na pasku */ }
 }
-/** Gra 30-sekundowy fragment z Deezera w samej aplikacji — pierwszy wybór na klik w „Posłuchaj”
- *  przy utworze, bo nie wymaga ani logowania do Spotify, ani przechodzenia do appki/przeglądarki.
- *  Drugi klik w ten sam utwór zatrzymuje. Zwraca true, jeśli coś się stało (zagrało/zatrzymało) —
- *  false, gdy fragmentu jeszcze nie znamy (wtedy wireListenButtons leci dalej do Spotify). */
+/** Klik w „Posłuchaj” przy utworze: 30-sekundowy fragment z Deezera na pasku w aplikacji, bez logowania
+ *  i bez przechodzenia do Spotify. Drugi klik w ten sam utwór zatrzymuje. Zwraca false tylko wtedy,
+ *  gdy fragmentów nie ma wcale (dane przykładowe) — wtedy działa zwykły link. */
 function playTrackPreview(el) {
   if (!art || isDemo()) return false;
   const track = el.dataset.listenTrack, artist = el.dataset.listenArtist;
+  if (!track || !artist) return false;
   const key = uriCacheKey(track, artist);
   const audio = previewAudio();
-  if (previewPlayingKey === key && !audio.paused) { audio.pause(); setPreviewPlaying(null); return true; }
-  const url = art.preview(track, artist); // tylko to, co już w pamięci — bez czekania (patrz prefetchPreviews)
-  if (!url) return false;
-  audio.src = url;
+  if (previewPlayingKey === key && (previewLoading || !audio.paused)) { stopPreview(); return true; }
+  const run = ++previewRun;
   setPreviewPlaying(key);
-  audio.play().catch(() => retryPreview(track, artist, key));
   showPlayerBar(el, track, artist);
+  const url = art.preview(track, artist); // zwykle już w pamięci (prefetchPreviews)
+  if (!url) { findAndPlay(track, artist, run); return true; }
+  // Zapamiętany adres nie zagrał (np. wygasł wcześniej, niż zapowiadał): jedna próba ze świeżym.
+  startPreview(url, run, () => { art.dropPreview(track, artist); findAndPlay(track, artist, run); });
   return true;
 }
 
-/** Klik w „Posłuchaj” przy utworze — kolejność prób (na prośbę Bartka: najpierw coś w aplikacji,
- *  Spotify dopiero jak nie da się inaczej, a wyszukiwarka tylko w ostateczności):
- *  1) fragment z Deezera w samej aplikacji (playTrackPreview) — bez przechodzenia do Spotify;
- *  2) jeśli jesteś połączony: od razu gra na Twoim aktywnym urządzeniu Spotify Connect;
- *  3) w ostateczności otwiera TEN utwór w Spotify (nie samą wyszukiwarkę, nawet jeśli URI
- *     znaleziono dopiero teraz przez wyszukiwanie) — to najczęstsza ścieżka na iPhonie, gdzie
- *     zwykle nie ma aktywnego urządzenia. Okno otwieramy od razu, zanim poleci zapytanie do
- *     Spotify (await), bo Safari na telefonie blokuje window.open wywołane poza bezpośrednią
- *     reakcją na klik. */
-async function playTrackNow(el) {
-  const P = window.SpotiPlayer;
-  // Jeśli adres już znamy (z eksportu albo z wcześniejszego wyszukania — patrz prefetchListenUris),
-  // el.href prowadzi od razu do utworu, nie do wyszukiwarki.
-  const uriAttr = el.dataset.listenUri;
-  if (!(uriAttr && /^spotify:track:/.test(uriAttr))) {
-    const cached = loadUriCache()[uriCacheKey(el.dataset.listenTrack, el.dataset.listenArtist)];
-    if (cached) applyUriToEl(el, cached);
-  }
-  // Otwieramy OD RAZU, w tej samej, synchronicznej reakcji na klik, pod już znanym linkiem
-  // (el.href — dokładnie to, co i tak otworzyłby zwykły link) — identycznie niezawodne jak zwykłe
-  // kliknięcie, bez czekania na jakikolwiek await (Safari na telefonie blokuje window.open, gdy
-  // wywołasz je poza bezpośrednią, synchroniczną reakcją na gest użytkownika). Dopiero potem w tle
-  // próbujemy odtworzyć utwór na Spotify Connect; jeśli się uda, zamykamy już niepotrzebne okno.
-  // Uwaga: window.open(..., 'noopener') zawsze zwraca null (to sens „noopener” — brak referencji),
-  // więc nie dałoby się go potem zamknąć. Zamiast tego otwieramy normalnie i od razu zrywamy
-  // opiekuna (popup.opener = null) — ten sam efekt bezpieczeństwa, ale z referencją w ręku.
-  const popup = window.open(el.href, '_blank');
-  if (popup) popup.opener = null;
-  try {
-    const uri = (el.dataset.listenUri && /^spotify:track:/.test(el.dataset.listenUri))
-      ? el.dataset.listenUri
-      : await resolveTrackUri(el.dataset.listenTrack, el.dataset.listenArtist);
-    if (!uri) throw new Error('nie znaleziono utworu');
-    await P.playUris([uri]);
-    if (popup) popup.close(); // zagrało na urządzeniu — otwarta karta niepotrzebna
-  } catch {
-    // Nic do zrobienia — popup już pokazuje utwór (el.href), to wystarczający efekt kliknięcia.
-  }
-}
 function wireListenButtons() {
   // Faza przechwytywania (capture): wiersze list wyłączają sobie propagację kliku na „Posłuchaj”
   // (onclick="event.stopPropagation()", żeby nie otwierały karty utworu) — to zatrzymałoby zwykły,
@@ -434,11 +438,7 @@ function wireListenButtons() {
   document.addEventListener('click', (e) => {
     const el = e.target.closest('a.listen-btn[data-kind="track"]');
     if (!el) return;
-    if (playTrackPreview(el)) { e.preventDefault(); return; } // zagrało (albo zatrzymało) w aplikacji — koniec
-    const P = window.SpotiPlayer;
-    if (!P || !P.isConnected()) return; // ani fragmentu, ani połączenia — zwykły link otwiera appkę/przeglądarkę sam
-    e.preventDefault();
-    playTrackNow(el);
+    if (playTrackPreview(el)) e.preventDefault();
   }, true);
   wirePrefetchListenUris();
   // Fragmenty wygasają: odświeżamy je, zanim ktoś dotknie przycisku.
