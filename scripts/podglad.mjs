@@ -77,6 +77,84 @@ const VIEWS = {
     await expect(['Brak fragmentu', true, false], 'brak');
     if (opened) throw new Error('fragment: otworzyło się nowe okno');
   },
+  // Każde miejsce z „Posłuchaj” przy utworze: klik włącza pasek, pasek jest na wierzchu (także nad kartą i oknem) i da się nim zatrzymać.
+  fragmenty: async (page) => {
+    await page.evaluate(() => { const t0 = Date.now(); Date.now = () => t0 + new Event('x').timeStamp; });
+    // Fragment z atrapy musi trwać: krótki kończy się sam i chowa pasek w trakcie sprawdzania.
+    const wav = Buffer.alloc(44 + 8000 * 20, 128);
+    wav.write('RIFF'); wav.writeUInt32LE(wav.length - 8, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt32LE(0x10001, 20);
+    wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(8000, 28); wav.writeUInt32LE(0x80001, 32); wav.write('data', 36); wav.writeUInt32LE(wav.length - 44, 40);
+    const clip = `data:audio/wav;base64,${wav.toString('base64')}`;
+    await page.route('https://api.deezer.com/**', async (r) => {
+      const u = new URL(r.request().url()), q = u.searchParams;
+      const [, name, title] = /artist:"(.*)" track:"(.*)"/.exec(q.get('q')) || [];
+      const [, who, album] = /artist:"(.*)" album:"(.*)"/.exec(q.get('q')) || [];
+      let data = title ? [{ title, artist: { name }, preview: clip }] : [];
+      if (u.pathname === '/search/album' && album) data = [{ id: 1, title: album, artist: { name: who } }];
+      if (/^\/album\/\d+\/tracks$/.test(u.pathname)) data = [{ title: 'Utwór spoza historii' }];
+      await r.fulfill({ contentType: 'text/javascript', body: `${q.get('callback')}(${JSON.stringify({ data })})` });
+    });
+    let opened = 0;
+    page.context().on('page', () => { opened++; });
+    const demo = (on) => page.evaluate((v) => { state.meta = { ...state.meta, demo: v }; }, on);
+    await demo(false);
+    const seen = new Set(), bad = [];
+    /** Klika pierwszy widoczny przycisk w każdym pojemniku (najbliższy przodek z id). */
+    const sweep = async (where) => {
+      await page.waitForTimeout(500);
+      await page.evaluate(() => document.querySelectorAll('.sheet.is-open details, #state-data details').forEach((d) => { d.open = true; }));
+      /** Oznacza przycisk tuż przed kliknięciem: listy przerysowują się po pobraniu okładek. Zwraca listę miejsc. */
+      const mark = (want) => page.evaluate((id) => {
+        const top = [...document.querySelectorAll('.sheet.is-open')].pop() || document.getElementById('state-data');
+        const out = new Set();
+        document.querySelectorAll('[data-probe]').forEach((el) => delete el.dataset.probe);
+        top.querySelectorAll('a.listen-btn[data-kind="track"]').forEach((el) => {
+          const key = `${el.closest('[id]').id}:${(el.closest('li') || el.parentElement).className.split(' ').pop()}`;
+          if (!el.getClientRects().length) return;
+          if (key === id && !out.has(key)) el.dataset.probe = '';
+          out.add(key);
+        });
+        return [...out];
+      }, want);
+      const boxes = await mark(null);
+      for (const id of boxes) {
+        seen.add(`${where}/${id}`);
+        await mark(id);
+        const btn = page.locator('a[data-probe]').first();
+        try {
+          await btn.click({ timeout: 3000 });
+          await page.waitForFunction(() => /30 s/.test(document.getElementById('mini-note').textContent) && previewPlayingKey, null, { timeout: 5000 });
+          await page.waitForTimeout(350);
+          const covered = await page.evaluate(() => { const b = document.getElementById('mini-stop'), r = b.getBoundingClientRect(); return !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
+          if (covered) throw new Error('pasek zasłonięty');
+          await page.locator('#mini-stop').click({ timeout: 3000 });
+        } catch (e) {
+          bad.push(`${where}/${id}: ${e.message.split('\n').slice(0, 30)}`); await page.evaluate(() => stopPreview()); }
+      }
+    };
+    const all = () => page.evaluate(() => document.querySelectorAll('#state-data section').forEach((x) => drawUpTo(x.id)));
+    const close = async () => { while (await page.evaluate(() => navStack.length)) { await page.goBack(); await page.waitForTimeout(400); } };
+    for (const t of ['home', 'discover', 'habits', 'time']) {
+      await tab(t)(page); await page.waitForTimeout(300); await all(); await sweep(t);
+    }
+    // Znajomy jest tylko w danych przykładowych: rysujemy z nim, a klikamy już jak na prawdziwych.
+    await demo(true); await tab('friends')(page); await page.waitForSelector('#friend-body [data-shared]', { state: 'attached' });
+    await demo(false); await sweep('znajomi');
+    await tab('home')(page);
+    for (const t of ['tracks', 'albums']) { await click(page, `#ta-tabs [data-tab="${t}"]`); await sweep(t); }
+    await click(page, '#ta-tabs [data-tab="artists"]');
+    await click(page, '#sec-top [data-artist]'); await sweep('karta wykonawcy');
+    await click(page, '#artist-tracks [data-item="track"]'); await sweep('karta utworu'); await close();
+    await click(page, '#ta-tabs [data-tab="albums"]'); await click(page, '#sec-top [data-item="album"]'); await sweep('karta albumu'); await close();
+    await VIEWS.kapsula(page); await sweep('kapsuła');
+    await click(page, '#capsule-body [data-month]'); await sweep('miesiąc z kapsuły'); await close();
+    await demo(true); await tab('friends')(page); await page.waitForSelector('#friend-body [data-shared]', { state: 'attached' });
+    await click(page, '#friend-body [data-shared]'); await demo(false);
+    await sweep('wspólna playlista'); await close();
+    console.log(`fragmenty, sprawdzone: ${[...seen].join(', ')}`);
+    if (opened) bad.push('otworzyło się nowe okno');
+    if (bad.length) throw new Error(`fragmenty: ${bad.join('; ')}`);
+  },
   utwor: async (page) => { await click(page, '#ta-tabs [data-tab="tracks"]'); await click(page, '#sec-top [data-item="track"]'); },
   albumy: (page) => click(page, '#ta-tabs [data-tab="albums"]'),
   zakres: async (page) => {
@@ -182,7 +260,7 @@ async function shoot([name, go]) {
     if (wide.length && !DESKTOP) problems.push(`${name}: wystaje poza ekran: ${wide.join(' | ')}`);
     await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
     await writeFile(join(OUT, `${name}.html`), (await page.evaluate(() => { document.querySelectorAll('script').forEach((x) => x.remove()); return document.body.outerHTML; })).replace(/></g, '>\n<').replaceAll(base, '/'));
-  } catch (e) { problems.push(`${name}: ${e.message.split('\n')[0]}`); }
+  } catch (e) { problems.push(`${name}: ${e.message.split('\n').slice(0, 30)}`); }
   await context.close();
 }
 const queue = Object.entries(VIEWS).filter(([name]) => !ONLY || ONLY.includes(name));
