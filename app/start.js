@@ -87,7 +87,7 @@ async function init() {
       if (el) selectArtist(el.dataset.artist, true);
     }
   };
-  recap = window.SpotiRecap.create({ ...kit, onSeen: markRecapSeen });
+  recap = window.SpotiRecap.create(kit);
   document.getElementById('btn-recap').addEventListener('click', () => { closeMenu(); recap.open(); });
   daysUi = window.SpotiDaysUi.create(kit);
   musicUi = window.SpotiMusicUi.create({ ...kit, hueOf, listLimit, moreButtons, plural, allRows: kit.rows, info: () => (isDemo() ? DEMO_MUSIC : state.music) });

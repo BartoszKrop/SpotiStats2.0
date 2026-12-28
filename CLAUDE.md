@@ -40,7 +40,7 @@ Nigdy nie otwieraj `jszip.min.js`. `styles.css`, `index.html` i `analytics.js` s
 | `app/sync.js` | wczytanie konta, odświeżanie z gałęzi `dane`, zapis eksportu na GitHubie |
 | `app/playback.js` | okno „Odtwarzanie Spotify”, playlista, działanie „Posłuchaj” |
 | `app/capsule.js` | „Kapsuła czasu” i „Wspólna playlista” |
-| `app/summaries.js` | kafel podsumowania na Przeglądzie i ekran „Twoje podsumowania” |
+| `app/summaries.js` | ekran „Twoje podsumowania” |
 | `app/menu.js` | okno menu „⋯” i „Stan danych” |
 | `app/confirm.js` | potwierdzenie usunięcia (co zostaje, co przepadnie) |
 | `app/hints.js` | wskazówki na podium przy pierwszym wejściu |

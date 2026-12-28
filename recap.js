@@ -59,7 +59,7 @@
     return canvas;
   }
 
-  function create({ rows, sortBy, nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, reduceMotion, navPush, navRemove, onSeen }) {
+  function create({ rows, sortBy, nf, esc, artistAvatar, coverAvatar, artistUrl, coverUrl, reduceMotion, navPush, navRemove }) {
     const el = document.getElementById('recap');
     const slideEl = el.querySelector('.recap__slide'), barsEl = el.querySelector('.recap__bars');
     const nav = { prev: el.querySelector('.recap__nav--prev'), next: el.querySelector('.recap__nav--next') };
@@ -161,7 +161,6 @@
       const same = i === at && slideEl.childElementCount;
       at = Math.max(0, Math.min(slides.length - 1, i));
       const s = slides[at];
-      if (s.last && recap.month === undefined && onSeen) onSeen(recap.year);
       el.classList.toggle('is-green', s.cls === 'is-green');
       el.classList.toggle('is-last', Boolean(s.last));
       slideEl.innerHTML = s.html();

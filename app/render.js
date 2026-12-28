@@ -112,7 +112,7 @@ function* warmJobs(rows) {
 const TABS = {
   home: {
     name: 'Przegląd', secs: ['sec-top', 'sec-records', 'sec-recent'],
-    head: (s, f, t) => { renderHints(); if (recap) recap.syncMenu(); renderRecapInvite(); if (nowUi) nowUi.sync(); renderKpis(A.summary(s, f, t), s, f, t); },
+    head: (s, f, t) => { renderHints(); if (recap) recap.syncMenu(); if (nowUi) nowUi.sync(); renderKpis(A.summary(s, f, t), s, f, t); },
     parts: { 'sec-top': (s) => renderTops(s), 'sec-records': (s, f, t) => renderRecords(s, f, t), 'sec-recent': () => renderRecent() }
   },
   discover: {
@@ -181,7 +181,6 @@ function renderTabShell() {
   document.getElementById('hero').classList.toggle('hidden', !home);
   if (!home) document.getElementById('now-strip').classList.add('hidden');
   document.getElementById('kpi-row').classList.toggle('hidden', !home);
-  if (!home) document.getElementById('recap-invite').classList.add('hidden');
   document.getElementById('page-head').classList.toggle('hidden', home);
   document.getElementById('page-title').textContent = tab.name;
   document.getElementById('page-lead').textContent = tab.lead || '';
